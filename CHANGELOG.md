@@ -2,6 +2,22 @@
 
 This file lists every release, newest first. Version numbers follow [Semantic Versioning](https://semver.org). For the full history, see the [commit log](https://github.com/itsxrp/nivala/commits/main).
 
+## [1.1.0] - 2026-12-27
+
+### Added
+- **Home-screen widgets:** *Calories* (eaten, left, macros) and *Water* (litres today with +Glass and +Bottle buttons). They refresh as you log.
+- **Settings page** (gear on Plan): preferences, your data, updates, **About** and **Credits**. All outside sources are now listed once, in Credits, instead of throughout the app.
+- **Ghee and oil by brand:** banaspati, cooking oil, canola, sunflower and desi ghee from Dalda, Habib, Kashmir, Sufi, Meezan, Eva, Tullo, Seasons, Soya Supreme, Nurpur, Adams and more, with USDA-measured teaspoon (4.3 g) and tablespoon (12.8 g) weights.
+- **Roti by atta:** chakki / desi atta, fine atta from flour mills, and maida, as roti and paratha.
+- **"1 spoon (5 ml)"** serving on ghee, oil and sugar, next to the standard teaspoon (5 ml) and tablespoon (15 ml).
+- **Cross-check against nutrafy.pk and ghiza.pk:** most items agree within 5%; see [docs/research/crosscheck-nutrafy-ghiza.md](docs/research/crosscheck-nutrafy-ghiza.md).
+- **Chai by sugar:** doodh patti and half-half chai with no sugar, 1, 2 or 3 teaspoons (4.2 g each, USDA).
+
+### Changed
+- **Full refresh rate:** the app asks for the display's fastest mode (120 Hz on supported phones; it ran at 90 Hz before).
+- **Portrait only:** the app no longer turns sideways when the phone rotates.
+- **README** redesigned with badges, a screenshot row, feature tables and one Credits section.
+
 ## [1.0.0] - 2026-12-27
 
 The first full release.
@@ -92,6 +108,7 @@ The first full release.
 - **Food data pipeline** (`tools/foodbuild`): USDA SR Legacy, Pakistani recipes calculated from USDA ingredients, and Open Food Facts Pakistan.
 - **Design system and research notes** (Calorify teardown, reference apps).
 
+[1.1.0]: https://github.com/itsxrp/nivala/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/itsxrp/nivala/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/itsxrp/nivala/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/itsxrp/nivala/compare/51685d4...9aa7229
