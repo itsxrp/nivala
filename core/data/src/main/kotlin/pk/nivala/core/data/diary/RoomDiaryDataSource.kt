@@ -40,6 +40,8 @@ class RoomDiaryDataSource(private val dao: DiaryDao) : DiaryDataSource {
 
     override suspend fun add(entry: LogEntry): EmptyResult<DataError.Local> = local { dao.insert(entry.toEntity()) }
 
+    override suspend fun update(entry: LogEntry): EmptyResult<DataError.Local> = local { dao.update(entry.toEntity()) }
+
     override suspend fun delete(id: Long): EmptyResult<DataError.Local> = local { dao.delete(id) }
 }
 

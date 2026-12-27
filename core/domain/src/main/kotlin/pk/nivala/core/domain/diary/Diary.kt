@@ -57,5 +57,8 @@ interface DiaryDataSource {
 
     suspend fun add(entry: LogEntry): EmptyResult<DataError.Local>
 
+    /** Changes a logged entry in place (amount, meal, or its numbers). */
+    suspend fun update(entry: LogEntry): EmptyResult<DataError.Local>
+
     suspend fun delete(id: Long): EmptyResult<DataError.Local>
 }

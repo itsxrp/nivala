@@ -37,6 +37,9 @@ interface DiaryDao {
     @Insert
     suspend fun insert(entry: LogEntryEntity): Long
 
+    @androidx.room.Update
+    suspend fun update(entry: LogEntryEntity)
+
     @Query("DELETE FROM log_entries WHERE id = :id")
     suspend fun delete(id: Long)
 
