@@ -17,15 +17,21 @@ for n in ["food.csv", "food_nutrient.csv", "food_portion.csv"]:
 EOF
 fi
 
-rm -f raw/off/off_pk_*.json
-page=1
-while :; do
-  curl -s -m 90 -A "$UA" -G "https://search.openfoodfacts.org/search" \
-    --data-urlencode 'q=countries:"en:pakistan"' --data-urlencode "page_size=100" \
-    --data-urlencode "page=$page" > "raw/off/off_pk_$page.json"
-  hits=$(python -c "import json,sys;print(len(json.load(open(sys.argv[1],encoding='utf-8')).get('hits',[])))" "raw/off/off_pk_$page.json")
-  [ "$hits" = "0" ] && rm "raw/off/off_pk_$page.json" && break
-  page=$((page + 1)); sleep 1
-done
+rm -f raw/off/off_*.json
+# Two passes: products tagged "sold in Pakistan", and products with a Pakistani GS1 barcode (896...)
+# that carry nutrition values. build.py de-duplicates by barcode.
+fetch() {  # fetch <prefix> <query>
+  local page=1
+  while :; do
+    curl -s -m 120 -A "$UA" -G "https://search.openfoodfacts.org/search" \
+      --data-urlencode "q=$2" --data-urlencode "page_size=100" \
+      --data-urlencode "page=$page" > "raw/off/off_$1_$page.json"
+    hits=$(python -c "import json,sys;print(len(json.load(open(sys.argv[1],encoding='utf-8')).get('hits',[])))" "raw/off/off_$1_$page.json")
+    [ "$hits" = "0" ] && rm "raw/off/off_$1_$page.json" && break
+    page=$((page + 1)); sleep 1
+  done
+}
+fetch pk 'countries:"en:pakistan"'
+fetch gs1 'code:896* AND nutriments.energy-kcal_100g:*'
 
 python build.py --usda raw/usda --off raw/off --out ../../core/database/src/main/assets/foods.json

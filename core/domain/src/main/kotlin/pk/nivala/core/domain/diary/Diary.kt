@@ -6,6 +6,7 @@ import pk.nivala.core.domain.food.FatLevel
 import pk.nivala.core.domain.food.Nutrients
 import pk.nivala.core.domain.util.DataError
 import pk.nivala.core.domain.util.EmptyResult
+import pk.nivala.core.domain.util.Result
 import java.time.LocalDate
 
 enum class Meal {
@@ -50,6 +51,9 @@ interface DiaryDataSource {
 
     /** Most recently logged distinct foods, for one-tap re-logging. */
     fun observeRecentFoodIds(limit: Int = 12): Flow<List<String>>
+
+    /** Every entry, oldest first. For export. */
+    suspend fun allEntries(): Result<List<LogEntry>, DataError.Local>
 
     suspend fun add(entry: LogEntry): EmptyResult<DataError.Local>
 

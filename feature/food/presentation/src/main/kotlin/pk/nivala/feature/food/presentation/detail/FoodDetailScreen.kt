@@ -71,6 +71,7 @@ import pk.nivala.core.domain.food.Serving
 import pk.nivala.core.presentation.Format
 import pk.nivala.core.presentation.ObserveAsEvents
 import pk.nivala.feature.food.presentation.R
+import pk.nivala.feature.food.presentation.MealChips
 import pk.nivala.feature.food.presentation.mealLabel
 
 @Composable
@@ -291,15 +292,7 @@ private fun SourceCard(food: Food) {
 private fun LogBar(state: FoodDetailState, onAction: (FoodDetailAction) -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 2.dp) {
         Column(Modifier.navigationBarsPadding().padding(horizontal = Space.gutter, vertical = Space.md)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                Meal.entries.forEach { meal ->
-                    FilterChip(
-                        selected = state.meal == meal,
-                        onClick = { onAction(FoodDetailAction.OnMealSelect(meal)) },
-                        label = { Text(stringResource(mealLabel(meal)), maxLines = 1) },
-                    )
-                }
-            }
+            MealChips(state.meal) { onAction(FoodDetailAction.OnMealSelect(it)) }
             Button(
                 onClick = { onAction(FoodDetailAction.OnLogClick) },
                 enabled = state.grams > 0 && !state.isSaving,

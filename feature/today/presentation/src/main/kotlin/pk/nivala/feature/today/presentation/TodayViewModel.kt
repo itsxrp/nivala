@@ -20,7 +20,7 @@ import pk.nivala.core.domain.diary.LogEntry
 import pk.nivala.core.domain.diary.Meal
 import pk.nivala.core.domain.food.Accuracy
 import pk.nivala.core.domain.food.sum
-import pk.nivala.core.domain.nutrition.NutritionMath
+import pk.nivala.core.domain.nutrition.DailyPlan
 import pk.nivala.core.domain.profile.ProfileDataSource
 import pk.nivala.core.presentation.Format
 import java.time.LocalDate
@@ -42,12 +42,17 @@ class TodayViewModel(
     private val date = MutableStateFlow(LocalDate.now())
     private var lastDeleted: LogEntry? = null
     private var entries: List<LogEntry> = emptyList()
+    private var previousDay: List<LogEntry> = emptyList()
 
     init {
+        val today = LocalDate.now()
+        val intake = diary.observeDailyIntake(today.minusDays(27), today)
         date.flatMapLatest { d ->
-            combine(diary.observeDay(d), body.observeWaterMl(d), body.observeWeights(), profiles.observeProfile()) { log, water, weights, profile ->
+            val day = combine(diary.observeDay(d), diary.observeDay(d.minusDays(1))) { log, previous -> log to previous }
+            combine(day, body.observeWaterMl(d), body.observeWeights(), profiles.observeProfile(), intake) { (log, previous), water, weights, profile, days ->
                 entries = log
-                val targets = profile?.let { NutritionMath.targets(it) }
+                previousDay = previous
+                val targets = profile?.let { DailyPlan.targets(it, weights, days) }
                 val total = log.map { it.nutrients }.sum()
                 val estimatedKcal = log.filter { it.accuracy == Accuracy.ESTIMATED }.sumOf { it.nutrients.kcal }
                 val latest = weights.maxByOrNull { it.date }
@@ -62,7 +67,12 @@ class TodayViewModel(
                         eaten = total,
                         meals = Meal.entries.map { meal ->
                             val items = log.filter { e -> e.meal == meal }
-                            MealUi(meal, items.sumOf { e -> e.nutrients.kcal }.roundToInt(), items.map { e -> e.toUi() })
+                            MealUi(
+                                meal = meal,
+                                kcal = items.sumOf { e -> e.nutrients.kcal }.roundToInt(),
+                                entries = items.map { e -> e.toUi() },
+                                previousDayKcal = previous.filter { e -> e.meal == meal }.sumOf { e -> e.nutrients.kcal }.roundToInt(),
+                            )
                         },
                         estimatedShare = if (total.kcal > 0) estimatedKcal / total.kcal else 0.0,
                         waterMl = water,
@@ -84,6 +94,7 @@ class TodayViewModel(
             is TodayAction.OnAddFoodClick -> viewModelScope.launch {
                 _events.send(TodayEvent.OpenFoodSearch(action.meal, date.value))
             }
+            is TodayAction.OnRepeatPreviousDay -> repeatPreviousDay(action.meal)
             is TodayAction.OnEntryClick -> _state.update { it.copy(selectedEntry = action.entry) }
             TodayAction.OnEntryDismiss -> _state.update { it.copy(selectedEntry = null) }
             is TodayAction.OnDeleteEntry -> delete(action.id)
@@ -107,6 +118,18 @@ class TodayViewModel(
             diary.delete(id)
             lastDeleted = entry
             _events.send(TodayEvent.ShowUndo(entry.name))
+        }
+    }
+
+    /** Copies the meal from the day before, with the nutrients it was logged with. */
+    private fun repeatPreviousDay(meal: Meal) {
+        val items = previousDay.filter { it.meal == meal }
+        if (items.isEmpty()) return
+        val now = System.currentTimeMillis()
+        val day = date.value
+        viewModelScope.launch {
+            items.forEachIndexed { i, e -> diary.add(e.copy(id = 0, date = day, loggedAtMillis = now + i)) }
+            _events.send(TodayEvent.ShowCopied(items.size))
         }
     }
 

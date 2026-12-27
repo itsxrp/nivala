@@ -55,12 +55,17 @@ sealed interface FoodSearchAction {
     data class OnBarcodeScanned(val code: String) : FoodSearchAction
     data object OnScanUnavailable : FoodSearchAction
     data object OnQuickAddClick : FoodSearchAction
+    data object OnCreateFoodClick : FoodSearchAction
+    data class OnCreateFromBarcode(val barcode: String) : FoodSearchAction
     data object OnBackClick : FoodSearchAction
 }
 
 sealed interface FoodSearchEvent {
     data class OpenDetail(val foodId: String, val meal: String, val date: String) : FoodSearchEvent
     data class OpenQuickAdd(val meal: String, val date: String) : FoodSearchEvent
+    data class OpenCustomFood(val barcode: String?, val name: String?, val meal: String, val date: String) : FoodSearchEvent
+    /** A scanned barcode is in no database: offer to add it from the label. */
+    data class OfferCreate(val barcode: String) : FoodSearchEvent
     data object LaunchScanner : FoodSearchEvent
     data class ShowMessage(val text: UiText) : FoodSearchEvent
     data object Back : FoodSearchEvent
@@ -122,6 +127,14 @@ class FoodSearchViewModel(
             is FoodSearchAction.OnBarcodeScanned -> lookup(action.code)
             FoodSearchAction.OnScanUnavailable -> send(FoodSearchEvent.ShowMessage(UiText.StringResource(R.string.search_scan_unavailable)))
             FoodSearchAction.OnQuickAddClick -> send(FoodSearchEvent.OpenQuickAdd(target.meal.name, target.date.toString()))
+            FoodSearchAction.OnCreateFoodClick -> send(FoodSearchEvent.OpenCustomFood(
+                barcode = null,
+                name = _state.value.query.trim().takeIf { it.isNotEmpty() }?.replaceFirstChar(Char::uppercase),
+                meal = target.meal.name,
+                date = target.date.toString(),
+            ))
+            is FoodSearchAction.OnCreateFromBarcode ->
+                send(FoodSearchEvent.OpenCustomFood(action.barcode, null, target.meal.name, target.date.toString()))
             FoodSearchAction.OnBackClick -> send(FoodSearchEvent.Back)
         }
     }
@@ -136,11 +149,10 @@ class FoodSearchViewModel(
         viewModelScope.launch {
             when (val result = foods.findByBarcode(barcode)) {
                 is Result.Success -> _events.send(FoodSearchEvent.OpenDetail(result.data.id, target.meal.name, target.date.toString()))
-                is Result.Error -> _events.send(FoodSearchEvent.ShowMessage(
-                    if (result.error == pk.nivala.core.domain.util.DataError.Network.NOT_FOUND)
-                        UiText.StringResource(R.string.search_scan_not_found, arrayOf(barcode))
-                    else result.error.toUiText()
-                ))
+                is Result.Error -> _events.send(
+                    if (result.error == pk.nivala.core.domain.util.DataError.Network.NOT_FOUND) FoodSearchEvent.OfferCreate(barcode)
+                    else FoodSearchEvent.ShowMessage(result.error.toUiText())
+                )
             }
             _state.update { it.copy(isLookingUp = false) }
         }

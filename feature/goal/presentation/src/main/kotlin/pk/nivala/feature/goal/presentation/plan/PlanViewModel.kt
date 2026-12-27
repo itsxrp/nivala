@@ -1,0 +1,162 @@
+package pk.nivala.feature.goal.presentation.plan
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import pk.nivala.core.domain.body.BodyDataSource
+import pk.nivala.core.domain.diary.DiaryDataSource
+import pk.nivala.core.domain.nutrition.DailyPlan
+import pk.nivala.core.domain.nutrition.NutritionMath
+import pk.nivala.core.domain.nutrition.WeightTrend
+import pk.nivala.core.domain.profile.ActivityLevel
+import pk.nivala.core.domain.profile.GoalType
+import pk.nivala.core.domain.profile.ProfileDataSource
+import pk.nivala.core.domain.util.Result
+import pk.nivala.core.presentation.UiText
+import pk.nivala.core.presentation.toUiText
+import java.time.LocalDate
+import kotlin.math.abs
+import kotlin.math.ceil
+import kotlin.math.roundToInt
+
+data class PlanState(
+    val isLoading: Boolean = true,
+    val budgetKcal: Int = 0,
+    val proteinG: Int = 0,
+    val carbsG: Int = 0,
+    val fatG: Int = 0,
+    val bmr: Int = 0,
+    val formulaTdee: Int = 0,
+    val usedTdee: Int = 0,
+    val activity: ActivityLevel = ActivityLevel.LIGHT,
+    val goal: GoalType = GoalType.LOSE,
+    val weeklyKg: Double = 0.0,
+    val clampedToFloor: Boolean = false,
+    val currentKg: Double? = null,
+    val goalKg: Double? = null,
+    val bmi: Double? = null,
+    val weeksToGoal: Int? = null,
+    /** Burn measured from the log and weigh-ins; null until there is enough data. */
+    val measuredTdee: Int? = null,
+    val measuredDays: Int = 0,
+    val useMeasuredBurn: Boolean = false,
+    val waterGoalMl: Int = 2500,
+    val isExporting: Boolean = false,
+)
+
+sealed interface PlanAction {
+    data object OnEditPlanClick : PlanAction
+    data class OnUseMeasuredBurnChange(val enabled: Boolean) : PlanAction
+    data class OnWaterGoalChange(val deltaMl: Int) : PlanAction
+    data object OnExportClick : PlanAction
+    data class OnExportTargetChosen(val uri: String) : PlanAction
+}
+
+sealed interface PlanEvent {
+    data object OpenPlanEditor : PlanEvent
+    data class ChooseExportFile(val suggestedName: String) : PlanEvent
+    data class WriteExport(val uri: String, val csv: String, val rows: Int) : PlanEvent
+    data class ShowMessage(val text: UiText) : PlanEvent
+}
+
+class PlanViewModel(
+    private val profiles: ProfileDataSource,
+    private val body: BodyDataSource,
+    private val diary: DiaryDataSource,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(PlanState())
+    val state = _state.asStateFlow()
+
+    private val _events = Channel<PlanEvent>()
+    val events = _events.receiveAsFlow()
+
+    init {
+        val today = LocalDate.now()
+        combine(
+            profiles.observeProfile(),
+            body.observeWeights(),
+            diary.observeDailyIntake(today.minusDays(27), today),
+        ) { profile, weights, intake ->
+            if (profile == null) return@combine
+            val currentKg = DailyPlan.currentWeightKg(profile, weights)
+            val current = profile.copy(weightKg = currentKg)
+            val targets = DailyPlan.targets(profile, weights, intake, today)
+            val measured = WeightTrend.adaptiveTdee(weights, intake, today)
+            val weekly = targets.effectiveWeeklyKg
+            val toGo = profile.targetWeightKg - currentKg
+            _state.update {
+                it.copy(
+                    isLoading = false,
+                    budgetKcal = targets.kcal,
+                    proteinG = targets.proteinG,
+                    carbsG = targets.carbsG,
+                    fatG = targets.fatG,
+                    bmr = targets.bmr,
+                    formulaTdee = NutritionMath.tdee(current).roundToInt(),
+                    usedTdee = targets.tdee,
+                    activity = profile.activity,
+                    goal = profile.goal,
+                    weeklyKg = weekly,
+                    clampedToFloor = targets.clampedToFloor,
+                    currentKg = currentKg,
+                    goalKg = profile.targetWeightKg,
+                    bmi = NutritionMath.bmi(currentKg, profile.heightCm),
+                    weeksToGoal = if (profile.goal != GoalType.MAINTAIN && abs(weekly) > 0.01 && toGo * weekly > 0)
+                        ceil(abs(toGo / weekly)).toInt() else null,
+                    measuredTdee = measured?.tdee,
+                    measuredDays = intake.count { d -> d.kcal > 300 },
+                    useMeasuredBurn = profile.useMeasuredBurn,
+                    waterGoalMl = profile.waterGoalMl,
+                )
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    fun onAction(action: PlanAction) {
+        when (action) {
+            PlanAction.OnEditPlanClick -> send(PlanEvent.OpenPlanEditor)
+            is PlanAction.OnUseMeasuredBurnChange -> updateProfile { it.copy(useMeasuredBurn = action.enabled) }
+            is PlanAction.OnWaterGoalChange -> updateProfile {
+                it.copy(waterGoalMl = (it.waterGoalMl + action.deltaMl).coerceIn(1000, 5000))
+            }
+            PlanAction.OnExportClick -> send(PlanEvent.ChooseExportFile("nivala-diary-${LocalDate.now()}.csv"))
+            is PlanAction.OnExportTargetChosen -> export(action.uri)
+        }
+    }
+
+    private fun updateProfile(change: (pk.nivala.core.domain.profile.Profile) -> pk.nivala.core.domain.profile.Profile) {
+        viewModelScope.launch {
+            val p = profiles.observeProfile().first() ?: return@launch
+            profiles.save(change(p))
+        }
+    }
+
+    private fun export(uri: String) {
+        _state.update { it.copy(isExporting = true) }
+        viewModelScope.launch {
+            when (val result = diary.allEntries()) {
+                is Result.Success -> {
+                    val weights = body.observeWeights().first()
+                    val csv = DiaryCsv.build(result.data, weights)
+                    _events.send(PlanEvent.WriteExport(uri, csv, result.data.size + weights.size))
+                }
+                is Result.Error -> _events.send(PlanEvent.ShowMessage(result.error.toUiText()))
+            }
+            _state.update { it.copy(isExporting = false) }
+        }
+    }
+
+    private fun send(event: PlanEvent) {
+        viewModelScope.launch { _events.send(event) }
+    }
+
+}

@@ -2,6 +2,7 @@ package pk.nivala.core.data.profile
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
@@ -29,6 +30,7 @@ class DataStoreProfileDataSource(private val store: DataStore<Preferences>) : Pr
             targetWeightKg = p[TARGET] ?: p[WEIGHT]!!,
             bodyFatPercent = p[BODY_FAT],
             waterGoalMl = p[WATER] ?: 2500,
+            useMeasuredBurn = p[MEASURED] ?: false,
         )
     }
 
@@ -43,6 +45,7 @@ class DataStoreProfileDataSource(private val store: DataStore<Preferences>) : Pr
             p[RATE] = profile.weeklyRateKg
             p[TARGET] = profile.targetWeightKg
             p[WATER] = profile.waterGoalMl
+            p[MEASURED] = profile.useMeasuredBurn
             if (profile.bodyFatPercent != null) p[BODY_FAT] = profile.bodyFatPercent!! else p.remove(BODY_FAT)
         }
     }
@@ -58,5 +61,6 @@ class DataStoreProfileDataSource(private val store: DataStore<Preferences>) : Pr
         val TARGET = doublePreferencesKey("target_weight_kg")
         val BODY_FAT = doublePreferencesKey("body_fat_percent")
         val WATER = intPreferencesKey("water_goal_ml")
+        val MEASURED = booleanPreferencesKey("use_measured_burn")
     }
 }

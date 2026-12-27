@@ -1,0 +1,357 @@
+package pk.nivala.feature.goal.presentation.plan
+
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.koin.compose.viewmodel.koinViewModel
+import pk.nivala.core.designsystem.components.NivalaCard
+import pk.nivala.core.designsystem.components.Stat
+import pk.nivala.core.designsystem.components.Stepper
+import pk.nivala.core.designsystem.components.jaali
+import pk.nivala.core.designsystem.theme.MacroColors
+import pk.nivala.core.designsystem.theme.NivalaTheme
+import pk.nivala.core.designsystem.theme.Space
+import pk.nivala.core.domain.profile.ActivityLevel
+import pk.nivala.core.domain.profile.GoalType
+import pk.nivala.core.presentation.Format
+import pk.nivala.core.presentation.ObserveAsEvents
+import pk.nivala.feature.goal.presentation.R
+import java.util.Locale
+import kotlin.math.abs
+
+@Composable
+fun PlanRoot(onEditPlan: () -> Unit, viewModel: PlanViewModel = koinViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
+        if (uri != null) viewModel.onAction(PlanAction.OnExportTargetChosen(uri.toString()))
+    }
+    ObserveAsEvents(viewModel.events) { event ->
+        when (event) {
+            PlanEvent.OpenPlanEditor -> onEditPlan()
+            is PlanEvent.ChooseExportFile -> exportLauncher.launch(event.suggestedName)
+            is PlanEvent.WriteExport -> scope.launch {
+                // The file goes where the user chose in the system picker; nothing is uploaded.
+                val ok = withContext(Dispatchers.IO) {
+                    runCatching {
+                        context.contentResolver.openOutputStream(Uri.parse(event.uri))?.use { it.write(event.csv.toByteArray()) } != null
+                    }.getOrDefault(false)
+                }
+                snackbar.showSnackbar(
+                    if (ok) context.resources.getQuantityString(R.plurals.plan_export_done, event.rows, event.rows)
+                    else context.getString(R.string.plan_export_failed),
+                )
+            }
+            is PlanEvent.ShowMessage -> scope.launch { snackbar.showSnackbar(event.text.asString(context)) }
+        }
+    }
+    PlanScreen(state = state, onAction = viewModel::onAction, snackbarHostState = snackbar)
+}
+
+@Composable
+fun PlanScreen(
+    state: PlanState,
+    onAction: (PlanAction) -> Unit,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+) {
+    Box(Modifier.fillMaxSize()) {
+        LazyColumn(
+            Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = Space.xxxl),
+            verticalArrangement = Arrangement.spacedBy(Space.lg),
+        ) {
+            item(key = "header") { Header() }
+            item(key = "budget") { BudgetCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
+            item(key = "how") { HowCard(state, Modifier.padding(horizontal = Space.gutter)) }
+            item(key = "measured") { MeasuredCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
+            item(key = "water") { WaterGoalCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
+            item(key = "data") { DataCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
+            item(key = "note") {
+                Text(
+                    stringResource(R.string.goal_disclaimer),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = Space.gutter),
+                )
+            }
+        }
+        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(Space.lg))
+    }
+}
+
+@Composable
+private fun Header() {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(scheme.primaryContainer.copy(alpha = 0.35f))
+            .clipToBounds()
+            .jaali(scheme.primary, alpha = 0.08f)
+            .statusBarsPadding()
+            .padding(horizontal = Space.gutter, vertical = Space.xl),
+    ) {
+        Text(stringResource(R.string.plan_title), style = MaterialTheme.typography.headlineMedium,
+            modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.plan_subtitle), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun BudgetCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier: Modifier) {
+    NivalaCard(modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.goal_plan_daily), style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(Format.kcal(state.budgetKcal), style = MaterialTheme.typography.displayMedium)
+            Spacer(Modifier.width(Space.sm))
+            Text(stringResource(R.string.goal_kcal_day), style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = Space.sm))
+        }
+        Spacer(Modifier.height(Space.lg))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.lg)) {
+            MacroStat(stringResource(R.string.macro_protein), state.proteinG, MacroColors.Protein, Modifier.weight(1f))
+            MacroStat(stringResource(R.string.macro_carbs), state.carbsG, MacroColors.Carbs, Modifier.weight(1f))
+            MacroStat(stringResource(R.string.macro_fat), state.fatG, MacroColors.Fat, Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(Space.lg))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Spacer(Modifier.height(Space.lg))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.lg)) {
+            Stat(state.currentKg?.let { Format.kg(it) + " kg" } ?: "–", stringResource(R.string.plan_now), Modifier.weight(1f))
+            Stat(state.goalKg?.let { Format.kg(it) + " kg" } ?: "–", stringResource(R.string.plan_goal), Modifier.weight(1f))
+            Stat(state.bmi?.let { String.format(Locale.US, "%.1f", it) } ?: "–", stringResource(R.string.plan_bmi), Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(Space.md))
+        Text(paceText(state), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(Space.lg))
+        Button(
+            onClick = { onAction(PlanAction.OnEditPlanClick) },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(Space.sm))
+            Text(stringResource(R.string.plan_edit))
+        }
+    }
+}
+
+@Composable
+private fun paceText(state: PlanState): String = when {
+    state.goal == GoalType.MAINTAIN -> stringResource(R.string.plan_pace_maintain)
+    state.weeksToGoal != null -> stringResource(
+        if (state.goal == GoalType.LOSE) R.string.plan_pace_lose else R.string.plan_pace_gain,
+        Format.kg(abs(state.weeklyKg)), state.weeksToGoal,
+    )
+    else -> stringResource(R.string.plan_pace_reached)
+}
+
+@Composable
+private fun MacroStat(label: String, grams: Int, color: Color, modifier: Modifier) {
+    Column(modifier) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(10.dp).background(color, CircleShape))
+            Spacer(Modifier.width(6.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text("$grams g", style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+@Composable
+private fun HowCard(state: PlanState, modifier: Modifier) {
+    NivalaCard(modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.goal_how), style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() })
+        Spacer(Modifier.height(Space.md))
+        MathRow(stringResource(R.string.plan_math_rest), Format.kcal(state.bmr))
+        MathRow(stringResource(R.string.plan_math_activity, stringResource(activityLabel(state.activity))), "× " + state.activity.multiplier)
+        MathRow(
+            stringResource(if (state.useMeasuredBurn && state.measuredTdee != null) R.string.plan_math_burn_measured else R.string.plan_math_burn),
+            Format.kcal(state.usedTdee),
+        )
+        val delta = state.budgetKcal - state.usedTdee
+        if (delta != 0) {
+            MathRow(
+                stringResource(if (delta < 0) R.string.plan_math_deficit else R.string.plan_math_surplus),
+                (if (delta < 0) "− " else "+ ") + Format.kcal(abs(delta)),
+            )
+        }
+        HorizontalDivider(Modifier.padding(vertical = Space.sm), color = MaterialTheme.colorScheme.outlineVariant)
+        MathRow(stringResource(R.string.goal_plan_daily), Format.kcal(state.budgetKcal) + " kcal", strong = true)
+        Spacer(Modifier.height(Space.sm))
+        Text(stringResource(R.string.plan_math_note), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (state.clampedToFloor) {
+            Spacer(Modifier.height(Space.sm))
+            Text(stringResource(R.string.goal_floor_note, state.budgetKcal), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.secondary)
+        }
+    }
+}
+
+@Composable
+private fun MathRow(label: String, value: String, strong: Boolean = false) {
+    Row(Modifier.fillMaxWidth().padding(vertical = Space.xs), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = if (strong) MaterialTheme.typography.titleSmall else MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f))
+        Text(value, style = if (strong) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun MeasuredCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier: Modifier) {
+    val enabled = state.measuredTdee != null
+    NivalaCard(modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .toggleable(
+                    value = state.useMeasuredBurn,
+                    enabled = enabled,
+                    role = Role.Switch,
+                    onValueChange = { onAction(PlanAction.OnUseMeasuredBurnChange(it)) },
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.plan_measured_title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    if (state.measuredTdee != null)
+                        stringResource(R.string.plan_measured_value, Format.kcal(state.measuredTdee), Format.kcal(state.formulaTdee))
+                    else stringResource(R.string.plan_measured_wait, state.measuredDays),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(Space.md))
+            Switch(checked = state.useMeasuredBurn, onCheckedChange = null, enabled = enabled)
+        }
+        Spacer(Modifier.height(Space.sm))
+        Text(stringResource(R.string.plan_measured_help), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun WaterGoalCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier: Modifier) {
+    NivalaCard(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.plan_water_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.plan_water_value, state.waterGoalMl / 250),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Stepper(
+                value = String.format(Locale.US, "%.2f", state.waterGoalMl / 1000.0).trimEnd('0').trimEnd('.') + " L",
+                onMinus = { onAction(PlanAction.OnWaterGoalChange(-250)) },
+                onPlus = { onAction(PlanAction.OnWaterGoalChange(250)) },
+                minusIcon = Icons.Rounded.Remove,
+                plusIcon = Icons.Rounded.Add,
+                minusLabel = stringResource(R.string.plan_water_less),
+                plusLabel = stringResource(R.string.plan_water_more),
+            )
+        }
+    }
+}
+
+@Composable
+private fun DataCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier: Modifier) {
+    NivalaCard(modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.plan_data_title), style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() })
+        Spacer(Modifier.height(Space.xs))
+        Text(stringResource(R.string.plan_data_body), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(Space.md))
+        OutlinedButton(
+            onClick = { onAction(PlanAction.OnExportClick) },
+            enabled = !state.isExporting,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+        ) {
+            Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(Space.sm))
+            Text(stringResource(R.string.plan_export))
+        }
+        Spacer(Modifier.height(Space.md))
+        Text(stringResource(R.string.plan_sources), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+private fun activityLabel(level: ActivityLevel) = when (level) {
+    ActivityLevel.SEDENTARY -> R.string.act_sedentary
+    ActivityLevel.LIGHT -> R.string.act_light
+    ActivityLevel.MODERATE -> R.string.act_moderate
+    ActivityLevel.ACTIVE -> R.string.act_active
+    ActivityLevel.VERY_ACTIVE -> R.string.act_very
+}
+
+@Preview(showBackground = true, heightDp = 1600)
+@Composable
+private fun PlanPreview() {
+    NivalaTheme {
+        PlanScreen(
+            state = PlanState(
+                isLoading = false, budgetKcal = 2150, proteinG = 120, carbsG = 272, fatG = 64, bmr = 1760,
+                formulaTdee = 2425, usedTdee = 2425, weeklyKg = -0.5, currentKg = 84.2, goalKg = 72.0, bmi = 27.5,
+                weeksToGoal = 25, measuredDays = 5, waterGoalMl = 2750,
+            ),
+            onAction = {},
+        )
+    }
+}

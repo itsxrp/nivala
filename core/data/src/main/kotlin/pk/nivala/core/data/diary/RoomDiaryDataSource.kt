@@ -30,6 +30,14 @@ class RoomDiaryDataSource(private val dao: DiaryDao) : DiaryDataSource {
 
     override fun observeRecentFoodIds(limit: Int): Flow<List<String>> = dao.observeRecentFoodIds(limit)
 
+    override suspend fun allEntries(): Result<List<LogEntry>, DataError.Local> = try {
+        Result.Success(dao.allEntries().map { it.toLogEntry() })
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.Error(DataError.Local.UNKNOWN)
+    }
+
     override suspend fun add(entry: LogEntry): EmptyResult<DataError.Local> = local { dao.insert(entry.toEntity()) }
 
     override suspend fun delete(id: Long): EmptyResult<DataError.Local> = local { dao.delete(id) }

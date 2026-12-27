@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import pk.nivala.core.domain.body.BodyDataSource
 import pk.nivala.core.domain.body.WeightEntry
 import pk.nivala.core.domain.diary.DiaryDataSource
+import pk.nivala.core.domain.nutrition.DailyPlan
 import pk.nivala.core.domain.nutrition.NutritionMath
 import pk.nivala.core.domain.nutrition.WeightTrend
 import pk.nivala.core.domain.profile.GoalType
@@ -72,7 +73,7 @@ class ProgressViewModel(
             val chartStart = recent.minOfOrNull { it.date } ?: today
             val last28 = trend.filter { !it.date.isBefore(today.minusDays(27)) }
             val slopeWeek = WeightTrend.slopePerDay(last28)?.times(7)
-            val targets = profile?.let { NutritionMath.targets(it) }
+            val targets = profile?.let { DailyPlan.targets(it, weights, intake, today) }
             val adaptive = WeightTrend.adaptiveTdee(weights, intake, today)
             val last14 = (13 downTo 0).map { today.minusDays(it.toLong()) }
             val byDate = intake.associateBy { it.date }
@@ -97,7 +98,7 @@ class ProgressViewModel(
                     targetKcal = targets?.kcal ?: 0,
                     avgKcal = logged.takeIf { l -> l.isNotEmpty() }?.map { l -> l.kcal }?.average()?.roundToInt(),
                     daysLogged = logged.size,
-                    formulaTdee = targets?.tdee,
+                    formulaTdee = profile?.let { p -> NutritionMath.tdee(p.copy(weightKg = DailyPlan.currentWeightKg(p, weights))).roundToInt() },
                     adaptiveTdee = adaptive?.tdee,
                     adaptiveDays = intake.count { d -> !d.date.isBefore(today.minusDays(27)) && d.kcal > 300 },
                     goal = profile?.goal ?: GoalType.LOSE,

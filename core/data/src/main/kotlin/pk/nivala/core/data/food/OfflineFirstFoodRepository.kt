@@ -41,8 +41,13 @@ class OfflineFirstFoodRepository(
         val flow = if (q.isEmpty()) {
             foodDao.browse(category, limit)
         } else {
+            val words = q.split(Regex("\\s+")).filter { it.isNotEmpty() }
+            val terms = (words.take(2) + listOfNotNull(words.drop(2).joinToString("%").takeIf { it.isNotEmpty() }))
+                .map { "%$it%" }
             foodDao.search(
-                pattern = "%" + q.replace(Regex("\\s+"), "%") + "%",
+                t1 = terms.getOrElse(0) { "%" },
+                t2 = terms.getOrElse(1) { "%" },
+                t3 = terms.getOrElse(2) { "%" },
                 prefix = "$q%",
                 wordPrefix = "% $q%",
                 category = category,

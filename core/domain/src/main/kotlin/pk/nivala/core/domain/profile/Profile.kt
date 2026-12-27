@@ -26,6 +26,8 @@ data class Profile(
     val targetWeightKg: Double,
     val bodyFatPercent: Double? = null,
     val waterGoalMl: Int = 2500,
+    /** Use the burn measured from the user's own log and weigh-ins once there is enough data. */
+    val useMeasuredBurn: Boolean = false,
 )
 
 interface ProfileDataSource {

@@ -7,7 +7,7 @@ Every number comes from a dataset, never typed by hand:
 
 Usage:
   python build.py --usda <dir with food.csv, food_nutrient.csv, food_portion.csv>
-                  --off  <dir with off_pk_*.json>
+                  --off  <dir with off_*.json>
                   --out  <path to foods.json>
 
 The build fails loudly when an ingredient id is missing or a food fails the energy check.
@@ -48,6 +48,47 @@ DRY_SNACKS = {"biscuits", "chips_nimco", "chocolate_sweets"}
 BRAND_ALIASES = {"Peak Freans": "Peek Freans", "Lay S": "Lay's", "Lays": "Lay's", "Young'S": "Young's",
                  "Youngs": "Young's", "K&Ns": "K&N's", "K&N S": "K&N's", "Lu": "LU", "Bisconi": "Bisconni",
                  "Nestle": "Nestlé", "Inovative": "Innovative", "Peak Dreams": "Peek Freans"}
+
+
+# Sub-brands and company names folded into the brand people know.
+BRAND_CANON = [
+    (r"peek\s*fre|peak\s*fre|english biscuit|^ebm$|^sooper$|^gluco$|^rio$|^chocolicious$", "Peek Freans"),
+    (r"\blu\b|continental biscuits|^prince$|^tuc$|^bakeri$|^wheatable$|^candi$|^zeera plus$", "LU"),
+    (r"piper'?\s*s?\s*gold", "Pipers Gold"), (r"re(hmat|heat) e shereen", "Rehmat-e-Shereen"), (r"^wall'?\s?s$", "Walls"),
+    (r"^bread\s*&?\s*beyond$", "Bread & Beyond"),
+    (r"bisconni|bisconi", "Bisconni"), (r"candy\s*land", "Candyland"), (r"\bhilal\b", "Hilal"),
+    (r"kolson", "Kolson"), (r"\bshan\b", "Shan"), (r"\bnational\b", "National"), (r"mitchell", "Mitchell's"),
+    (r"olper", "Olper's"), (r"nurpur|nur pur", "Nurpur"), (r"haleeb", "Haleeb"), (r"nestl", "Nestlé"),
+    (r"k\s*&\s*n|k and n|^k n s$", "K&N's"), (r"tapal", "Tapal"), (r"\blay'?s\b|\blays\b", "Lay's"),
+    (r"kurkure", "Kurkure"), (r"super\s*crisp", "Super Crisp"), (r"slanty", "Kolson"), (r"\bmenu\b", "Menu"),
+    (r"\bdawn\b", "Dawn"), (r"cadbury", "Cadbury"), (r"young'?s", "Young's"), (r"dayfresh|day fresh", "Dayfresh"),
+    (r"adam'?s", "Adams"), (r"prema", "Prema"), (r"rafhan", "Rafhan"), (r"mehran", "Mehran"), (r"ahmed", "Ahmed"),
+    (r"shezan", "Shezan"), (r"\bdalda\b", "Dalda"), (r"\bsufi\b", "Sufi"), (r"\bhabib\b", "Habib"),
+    (r"innovative", "Innovative"), (r"volka", "Volka"), (r"kitco", "Kitco"), (r"mayfair", "Mayfair"),
+]
+
+
+def canon_brand(brand):
+    if not brand:
+        return None
+    for pat, name in BRAND_CANON:
+        if re.search(pat, brand, re.I):
+            return name
+    return brand.split(",")[0].strip() or None
+
+
+def tidy_name(name):
+    name = re.sub(r"\s+", " ", str(name)).strip()
+    if name.isupper() and len(name) > 4:
+        name = name.title()
+    return name[:1].upper() + name[1:]
+
+
+def valid_ean13(code):
+    if not re.fullmatch(r"\d{13}", code or ""):
+        return False
+    total = sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(code[:12]))
+    return (10 - total % 10) % 10 == int(code[12])
 
 
 def r1(x):
@@ -150,13 +191,20 @@ def build(args):
                     "servings": d["servings"], "recipe": recipe})
 
     # Open Food Facts products sold in Pakistan
+    products = {}
     seen, kept, dropped = set(), 0, {"no_name": 0, "no_macros": 0, "energy_mismatch": 0, "implausible": 0}
-    for f in sorted(glob.glob(f"{args.off}/off_pk_*.json")):
+    for f in sorted(glob.glob(f"{args.off}/off_*.json"), key=lambda x: ("_gs1_" in x, x)):
         for p in json.load(open(f, encoding="utf-8")).get("hits", []):
             code = p.get("code")
             if not code or code in seen:
                 continue
             seen.add(code)
+            # The barcode pass only brings products with a real Pakistani GS1 barcode (896 + valid EAN-13);
+            # US restaurant items and store codes that merely start with 896 are not.
+            if "_gs1_" in os.path.basename(f) and "pakistan" not in str(p.get("countries")).lower() and \
+                    not (code.startswith("896") and valid_ean13(code)):
+                dropped["not_pakistani"] = dropped.get("not_pakistani", 0) + 1
+                continue
             name = p.get("product_name_en") or p.get("product_name")
             if isinstance(name, dict):
                 name = name.get("en") or next(iter(name.values()), None)
@@ -213,20 +261,34 @@ def build(args):
             except (TypeError, ValueError):
                 pass
             servings.append({"label": "100 g", "g": 100.0})
-            out.append({"id": f"p_{code}", "name": str(name).strip(), "urdu": None,
-                        "brand": brand.strip() if isinstance(brand, str) and brand.strip() else None,
+            name = tidy_name(name)
+            brand = canon_brand(brand.strip() if isinstance(brand, str) else None)
+            if brand is None:  # "Lu Biscuits Wheatable", "Peek Freans Gluco": the brand is in the name
+                brand = next((c for pat, c in BRAND_CANON[:2] if re.search(pat, name, re.I) and "^" not in pat[:2]), None)
+            # Same product in several pack sizes: one entry is enough (scans of the others work online).
+            key = ((brand or "").lower(), re.sub(r"[^a-z0-9]", "", name.lower()))
+            twin = products.get(key)
+            if twin is not None and abs(twin["per100"]["kcal"] - n["kcal"]) <= max(5.0, 0.02 * n["kcal"]):
+                if len(servings) > len(twin["servings"]):
+                    twin["servings"] = servings
+                dropped["duplicate"] = dropped.get("duplicate", 0) + 1
+                continue
+            item = {"id": f"p_{code}", "name": name, "urdu": None,
+                        "brand": brand,
                         "barcode": code, "category": cat, "source": "OFF", "accuracy": "LABEL",
                         "ref": f"Open Food Facts product {code} (label, per 100 g)",
-                        "per100": {k: r1(v) for k, v in n.items()}, "servings": servings, "recipe": None})
+                        "per100": {k: r1(v) for k, v in n.items()}, "servings": servings, "recipe": None}
+            products[key] = item
+            out.append(item)
             kept += 1
 
     if problems:
         print("ENERGY CHECK FAILURES:\n  " + "\n  ".join(problems))
         sys.exit(1)
 
-    doc = {"version": datetime.date.today().strftime("%Y%m%d"),
+    doc = {"version": datetime.datetime.now().strftime("%Y%m%d%H%M"),  # changes on every build, so phones reload
            "sources": ["USDA FoodData Central SR Legacy 2018-04 (public domain)",
-                       "Open Food Facts (ODbL), products sold in Pakistan"],
+                       "Open Food Facts (ODbL), products sold in Pakistan or with a Pakistani barcode"],
            "foods": out}
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     json.dump(doc, open(args.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))

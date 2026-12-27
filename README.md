@@ -2,13 +2,13 @@
 
 A modern Android calorie and weight-loss tracker built around Pakistani food: ghar ka khana, street food, and the packaged biscuits, snacks and drinks sold in Pakistani shops, with calories you can trust.
 
-Status: first working build (v0.1). Offline-first; nothing leaves the phone except a barcode when you scan one.
+Status: v0.2. Offline-first; nothing leaves the phone except a barcode when you scan one.
 
-## What's in v0.1
+## Features
 
-- **Plan**: Mifflin-St Jeor (or Katch-McArdle with body fat), activity level, goal and pace. Safe minimum of 1,200 / 1,500 kcal, a cap of 1% body weight a week, and protein set from goal weight.
-- **Aaj (Today)**: a calorie ring split by meal, macro bars, four meals, water, weigh-in, and undo on delete.
-- **Foods**: 767 foods, searchable in English, Urdu and Roman Urdu ("anda", "chawal", "murgh"), with category filters. Includes barcode scan (Google code scanner, no camera permission), Open Food Facts lookup, and quick add.
+- **Plan**: Mifflin-St Jeor (or Katch-McArdle with body fat), activity level, goal and pace. Safe minimum of 1,200 / 1,500 kcal, a cap of 1% body weight a week, and protein set from goal weight. The budget uses your smoothed weight trend, so it moves down as you lose. The Plan tab shows the working (BMR × activity − deficit), lets you switch to the burn measured from your own log (held within ±25% of the formula), sets the water goal and exports the diary as CSV.
+- **Aaj (Today)**: a calorie ring split by meal, macro bars, four meals, water, weigh-in, undo on delete, and one tap to repeat a meal from the day before.
+- **Foods**: 1,259 foods, searchable in English, Urdu and Roman Urdu ("anda", "chawal", "murgh"), words in any order, with category filters and recent foods. Includes barcode scan (Google code scanner, no camera permission), Open Food Facts lookup, quick add, and **create a food from its pack label** (offered when a scanned barcode is unknown, and found by the next scan).
 - **Food detail**: servings, quantity, exact grams, and an **oil/ghee level** for home dishes. Shows full nutrition per 100 g, the recipe breakdown, and the source of every number.
 - **Progress**: smoothed weight trend, 14-day calorie chart, and an **adaptive TDEE** worked out from your own intake and weight trend.
 
@@ -18,7 +18,7 @@ Status: first working build (v0.1). Offline-first; nothing leaves the phone exce
 |---|---|---|
 | LAB | USDA FoodData Central SR Legacy (lab analysis) | 154 ingredients and single foods |
 | ESTIMATE ±15% | Pakistani home recipes, computed from raw USDA ingredient weights ÷ cooked weight | 72 dishes |
-| PACK LABEL | Open Food Facts, products sold in Pakistan (ODbL) | 541 products |
+| PACK LABEL | Open Food Facts (ODbL): products tagged as sold in Pakistan, plus products with a valid Pakistani GS1 barcode (896…) | 1,033 products |
 
 No number is typed by hand. [tools/foodbuild](tools/foodbuild) rebuilds `foods.json` from the sources. The build fails if a value is missing or if energy does not match protein×4 + carbs×4 + fat×9. Unit tests check every bundled food again.
 

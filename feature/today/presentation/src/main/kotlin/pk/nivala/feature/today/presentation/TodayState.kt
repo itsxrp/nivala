@@ -22,6 +22,8 @@ data class MealUi(
     val meal: Meal,
     val kcal: Int,
     val entries: List<EntryUi>,
+    /** kcal logged for this meal the day before; offered as "same as yesterday" when this one is empty. */
+    val previousDayKcal: Int = 0,
 )
 
 @Stable
@@ -53,6 +55,7 @@ sealed interface TodayAction {
     data object OnNextDay : TodayAction
     data object OnJumpToToday : TodayAction
     data class OnAddFoodClick(val meal: Meal) : TodayAction
+    data class OnRepeatPreviousDay(val meal: Meal) : TodayAction
     data class OnEntryClick(val entry: EntryUi) : TodayAction
     data object OnEntryDismiss : TodayAction
     data class OnDeleteEntry(val id: Long) : TodayAction
@@ -67,4 +70,5 @@ sealed interface TodayAction {
 sealed interface TodayEvent {
     data class OpenFoodSearch(val meal: Meal, val date: LocalDate) : TodayEvent
     data class ShowUndo(val name: String) : TodayEvent
+    data class ShowCopied(val count: Int) : TodayEvent
 }

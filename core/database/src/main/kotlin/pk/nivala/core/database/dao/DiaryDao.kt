@@ -31,6 +31,9 @@ interface DiaryDao {
     )
     fun observeRecentFoodIds(limit: Int): Flow<List<String>>
 
+    @Query("SELECT * FROM log_entries ORDER BY date, loggedAt")
+    suspend fun allEntries(): List<LogEntryEntity>
+
     @Insert
     suspend fun insert(entry: LogEntryEntity): Long
 

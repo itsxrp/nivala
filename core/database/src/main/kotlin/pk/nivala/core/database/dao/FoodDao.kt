@@ -14,13 +14,14 @@ import pk.nivala.core.database.entity.MetaEntity
 @Dao
 interface FoodDao {
     /**
-     * Name matches first, then matches anywhere; within each, by [FoodEntity.rank] then name length.
-     * [pattern] is "%term%", [prefix] is "term%".
+     * Every word must appear somewhere (in any order): [t1]..[t3] are "%word%", or "%" when unused.
+     * Name matches first, then word starts, then anywhere; within each, by [FoodEntity.rank] then name length.
+     * [prefix] is "query%", [wordPrefix] is "% query%".
      */
     @Query(
         """
         SELECT * FROM foods
-        WHERE searchText LIKE :pattern
+        WHERE searchText LIKE :t1 AND searchText LIKE :t2 AND searchText LIKE :t3
           AND (:category IS NULL OR category = :category)
         ORDER BY
           CASE WHEN lower(name) LIKE :prefix THEN 0 WHEN searchText LIKE :wordPrefix THEN 1 ELSE 2 END,
@@ -28,7 +29,7 @@ interface FoodDao {
         LIMIT :limit
         """
     )
-    fun search(pattern: String, prefix: String, wordPrefix: String, category: String?, limit: Int): Flow<List<FoodEntity>>
+    fun search(t1: String, t2: String, t3: String, prefix: String, wordPrefix: String, category: String?, limit: Int): Flow<List<FoodEntity>>
 
     @Query("SELECT * FROM foods WHERE (:category IS NULL OR category = :category) ORDER BY rank, name LIMIT :limit")
     fun browse(category: String?, limit: Int): Flow<List<FoodEntity>>

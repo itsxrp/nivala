@@ -42,6 +42,8 @@ class GoalSetupViewModel(
         viewModelScope.launch {
             val p = profiles.observeProfile().first() ?: return@launch
             existing = p
+            // Start from the latest weigh-in, not the weight typed at the first setup.
+            val latestKg = body.observeWeights().first().maxByOrNull { it.date }?.kg ?: p.weightKg
             val totalInches = p.heightCm / 2.54
             _state.update {
                 it.copy(
@@ -50,7 +52,7 @@ class GoalSetupViewModel(
                     heightCm = p.heightCm.roundToInt().toString(),
                     heightFeet = (totalInches / 12).toInt().toString(),
                     heightInches = (totalInches % 12).roundToInt().toString(),
-                    weightKg = trim(p.weightKg),
+                    weightKg = trim(latestKg),
                     targetWeightKg = trim(p.targetWeightKg),
                     bodyFat = p.bodyFatPercent?.let(::trim).orEmpty(),
                     activity = p.activity,
@@ -143,7 +145,8 @@ class GoalSetupViewModel(
         _state.update { it.copy(isSaving = true) }
         viewModelScope.launch {
             profiles.save(profile)
-            if (existing?.weightKg != profile.weightKg) {
+            val latest = body.observeWeights().first().maxByOrNull { it.date }?.kg
+            if (latest != profile.weightKg) {
                 body.setWeight(WeightEntry(LocalDate.now(), profile.weightKg))
             }
             _events.send(GoalSetupEvent.Done)
@@ -183,6 +186,7 @@ class GoalSetupViewModel(
             targetWeightKg = targetWeightKg.toDoubleOrNull() ?: w,
             bodyFatPercent = bodyFat.toDoubleOrNull()?.takeIf { it in 3.0..60.0 },
             waterGoalMl = existing?.waterGoalMl ?: (w * 33).roundToInt().coerceIn(1500, 4000) / 250 * 250,
+            useMeasuredBurn = existing?.useMeasuredBurn ?: false,
         )
     }
 

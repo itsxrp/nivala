@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.MonitorWeight
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.WaterDrop
@@ -48,6 +49,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -104,6 +106,10 @@ fun TodayRoot(
                 )
                 if (result == SnackbarResult.ActionPerformed) viewModel.onAction(TodayAction.OnUndoDelete)
             }
+            is TodayEvent.ShowCopied -> scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                snackbar.showSnackbar(context.resources.getQuantityString(R.plurals.today_copied, event.count, event.count))
+            }
         }
     }
     TodayScreen(state = state, onAction = viewModel::onAction, snackbarHostState = snackbar)
@@ -127,7 +133,7 @@ fun TodayScreen(
                 item(key = "estimate") { EstimateNote(state.estimatedShare, Modifier.padding(horizontal = Space.gutter)) }
             }
             items(state.meals, key = { it.meal.name }) { meal ->
-                MealCard(meal, onAction, Modifier.padding(horizontal = Space.gutter))
+                MealCard(meal, state.isToday, onAction, Modifier.padding(horizontal = Space.gutter))
             }
             item(key = "water") { WaterCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "weight") { WeightCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
@@ -145,6 +151,7 @@ private fun Header(state: TodayState, onAction: (TodayAction) -> Unit) {
         Modifier
             .fillMaxWidth()
             .background(scheme.primaryContainer.copy(alpha = 0.35f))
+            .clipToBounds()
             .jaali(scheme.primary, alpha = 0.08f)
             .statusBarsPadding()
             .padding(horizontal = Space.sm, vertical = Space.md),
@@ -267,7 +274,7 @@ private fun mealUrdu(meal: Meal) = when (meal) {
 }
 
 @Composable
-private fun MealCard(meal: MealUi, onAction: (TodayAction) -> Unit, modifier: Modifier) {
+private fun MealCard(meal: MealUi, isToday: Boolean, onAction: (TodayAction) -> Unit, modifier: Modifier) {
     val name = stringResource(mealName(meal.meal))
     NivalaCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = Space.md)) {
         Row(
@@ -297,6 +304,21 @@ private fun MealCard(meal: MealUi, onAction: (TodayAction) -> Unit, modifier: Mo
                 Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(4.dp))
                 Text(stringResource(R.string.today_add))
+            }
+        }
+        if (meal.entries.isEmpty() && meal.previousDayKcal > 0) {
+            TextButton(
+                onClick = { onAction(TodayAction.OnRepeatPreviousDay(meal.meal)) },
+                modifier = Modifier.padding(start = Space.xl - Space.md, top = Space.xs).heightIn(min = 48.dp),
+            ) {
+                Icon(Icons.Rounded.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(Space.sm))
+                Text(
+                    stringResource(
+                        if (isToday) R.string.today_repeat_yesterday else R.string.today_repeat_previous,
+                        Format.kcal(meal.previousDayKcal),
+                    ),
+                )
             }
         }
         if (meal.entries.isNotEmpty()) {

@@ -59,6 +59,7 @@ import pk.nivala.core.presentation.ObserveAsEvents
 import pk.nivala.feature.food.presentation.LogTarget
 import pk.nivala.feature.food.presentation.QuickAddRoute
 import pk.nivala.feature.food.presentation.R
+import pk.nivala.feature.food.presentation.MealChips
 import pk.nivala.feature.food.presentation.mealLabel
 import kotlin.math.abs
 
@@ -200,12 +201,7 @@ fun QuickAddScreen(state: QuickAddState, onAction: (QuickAddAction) -> Unit) {
                     style = MaterialTheme.typography.bodySmall)
             }
             Spacer(Modifier.height(Space.sm))
-            Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
-                Meal.entries.forEach { meal ->
-                    FilterChip(state.meal == meal, { onAction(QuickAddAction.OnMealSelect(meal)) },
-                        label = { Text(stringResource(mealLabel(meal)), maxLines = 1) })
-                }
-            }
+            MealChips(state.meal) { onAction(QuickAddAction.OnMealSelect(it)) }
         }
         Button(
             onClick = { onAction(QuickAddAction.OnSaveClick) },

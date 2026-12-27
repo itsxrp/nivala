@@ -27,13 +27,16 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import pk.nivala.app.R
+import pk.nivala.feature.food.presentation.CustomFoodRoute
 import pk.nivala.feature.food.presentation.FoodDetailRoute
 import pk.nivala.feature.food.presentation.FoodNavigator
 import pk.nivala.feature.food.presentation.FoodSearchRoute
 import pk.nivala.feature.food.presentation.QuickAddRoute
 import pk.nivala.feature.food.presentation.foodGraph
 import pk.nivala.feature.goal.presentation.GoalSetupRoute
+import pk.nivala.feature.goal.presentation.PlanRoute
 import pk.nivala.feature.goal.presentation.goalSetup
+import pk.nivala.feature.goal.presentation.plan
 import pk.nivala.feature.progress.presentation.ProgressRoute
 import pk.nivala.feature.progress.presentation.progress
 import pk.nivala.feature.today.presentation.TodayRoute
@@ -46,7 +49,7 @@ private val tabs = listOf(
     Tab(TodayRoute, TodayRoute::class, Icons.Rounded.Today, R.string.nav_today),
     Tab(FoodSearchRoute(showBack = false), FoodSearchRoute::class, Icons.Rounded.RestaurantMenu, R.string.nav_foods),
     Tab(ProgressRoute, ProgressRoute::class, Icons.Rounded.Insights, R.string.nav_progress),
-    Tab(GoalSetupRoute(editing = true), GoalSetupRoute::class, Icons.Rounded.Tune, R.string.nav_plan),
+    Tab(PlanRoute, PlanRoute::class, Icons.Rounded.Tune, R.string.nav_plan),
 )
 
 @Composable
@@ -58,7 +61,6 @@ fun NivalaApp(startWithOnboarding: Boolean) {
     val currentTab = tabs.firstOrNull { tab -> destination?.hasRoute(tab.routeClass) == true }
     val isTopLevel = currentTab != null && when (currentTab.routeClass) {
         FoodSearchRoute::class -> backStack?.arguments?.getBoolean("showBack") == false
-        GoalSetupRoute::class -> backStack?.arguments?.getBoolean("editing") == true
         else -> true
     }
     Scaffold(
@@ -86,11 +88,12 @@ fun NivalaApp(startWithOnboarding: Boolean) {
             ) {
                 goalSetup(
                     onDone = { editing ->
-                        if (editing) nav.switchTab(TodayRoute)
+                        if (editing) { if (!nav.popBackStack()) nav.switchTab(PlanRoute) }
                         else nav.navigate(TodayRoute) { popUpTo(0) { inclusive = true } }
                     },
                     onExit = { if (!nav.popBackStack()) nav.switchTab(TodayRoute) },
                 )
+                plan(onEditPlan = { nav.navigate(GoalSetupRoute(editing = true)) })
                 today(onOpenFoodSearch = { meal, date -> nav.navigate(FoodSearchRoute(meal.name, date.toString())) })
                 foodGraph(AppFoodNavigator(nav))
                 progress()
@@ -110,6 +113,14 @@ private fun NavHostController.switchTab(route: Any) {
 private class AppFoodNavigator(private val nav: NavHostController) : FoodNavigator {
     override fun openDetail(foodId: String, meal: String, date: String) = nav.navigate(FoodDetailRoute(foodId, meal, date))
     override fun openQuickAdd(meal: String, date: String) = nav.navigate(QuickAddRoute(meal, date))
+    override fun openCustomFood(barcode: String?, name: String?, meal: String, date: String) =
+        nav.navigate(CustomFoodRoute(barcode, name, meal, date))
+
+    override fun customFoodSaved(foodId: String, meal: String?, date: String?) {
+        nav.navigate(FoodDetailRoute(foodId, meal, date)) {
+            popUpTo<CustomFoodRoute> { inclusive = true }
+        }
+    }
     override fun back() {
         nav.popBackStack()
     }

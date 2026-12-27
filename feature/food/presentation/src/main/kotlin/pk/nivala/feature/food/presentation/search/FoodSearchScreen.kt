@@ -21,6 +21,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.PostAdd
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AssistChip
@@ -31,9 +32,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -71,6 +75,7 @@ import pk.nivala.feature.food.presentation.mealLabel
 fun FoodSearchRoot(
     onOpenDetail: (String, String, String) -> Unit,
     onOpenQuickAdd: (String, String) -> Unit,
+    onOpenCustomFood: (String?, String?, String, String) -> Unit,
     onBack: () -> Unit,
     viewModel: FoodSearchViewModel = koinViewModel(),
 ) {
@@ -82,6 +87,16 @@ fun FoodSearchRoot(
         when (event) {
             is FoodSearchEvent.OpenDetail -> onOpenDetail(event.foodId, event.meal, event.date)
             is FoodSearchEvent.OpenQuickAdd -> onOpenQuickAdd(event.meal, event.date)
+            is FoodSearchEvent.OpenCustomFood -> onOpenCustomFood(event.barcode, event.name, event.meal, event.date)
+            is FoodSearchEvent.OfferCreate -> scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                val result = snackbar.showSnackbar(
+                    message = context.getString(R.string.search_scan_not_found, event.barcode),
+                    actionLabel = context.getString(R.string.search_scan_add),
+                    duration = SnackbarDuration.Long,
+                )
+                if (result == SnackbarResult.ActionPerformed) viewModel.onAction(FoodSearchAction.OnCreateFromBarcode(event.barcode))
+            }
             FoodSearchEvent.Back -> onBack()
             is FoodSearchEvent.ShowMessage -> scope.launch { snackbar.showSnackbar(event.text.asString(context)) }
             FoodSearchEvent.LaunchScanner -> {
@@ -176,11 +191,21 @@ fun FoodSearchScreen(
                     }
                 }
                 item(key = "quick") {
-                    Row(Modifier.padding(horizontal = Space.gutter, vertical = Space.sm)) {
+                    Row(
+                        Modifier.padding(horizontal = Space.gutter, vertical = Space.sm),
+                        horizontalArrangement = Arrangement.spacedBy(Space.sm),
+                    ) {
                         AssistChip(
                             onClick = { onAction(FoodSearchAction.OnQuickAddClick) },
-                            label = { Text(stringResource(R.string.search_quick_add)) },
+                            label = { Text(stringResource(R.string.search_quick_add), maxLines = 1) },
                             leadingIcon = { Icon(Icons.Rounded.Bolt, contentDescription = null) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
+                        AssistChip(
+                            onClick = { onAction(FoodSearchAction.OnCreateFoodClick) },
+                            label = { Text(stringResource(R.string.search_create), maxLines = 1) },
+                            leadingIcon = { Icon(Icons.Rounded.PostAdd, contentDescription = null) },
+                            modifier = Modifier.heightIn(min = 48.dp),
                         )
                     }
                 }
@@ -193,12 +218,17 @@ fun FoodSearchScreen(
                 }
                 if (!state.isLoading && state.results.isEmpty()) {
                     item(key = "empty") {
-                        Text(
-                            stringResource(R.string.search_empty, state.query),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(Space.gutter),
-                        )
+                        Column(Modifier.padding(Space.gutter)) {
+                            Text(
+                                stringResource(R.string.search_empty, state.query),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            TextButton(
+                                onClick = { onAction(FoodSearchAction.OnCreateFoodClick) },
+                                modifier = Modifier.heightIn(min = 48.dp),
+                            ) { Text(stringResource(R.string.search_create_named, state.query.trim())) }
+                        }
                     }
                 }
                 items(state.results, key = { it.id }) { food ->

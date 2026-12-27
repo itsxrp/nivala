@@ -2,17 +2,20 @@
 <resources>
     <string name="food_back">Back</string>
     <string name="search_title">Add food</string>
-    <string name="search_hint">Search roti, biryani, Rio, anda…</string>
+    <string name="search_hint">Roti, biryani, Sooper, anda…</string>
     <string name="search_clear">Clear search</string>
     <string name="search_scan">Scan a barcode</string>
     <string name="search_quick_add">Quick add calories</string>
     <string name="search_recent">Recent</string>
     <string name="search_all">All foods</string>
-    <string name="search_empty">Nothing found for “%1$s”. Try another spelling, scan the barcode, or use quick add.</string>
+    <string name="search_empty">Nothing found for “%1$s”. Try another spelling or scan the barcode.</string>
     <string name="search_credit">Home dishes are modelled from USDA lab data. Packaged products from Open Food Facts (ODbL) and their labels.</string>
     <string name="search_scan_unavailable">The barcode scanner is not available on this phone right now.</string>
     <string name="search_scan_bad">That barcode could not be read. Try again.</string>
-    <string name="search_scan_not_found">Barcode %1$s is not in Open Food Facts yet. Use quick add with the numbers from the pack.</string>
+    <string name="search_scan_not_found">Barcode %1$s isn’t in any database yet. Add it from the pack label?</string>
+    <string name="search_scan_add">Add it</string>
+    <string name="search_create">Create food</string>
+    <string name="search_create_named">Create “%1$s” from its label</string>
 
     <string name="meal_breakfast">Breakfast</string>
     <string name="meal_lunch">Lunch</string>
@@ -93,4 +96,26 @@
     <string name="cat_drinks_other">Other drinks</string>
     <string name="cat_packaged_other">Other packaged</string>
     <string name="cat_custom">My foods</string>
+    <string name="custom_title">Create a food</string>
+    <string name="custom_help">Copy the nutrition table from the pack. Saved on this phone, so next time it’s in search.</string>
+    <string name="custom_help_barcode">Copy the nutrition table from the pack. It’s saved with barcode %1$s, so the next scan finds it.</string>
+    <string name="custom_name">Name</string>
+    <string name="custom_brand">Brand (optional)</string>
+    <string name="custom_basis">The label shows values</string>
+    <string name="custom_per_100">Per 100 g</string>
+    <string name="custom_per_serving">Per serving</string>
+    <string name="custom_serving_name">Serving</string>
+    <string name="custom_serving_hint">1 pack</string>
+    <string name="custom_serving_g">Serving size</string>
+    <string name="custom_serving_g_optional">Size (optional)</string>
+    <string name="custom_values_100">Per 100 g</string>
+    <string name="custom_values_serving">Per serving</string>
+    <string name="custom_fibre">Fibre (optional)</string>
+    <string name="custom_sugar">Sugar (optional)</string>
+    <string name="custom_save">Save and log</string>
+    <string name="custom_err_name">Give the food a name.</string>
+    <string name="custom_err_grams">Enter the serving size in grams, from 1 to 2000.</string>
+    <string name="custom_err_kcal">Enter the calories from the label.</string>
+    <string name="custom_err_macros">Enter protein, carbs and fat. Use 0 if the label shows 0.</string>
+    <string name="custom_err_dense">Those numbers are more than 100 g of food can hold. Check whether the label is per serving or per 100 g.</string>
 </resources>
