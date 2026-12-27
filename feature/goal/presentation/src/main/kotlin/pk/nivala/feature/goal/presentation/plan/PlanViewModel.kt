@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pk.nivala.core.domain.body.BodyDataSource
 import pk.nivala.core.domain.diary.DiaryDataSource
+import pk.nivala.core.domain.food.FoodRepository
+import pk.nivala.core.domain.food.FoodShare
 import pk.nivala.core.domain.nutrition.DailyPlan
 import pk.nivala.core.domain.nutrition.NutritionMath
 import pk.nivala.core.domain.nutrition.WeightTrend
@@ -64,6 +66,8 @@ sealed interface PlanAction {
     data class OnWaterGoalChange(val deltaMl: Int) : PlanAction
     data object OnExportClick : PlanAction
     data class OnExportTargetChosen(val uri: String) : PlanAction
+    data object OnShareFoodsClick : PlanAction
+    data class OnShareTargetChosen(val uri: String) : PlanAction
     data class OnShowUrduChange(val enabled: Boolean) : PlanAction
     /** Sent after the notification permission was granted (or is not needed). */
     data class OnRemindersChange(val enabled: Boolean) : PlanAction
@@ -73,10 +77,13 @@ sealed interface PlanAction {
     data object OnNotificationsDenied : PlanAction
 }
 
+enum class ExportKind { DIARY, FOODS }
+
 sealed interface PlanEvent {
     data object OpenPlanEditor : PlanEvent
     data class ChooseExportFile(val suggestedName: String) : PlanEvent
-    data class WriteExport(val uri: String, val csv: String, val rows: Int) : PlanEvent
+    data class WriteExport(val uri: String, val csv: String, val rows: Int, val kind: ExportKind = ExportKind.DIARY) : PlanEvent
+    data class ChooseShareFile(val suggestedName: String) : PlanEvent
     data class ShowMessage(val text: UiText) : PlanEvent
 }
 
@@ -85,6 +92,7 @@ class PlanViewModel(
     private val body: BodyDataSource,
     private val diary: DiaryDataSource,
     private val settings: SettingsDataSource,
+    private val foods: FoodRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PlanState())
@@ -147,6 +155,11 @@ class PlanViewModel(
             }
             PlanAction.OnExportClick -> send(PlanEvent.ChooseExportFile("nivala-diary-${LocalDate.now()}.csv"))
             is PlanAction.OnExportTargetChosen -> export(action.uri)
+            PlanAction.OnShareFoodsClick -> viewModelScope.launch {
+                if (foods.userFoods().isEmpty()) _events.send(PlanEvent.ShowMessage(UiText.StringResource(R.string.plan_share_none)))
+                else _events.send(PlanEvent.ChooseShareFile("nivala-foods-${LocalDate.now()}.json"))
+            }
+            is PlanAction.OnShareTargetChosen -> shareFoods(action.uri)
             is PlanAction.OnShowUrduChange -> viewModelScope.launch { settings.update { it.copy(showUrdu = action.enabled) } }
             is PlanAction.OnRemindersChange -> reminders { it.copy(enabled = action.enabled) }
             is PlanAction.OnReminderIntervalChange -> reminders { it.copy(everyMinutes = action.minutes) }
@@ -183,6 +196,15 @@ class PlanViewModel(
                 is Result.Error -> _events.send(PlanEvent.ShowMessage(result.error.toUiText()))
             }
             _state.update { it.copy(isExporting = false) }
+        }
+    }
+
+    /** Only the foods the user made or corrected, never the diary: see [FoodShare]. */
+    private fun shareFoods(uri: String) {
+        viewModelScope.launch {
+            val list = foods.userFoods()
+            val json = FoodShare.toJson(list, appVersion = "nivala-android", exportedOn = LocalDate.now().toString())
+            _events.send(PlanEvent.WriteExport(uri, json, list.size, ExportKind.FOODS))
         }
     }
 

@@ -12,7 +12,7 @@ Usage:
 
 The build fails loudly when an ingredient id is missing or a food fails the energy check.
 """
-import argparse, csv, glob, json, math, os, re, sys, datetime
+import argparse, csv, datetime, glob, hashlib, json, math, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 NUTRIENTS = {  # USDA nutrient_id -> field
@@ -322,6 +322,59 @@ def build(args):
             fdc_kept += 1
     if fdc_kept:
         print(f"USDA branded: {fdc_kept} products")
+
+    # Foods shared by app users (Plan > Share your foods), saved in contributions/*.json.
+    # New foods are checked like every other label and added as community label data.
+    # Corrections to existing foods are never applied automatically: they are written to
+    # contributions/REVIEW.md for a person to compare with the pack and the source.
+    community, review = 0, []
+    have_barcodes = {f["barcode"] for f in out if f.get("barcode")}
+    have_ids = {f["id"]: f for f in out}
+    for path in sorted(glob.glob(os.path.join(HERE, "contributions", "*.json"))):
+        doc = json.load(open(path, encoding="utf-8"))
+        if doc.get("format") != "nivala-foods":
+            continue
+        for c in doc.get("foods", []):
+            p = {k: c["per100"].get(k) for k in ("kcal", "protein", "fat", "carbs", "fiber", "sugar", "sodium_mg", "sat_fat")}
+            if c.get("edited_from"):
+                base = have_ids.get(c["edited_from"])
+                if base:
+                    review.append((os.path.basename(path), base, c))
+                continue
+            if None in (p["kcal"], p["protein"], p["fat"], p["carbs"]) or not energy_ok(p, 0.2):
+                print(f"contribution skipped (energy check): {c.get('name')} in {os.path.basename(path)}")
+                continue
+            if p["protein"] + p["fat"] + p["carbs"] > 101 or p["kcal"] > 900:
+                continue
+            if c.get("barcode") and c["barcode"] in have_barcodes:
+                continue
+            key = c.get("barcode") or hashlib.sha1(f"{c.get('brand')}|{c['name']}".lower().encode()).hexdigest()[:10]
+            cat = c.get("category") or "packaged_other"
+            out.append({"id": f"c_{key}", "name": tidy_name(c["name"]), "urdu": None, "brand": canon_brand(c.get("brand")),
+                        "barcode": c.get("barcode"), "category": "packaged_other" if cat == "custom" else cat,
+                        "source": "COMMUNITY", "accuracy": "LABEL",
+                        "ref": "Shared by a Nivala user from the pack label; energy-checked when the catalogue was built",
+                        "per100": {k: (r1(v) if v is not None else None) for k, v in p.items()},
+                        "servings": c.get("servings") or [{"label": "100 g", "g": 100.0}],
+                        "recipe": None, "ingredients": c.get("ingredients")})
+            if c.get("barcode"):
+                have_barcodes.add(c["barcode"])
+            community += 1
+    if community:
+        print(f"community: {community} foods")
+    if review:
+        lines = ["# Corrections to review", "", "Users changed these foods. Check each against the pack or source before changing anything.", ""]
+        for file, base, c in review:
+            lines.append(f"## {base['name']} (`{base['id']}`), from {file}")
+            for k in ("kcal", "protein", "carbs", "fat", "fiber", "sugar", "sat_fat", "sodium_mg"):
+                a, b = base["per100"].get(k), c["per100"].get(k)
+                if a != b:
+                    lines.append(f"- {k}: {a} → {b}")
+            if c.get("recipe"):
+                lines.append("- recipe: " + ", ".join(f"{r['name']} {r['g_per100']} g" for r in c["recipe"]))
+            lines.append("")
+        open(os.path.join(HERE, "contributions", "REVIEW.md"), "w", encoding="utf-8").write("\n".join(lines))
+        print(f"corrections to review: {len(review)} -> contributions/REVIEW.md")
 
     if problems:
         print("ENERGY CHECK FAILURES:\n  " + "\n  ".join(problems))
