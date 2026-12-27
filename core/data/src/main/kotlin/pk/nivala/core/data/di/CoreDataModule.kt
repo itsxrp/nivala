@@ -18,8 +18,11 @@ import pk.nivala.core.domain.body.BodyDataSource
 import pk.nivala.core.domain.diary.DiaryDataSource
 import pk.nivala.core.domain.food.FoodRepository
 import pk.nivala.core.domain.profile.ProfileDataSource
+import pk.nivala.core.domain.settings.SettingsDataSource
+import pk.nivala.core.data.settings.DataStoreSettingsDataSource
 
 private val Context.profileStore by preferencesDataStore(name = "profile")
+private val Context.settingsStore by preferencesDataStore(name = "settings")
 
 val coreDataModule = module {
     single {
@@ -35,4 +38,5 @@ val coreDataModule = module {
     single<DiaryDataSource> { RoomDiaryDataSource(get()) }
     single<BodyDataSource> { RoomBodyDataSource(get()) }
     single<ProfileDataSource> { DataStoreProfileDataSource(androidContext().profileStore) }
+    single<SettingsDataSource> { DataStoreSettingsDataSource(androidContext().settingsStore) }
 }

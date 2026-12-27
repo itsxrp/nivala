@@ -100,4 +100,16 @@
     </plurals>
     <string name="plan_export_failed">Couldn’t save the file. Try another folder.</string>
     <string name="plan_sources">Food data: USDA FoodData Central (lab analysis, public domain) and Open Food Facts (pack labels, ODbL). Home dishes are recipes built from USDA ingredients.</string>
+    <string name="plan_settings_title">Settings</string>
+    <string name="plan_urdu_title">Show Urdu names</string>
+    <string name="plan_urdu_body">Adds Urdu script next to food and meal names. Search finds Roman Urdu either way.</string>
+    <string name="plan_reminders_title">Water reminders</string>
+    <string name="plan_reminders_body">A notification with a “+1 glass” button, until you reach your water goal.</string>
+    <string name="plan_reminders_every">Remind me every</string>
+    <string name="plan_reminders_from">From</string>
+    <string name="plan_reminders_to">Until</string>
+    <string name="plan_hour_earlier">%1$s: earlier</string>
+    <string name="plan_hour_later">%1$s: later</string>
+    <string name="plan_reminders_note">Android may shift a reminder by a few minutes to save battery. No reminder once the goal is met.</string>
+    <string name="plan_reminders_denied">Notifications are off for Nivala. Allow them in Android settings to get water reminders.</string>
 </resources>

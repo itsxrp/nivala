@@ -19,6 +19,9 @@ import pk.nivala.core.domain.food.Food
 import pk.nivala.core.domain.food.Nutrients
 import pk.nivala.core.domain.food.PortionCalculator
 import pk.nivala.core.domain.food.FoodRepository
+import pk.nivala.core.domain.settings.SettingsDataSource
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import pk.nivala.core.domain.util.Result
 import pk.nivala.core.presentation.Format
 import pk.nivala.feature.food.presentation.FoodDetailRoute
@@ -38,6 +41,7 @@ data class FoodDetailState(
     val portion: Nutrients = Nutrients.ZERO,
     val isSaving: Boolean = false,
     val notFound: Boolean = false,
+    val showUrdu: Boolean = false,
 )
 
 sealed interface FoodDetailAction {
@@ -60,6 +64,7 @@ class FoodDetailViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val foods: FoodRepository,
     private val diary: DiaryDataSource,
+    settings: SettingsDataSource,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<FoodDetailRoute>()
@@ -72,6 +77,9 @@ class FoodDetailViewModel(
     val events = _events.receiveAsFlow()
 
     init {
+        settings.observeSettings()
+            .onEach { s -> _state.update { it.copy(showUrdu = s.showUrdu) } }
+            .launchIn(viewModelScope)
         viewModelScope.launch {
             val food = foods.getFood(route.foodId)
             if (food == null) {

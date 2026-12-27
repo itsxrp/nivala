@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             NivalaTheme {
-                if (state.isReady) NivalaApp(startWithOnboarding = !state.hasProfile)
+                if (state.isReady) NivalaApp(startWithOnboarding = !state.hasProfile, showUrdu = state.showUrdu)
             }
         }
     }

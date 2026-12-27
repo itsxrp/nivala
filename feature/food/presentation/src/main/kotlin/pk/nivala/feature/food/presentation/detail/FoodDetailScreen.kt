@@ -115,7 +115,7 @@ fun FoodDetailScreen(state: FoodDetailState, onAction: (FoodDetailAction) -> Uni
         ) {
             Column {
                 Text(food.name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-                if (food.urdu != null) Text(food.urdu!!, style = UrduStyle.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize),
+                if (state.showUrdu && food.urdu != null) Text(food.urdu!!, style = UrduStyle.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize),
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = Space.xs)) {
                     AccuracyBadge(food.accuracy)

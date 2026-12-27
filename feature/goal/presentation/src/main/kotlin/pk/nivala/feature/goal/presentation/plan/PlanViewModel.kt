@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -19,7 +20,10 @@ import pk.nivala.core.domain.nutrition.WeightTrend
 import pk.nivala.core.domain.profile.ActivityLevel
 import pk.nivala.core.domain.profile.GoalType
 import pk.nivala.core.domain.profile.ProfileDataSource
+import pk.nivala.core.domain.settings.SettingsDataSource
+import pk.nivala.core.domain.settings.WaterReminders
 import pk.nivala.core.domain.util.Result
+import pk.nivala.feature.goal.presentation.R
 import pk.nivala.core.presentation.UiText
 import pk.nivala.core.presentation.toUiText
 import java.time.LocalDate
@@ -50,6 +54,8 @@ data class PlanState(
     val useMeasuredBurn: Boolean = false,
     val waterGoalMl: Int = 2500,
     val isExporting: Boolean = false,
+    val showUrdu: Boolean = false,
+    val reminders: WaterReminders = WaterReminders(),
 )
 
 sealed interface PlanAction {
@@ -58,6 +64,13 @@ sealed interface PlanAction {
     data class OnWaterGoalChange(val deltaMl: Int) : PlanAction
     data object OnExportClick : PlanAction
     data class OnExportTargetChosen(val uri: String) : PlanAction
+    data class OnShowUrduChange(val enabled: Boolean) : PlanAction
+    /** Sent after the notification permission was granted (or is not needed). */
+    data class OnRemindersChange(val enabled: Boolean) : PlanAction
+    data class OnReminderIntervalChange(val minutes: Int) : PlanAction
+    data class OnReminderFromChange(val delta: Int) : PlanAction
+    data class OnReminderToChange(val delta: Int) : PlanAction
+    data object OnNotificationsDenied : PlanAction
 }
 
 sealed interface PlanEvent {
@@ -71,6 +84,7 @@ class PlanViewModel(
     private val profiles: ProfileDataSource,
     private val body: BodyDataSource,
     private val diary: DiaryDataSource,
+    private val settings: SettingsDataSource,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PlanState())
@@ -119,6 +133,9 @@ class PlanViewModel(
                 )
             }
         }.launchIn(viewModelScope)
+        settings.observeSettings()
+            .onEach { s -> _state.update { it.copy(showUrdu = s.showUrdu, reminders = s.waterReminders) } }
+            .launchIn(viewModelScope)
     }
 
     fun onAction(action: PlanAction) {
@@ -130,6 +147,16 @@ class PlanViewModel(
             }
             PlanAction.OnExportClick -> send(PlanEvent.ChooseExportFile("nivala-diary-${LocalDate.now()}.csv"))
             is PlanAction.OnExportTargetChosen -> export(action.uri)
+            is PlanAction.OnShowUrduChange -> viewModelScope.launch { settings.update { it.copy(showUrdu = action.enabled) } }
+            is PlanAction.OnRemindersChange -> reminders { it.copy(enabled = action.enabled) }
+            is PlanAction.OnReminderIntervalChange -> reminders { it.copy(everyMinutes = action.minutes) }
+            is PlanAction.OnReminderFromChange -> reminders { r ->
+                r.copy(fromHour = (r.fromHour + action.delta).coerceIn(5, r.toHour - 1))
+            }
+            is PlanAction.OnReminderToChange -> reminders { r ->
+                r.copy(toHour = (r.toHour + action.delta).coerceIn(r.fromHour + 1, 24))
+            }
+            PlanAction.OnNotificationsDenied -> send(PlanEvent.ShowMessage(UiText.StringResource(R.string.plan_reminders_denied)))
         }
     }
 
@@ -138,6 +165,10 @@ class PlanViewModel(
             val p = profiles.observeProfile().first() ?: return@launch
             profiles.save(change(p))
         }
+    }
+
+    private fun reminders(change: (WaterReminders) -> WaterReminders) {
+        viewModelScope.launch { settings.update { it.copy(waterReminders = change(it.waterReminders)) } }
     }
 
     private fun export(uri: String) {

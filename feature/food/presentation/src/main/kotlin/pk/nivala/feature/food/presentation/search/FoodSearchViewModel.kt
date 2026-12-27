@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import pk.nivala.core.domain.diary.DiaryDataSource
 import pk.nivala.core.domain.diary.Meal
 import pk.nivala.core.domain.food.FoodRepository
+import pk.nivala.core.domain.settings.SettingsDataSource
 import pk.nivala.core.domain.util.Result
 import pk.nivala.core.presentation.UiText
 import pk.nivala.core.presentation.toUiText
@@ -44,6 +45,7 @@ data class FoodSearchState(
     val showBack: Boolean = true,
     val isLookingUp: Boolean = false,
     val isLoading: Boolean = true,
+    val showUrdu: Boolean = false,
 )
 
 sealed interface FoodSearchAction {
@@ -76,6 +78,7 @@ class FoodSearchViewModel(
     savedStateHandle: SavedStateHandle,
     private val foods: FoodRepository,
     diary: DiaryDataSource,
+    settings: SettingsDataSource,
 ) : ViewModel() {
 
     private val route = savedStateHandle.toRoute<FoodSearchRoute>()
@@ -100,6 +103,9 @@ class FoodSearchViewModel(
         combine(query.debounce(120), category) { q, c -> q to c }
             .flatMapLatest { (q, c) -> foods.search(q, c) }
             .onEach { list -> _state.update { it.copy(results = list.map { f -> f.toFoodRowUi() }, isLoading = false) } }
+            .launchIn(viewModelScope)
+        settings.observeSettings()
+            .onEach { s -> _state.update { it.copy(showUrdu = s.showUrdu) } }
             .launchIn(viewModelScope)
         diary.observeRecentFoodIds(8)
             .map { ids -> ids.mapNotNull { foods.getFood(it) } }

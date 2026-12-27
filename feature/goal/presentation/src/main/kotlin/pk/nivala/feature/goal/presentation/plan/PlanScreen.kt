@@ -1,6 +1,10 @@
 package pk.nivala.feature.goal.presentation.plan
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import androidx.core.content.ContextCompat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -33,6 +37,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -79,6 +86,19 @@ fun PlanRoot(onEditPlan: () -> Unit, viewModel: PlanViewModel = koinViewModel())
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
         if (uri != null) viewModel.onAction(PlanAction.OnExportTargetChosen(uri.toString()))
     }
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        viewModel.onAction(if (granted) PlanAction.OnRemindersChange(true) else PlanAction.OnNotificationsDenied)
+    }
+    val onAction: (PlanAction) -> Unit = { action ->
+        // Turning reminders on asks for the notification permission first (Android 13+).
+        if (action is PlanAction.OnRemindersChange && action.enabled && Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            viewModel.onAction(action)
+        }
+    }
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
             PlanEvent.OpenPlanEditor -> onEditPlan()
@@ -98,7 +118,7 @@ fun PlanRoot(onEditPlan: () -> Unit, viewModel: PlanViewModel = koinViewModel())
             is PlanEvent.ShowMessage -> scope.launch { snackbar.showSnackbar(event.text.asString(context)) }
         }
     }
-    PlanScreen(state = state, onAction = viewModel::onAction, snackbarHostState = snackbar)
+    PlanScreen(state = state, onAction = onAction, snackbarHostState = snackbar)
 }
 
 @Composable
@@ -118,6 +138,7 @@ fun PlanScreen(
             item(key = "how") { HowCard(state, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "measured") { MeasuredCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "water") { WaterGoalCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
+            item(key = "settings") { SettingsCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "data") { DataCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "note") {
                 Text(
@@ -307,6 +328,94 @@ private fun WaterGoalCard(state: PlanState, onAction: (PlanAction) -> Unit, modi
             )
         }
     }
+}
+
+@Composable
+private fun SettingsCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier: Modifier) {
+    val r = state.reminders
+    NivalaCard(modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.plan_settings_title), style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() })
+        Spacer(Modifier.height(Space.sm))
+        SwitchRow(
+            title = stringResource(R.string.plan_urdu_title),
+            body = stringResource(R.string.plan_urdu_body),
+            checked = state.showUrdu,
+            onChange = { onAction(PlanAction.OnShowUrduChange(it)) },
+        )
+        HorizontalDivider(Modifier.padding(vertical = Space.sm), color = MaterialTheme.colorScheme.outlineVariant)
+        SwitchRow(
+            title = stringResource(R.string.plan_reminders_title),
+            body = stringResource(R.string.plan_reminders_body),
+            checked = r.enabled,
+            onChange = { onAction(PlanAction.OnRemindersChange(it)) },
+        )
+        if (r.enabled) {
+            Spacer(Modifier.height(Space.sm))
+            Text(stringResource(R.string.plan_reminders_every), style = MaterialTheme.typography.labelLarge)
+            Spacer(Modifier.height(Space.xs))
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                val options = listOf(60, 90, 120, 180)
+                options.forEachIndexed { i, minutes ->
+                    SegmentedButton(
+                        selected = r.everyMinutes == minutes,
+                        onClick = { onAction(PlanAction.OnReminderIntervalChange(minutes)) },
+                        shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        icon = {},
+                    ) { Text(if (minutes % 60 == 0) "${minutes / 60} h" else "${minutes / 60}½ h", maxLines = 1) }
+                }
+            }
+            Spacer(Modifier.height(Space.md))
+            HourRow(stringResource(R.string.plan_reminders_from), r.fromHour,
+                { onAction(PlanAction.OnReminderFromChange(-1)) }, { onAction(PlanAction.OnReminderFromChange(1)) })
+            HourRow(stringResource(R.string.plan_reminders_to), r.toHour,
+                { onAction(PlanAction.OnReminderToChange(-1)) }, { onAction(PlanAction.OnReminderToChange(1)) })
+            Text(stringResource(R.string.plan_reminders_note), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(Space.md))
+        Switch(checked = checked, onCheckedChange = null)
+    }
+}
+
+@Composable
+private fun HourRow(label: String, hour: Int, onMinus: () -> Unit, onPlus: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Stepper(
+            value = hourLabel(hour),
+            onMinus = onMinus,
+            onPlus = onPlus,
+            minusIcon = Icons.Rounded.Remove,
+            plusIcon = Icons.Rounded.Add,
+            minusLabel = stringResource(R.string.plan_hour_earlier, label),
+            plusLabel = stringResource(R.string.plan_hour_later, label),
+        )
+    }
+}
+
+private fun hourLabel(hour: Int): String = when (val h = hour % 24) {
+    0 -> "12 am"
+    12 -> "12 pm"
+    in 1..11 -> "$h am"
+    else -> "${h - 12} pm"
 }
 
 @Composable
