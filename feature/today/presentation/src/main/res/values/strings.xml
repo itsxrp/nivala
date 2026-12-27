@@ -35,7 +35,7 @@
     <string name="today_water_done">Goal met</string>
     <string name="today_water_reminders_on">Reminders every %1$s. Change them on the Plan tab.</string>
     <string name="today_water_reminders_off">Turn on water reminders on the Plan tab.</string>
-    <string name="today_meal_aim">Nothing yet · aim for about %1$s kcal</string>
+    <string name="today_meal_aim">Aim for about %1$s kcal</string>
     <string name="today_meal_of">%1$s of about %2$s kcal</string>
     <string name="today_glance_protein">protein still to eat</string>
     <string name="today_glance_water">glasses of water</string>
@@ -57,6 +57,15 @@
     <string name="today_delete">Delete</string>
     <string name="today_save">Save</string>
     <string name="today_cancel">Cancel</string>
+    <string name="today_edit">Edit</string>
+    <string name="today_edit_title">Edit %1$s</string>
+    <string name="today_edit_grams">Amount (g)</string>
+    <string name="today_edit_scale_hint">Changing the amount rescales the numbers below. You can still fix any of them by hand.</string>
+    <string name="today_edit_kcal">Calories (kcal)</string>
+    <string name="today_edit_protein">Protein g</string>
+    <string name="today_edit_carbs">Carbs g</string>
+    <string name="today_edit_fat">Fat g</string>
+    <string name="today_edited">Updated %1$s</string>
     <string name="today_removed">Removed %1$s</string>
     <string name="today_undo">Undo</string>
     <string name="today_repeat_yesterday">Same as yesterday · %1$s kcal</string>
@@ -65,4 +74,26 @@
         <item quantity="one">Copied %d item</item>
         <item quantity="other">Copied %d items</item>
     </plurals>
+    <string name="macro_fiber">Fibre</string>
+    <string name="today_calories">Calories</string>
+    <string name="today_goal_left">Goal %1$s · %2$s left</string>
+    <string name="today_goal_over">Goal %1$s · %2$s over</string>
+    <string name="today_maintenance">Maintenance</string>
+    <string name="today_deficit">Deficit</string>
+    <string name="today_surplus">Surplus</string>
+    <string name="today_g_left">%1$s g left</string>
+    <string name="today_g_over">%1$s g over</string>
+    <string name="today_view_more">View more</string>
+    <string name="today_view_less">View less</string>
+    <string name="today_sugar">Sugar</string>
+    <string name="today_sat_fat">Saturated fat</string>
+    <string name="today_sodium">Sodium</string>
+    <string name="today_by_meal">By meal</string>
+    <string name="today_meal_macros">%1$dP · %2$dC · %3$dF</string>
+    <string name="today_entry_macros">P %1$s g   C %2$s g   F %3$s g</string>
+    <string name="today_calendar">Pick a day</string>
+    <string name="today_go">Go</string>
+    <string name="today_jump">Back to today</string>
+    <string name="today_scan_pack">Scan a pack</string>
+    <string name="today_add_food">Add food</string>
 </resources>

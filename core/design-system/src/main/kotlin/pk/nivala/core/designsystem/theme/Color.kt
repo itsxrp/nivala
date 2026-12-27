@@ -5,105 +5,104 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 import pk.nivala.core.domain.diary.Meal
 
-// "Doodh, Neem, Zafran": milk-white days, neem-green nights, saffron highlights.
+// Night-first, like a dashboard you glance at: near-black canvas, soft graphite cards, one coral
+// accent for what matters (calories, actions), and food colours for meals, macros and water.
 internal object Palette {
-    val Doodh = Color(0xFFFBF8F3)
-    val Ink = Color(0xFF1A1C1B)
-    val InkSoft = Color(0xFF5A5F5B)
-    val Sand = Color(0xFFF2EDE4)
-    val SandLine = Color(0xFFDDD6CA)
-    val Neem = Color(0xFF0F6E5A)
-    val NeemContainer = Color(0xFFCDEFE3)
-    val OnNeemContainer = Color(0xFF00382C)
-    val Zafran = Color(0xFFB86E00)
-    val ZafranContainer = Color(0xFFFFE2BA)
-    val OnZafranContainer = Color(0xFF3F2400)
-    val Anaar = Color(0xFFC62F45)
-    val AnaarContainer = Color(0xFFFFDADC)
+    val Coral = Color(0xFFFF4D6D)
+    val CoralDeep = Color(0xFFD61F45)
+    val OnCoral = Color(0xFF2A0010)
 
-    val Night = Color(0xFF0D1311)
-    val NightSurface = Color(0xFF151D1A)
-    val NightRaised = Color(0xFF1D2723)
-    val NightLine = Color(0xFF2C3833)
-    val Moon = Color(0xFFEEF2EF)
-    val MoonSoft = Color(0xFFA9B3AE)
-    val NeemLight = Color(0xFF5CC9A7)
-    val ZafranLight = Color(0xFFF4B04A)
-    val AnaarLight = Color(0xFFFF8A95)
+    val Canvas = Color(0xFF0B0B0D)
+    val Card = Color(0xFF1C1C1F)
+    val CardRaised = Color(0xFF26262A)
+    val CardHigh = Color(0xFF2F2F34)
+    val Track = Color(0xFF2C2C31)
+    val Line = Color(0xFF2C2C30)
+    val Text = Color(0xFFF5F5F7)
+    val TextSoft = Color(0xFFA1A1A8)
+
+    val Paper = Color(0xFFF2F2F7)
+    val Ink = Color(0xFF111114)
+    val InkSoft = Color(0xFF5F5F67)
+    val PaperTrack = Color(0xFFE4E4EA)
+    val PaperLine = Color(0xFFE0E0E6)
+
+    val Mint = Color(0xFF34C77B)
+    val Amber = Color(0xFFF5A524)
 }
 
 internal val LightColors = lightColorScheme(
-    primary = Palette.Neem,
+    primary = Palette.CoralDeep,
     onPrimary = Color.White,
-    primaryContainer = Palette.NeemContainer,
-    onPrimaryContainer = Palette.OnNeemContainer,
-    secondary = Palette.Zafran,
+    primaryContainer = Color(0xFFFFD9DF),
+    onPrimaryContainer = Color(0xFF40000F),
+    secondary = Color(0xFF1F8A56),
     onSecondary = Color.White,
-    secondaryContainer = Palette.ZafranContainer,
-    onSecondaryContainer = Palette.OnZafranContainer,
-    tertiary = Color(0xFF4C5BD4),
+    secondaryContainer = Color(0xFFD3F5E2),
+    onSecondaryContainer = Color(0xFF00391D),
+    tertiary = Color(0xFF3A63D8),
     onTertiary = Color.White,
-    error = Palette.Anaar,
+    error = Color(0xFFB3261E),
     onError = Color.White,
-    errorContainer = Palette.AnaarContainer,
-    onErrorContainer = Color(0xFF410010),
-    background = Palette.Doodh,
+    errorContainer = Color(0xFFF9DEDC),
+    onErrorContainer = Color(0xFF410E0B),
+    background = Palette.Paper,
     onBackground = Palette.Ink,
-    surface = Palette.Doodh,
+    surface = Palette.Paper,
     onSurface = Palette.Ink,
-    surfaceVariant = Palette.Sand,
+    surfaceVariant = Palette.PaperTrack,
     onSurfaceVariant = Palette.InkSoft,
     surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFFFFDF9),
+    surfaceContainerLow = Color.White,
     surfaceContainer = Color.White,
-    surfaceContainerHigh = Palette.Sand,
-    surfaceContainerHighest = Color(0xFFEAE3D7),
-    outline = Color(0xFF8A8F8A),
-    outlineVariant = Palette.SandLine,
-    inverseSurface = Color(0xFF2E3130),
-    inverseOnSurface = Color(0xFFF0F1EF),
-    inversePrimary = Palette.NeemLight,
+    surfaceContainerHigh = Color(0xFFF7F7FA),
+    surfaceContainerHighest = Color(0xFFEDEDF2),
+    outline = Color(0xFF8A8A92),
+    outlineVariant = Palette.PaperLine,
+    inverseSurface = Color(0xFF2E2E33),
+    inverseOnSurface = Color(0xFFF2F2F5),
+    inversePrimary = Palette.Coral,
 )
 
 internal val DarkColors = darkColorScheme(
-    primary = Palette.NeemLight,
-    onPrimary = Color(0xFF00382C),
-    primaryContainer = Color(0xFF00513F),
-    onPrimaryContainer = Color(0xFFB5F2DC),
-    secondary = Palette.ZafranLight,
-    onSecondary = Color(0xFF452B00),
-    secondaryContainer = Color(0xFF5C3A00),
-    onSecondaryContainer = Palette.ZafranContainer,
-    tertiary = Color(0xFFBAC3FF),
-    onTertiary = Color(0xFF14247E),
-    error = Palette.AnaarLight,
-    onError = Color(0xFF5E0018),
-    errorContainer = Color(0xFF8C1B30),
-    onErrorContainer = Palette.AnaarContainer,
-    background = Palette.Night,
-    onBackground = Palette.Moon,
-    surface = Palette.Night,
-    onSurface = Palette.Moon,
-    surfaceVariant = Palette.NightRaised,
-    onSurfaceVariant = Palette.MoonSoft,
-    surfaceContainerLowest = Color(0xFF0A0F0D),
-    surfaceContainerLow = Color(0xFF121916),
-    surfaceContainer = Palette.NightSurface,
-    surfaceContainerHigh = Palette.NightRaised,
-    surfaceContainerHighest = Color(0xFF26312C),
-    outline = Color(0xFF7D8983),
-    outlineVariant = Palette.NightLine,
-    inverseSurface = Palette.Moon,
-    inverseOnSurface = Color(0xFF2B312E),
-    inversePrimary = Palette.Neem,
+    primary = Palette.Coral,
+    onPrimary = Palette.OnCoral,
+    primaryContainer = Color(0xFF4A1020),
+    onPrimaryContainer = Color(0xFFFFD9DF),
+    secondary = Palette.Mint,
+    onSecondary = Color(0xFF00391D),
+    secondaryContainer = Color(0xFF0F3B26),
+    onSecondaryContainer = Color(0xFFBDF2D5),
+    tertiary = Color(0xFF8EA8FF),
+    onTertiary = Color(0xFF0B1E6B),
+    error = Color(0xFFFF8A80),
+    onError = Color(0xFF5E0B07),
+    errorContainer = Color(0xFF8C1D18),
+    onErrorContainer = Color(0xFFF9DEDC),
+    background = Palette.Canvas,
+    onBackground = Palette.Text,
+    surface = Palette.Canvas,
+    onSurface = Palette.Text,
+    surfaceVariant = Palette.Track,
+    onSurfaceVariant = Palette.TextSoft,
+    surfaceContainerLowest = Color(0xFF070708),
+    surfaceContainerLow = Color(0xFF141416),
+    surfaceContainer = Palette.Card,
+    surfaceContainerHigh = Palette.CardRaised,
+    surfaceContainerHighest = Palette.CardHigh,
+    outline = Color(0xFF77777F),
+    outlineVariant = Palette.Line,
+    inverseSurface = Palette.Text,
+    inverseOnSurface = Color(0xFF1C1C1F),
+    inversePrimary = Palette.CoralDeep,
 )
 
 /** Meal colours: chart segments and markers only, always shown next to a text label. */
 object MealColors {
-    val Breakfast = Color(0xFFF2A93B)
-    val Lunch = Color(0xFF2E9C7E)
+    val Breakfast = Color(0xFFF5A524)
+    val Lunch = Color(0xFF34C77B)
     val Snack = Color(0xFFC77DDB)
-    val Dinner = Color(0xFF4C6EF5)
+    val Dinner = Color(0xFF6E8BFF)
 
     fun of(meal: Meal): Color = when (meal) {
         Meal.BREAKFAST -> Breakfast
@@ -115,10 +114,10 @@ object MealColors {
 
 /** Macro colours: bars and dots only, always with a label and number. */
 object MacroColors {
-    val Protein = Color(0xFFD9485F)
-    val Carbs = Color(0xFFE9A23B)
-    val Fat = Color(0xFF7C6CF2)
-    val Fiber = Color(0xFF3FB37F)
+    val Protein = Color(0xFFFF4D6D)
+    val Carbs = Color(0xFFF5A524)
+    val Fat = Color(0xFF9B87F5)
+    val Fiber = Color(0xFF34C77B)
 }
 
 /** Accent colours for single-purpose trackers. Always paired with an icon and a label. */

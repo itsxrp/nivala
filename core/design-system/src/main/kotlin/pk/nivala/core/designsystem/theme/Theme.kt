@@ -25,6 +25,9 @@ object Space {
     val xxl = 24.dp
     val xxxl = 32.dp
     val gutter = 20.dp
+
+    /** Bottom space on top-level screens, so the floating tab bar never covers the last item. */
+    val navClearance = 112.dp
 }
 
 @Composable

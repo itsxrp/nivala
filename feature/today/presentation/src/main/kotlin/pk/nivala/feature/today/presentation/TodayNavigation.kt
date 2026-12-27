@@ -11,8 +11,8 @@ import java.time.LocalDate
 @Serializable
 data object TodayRoute
 
-fun NavGraphBuilder.today(onOpenFoodSearch: (Meal, LocalDate) -> Unit) {
-    composable<TodayRoute> { TodayRoot(onOpenFoodSearch = onOpenFoodSearch) }
+fun NavGraphBuilder.today(onOpenFoodSearch: (Meal, LocalDate) -> Unit, onScanLabel: (Meal, LocalDate) -> Unit) {
+    composable<TodayRoute> { TodayRoot(onOpenFoodSearch = onOpenFoodSearch, onScanLabel = onScanLabel) }
 }
 
 val todayPresentationModule = module {

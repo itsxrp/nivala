@@ -1,5 +1,6 @@
 package pk.nivala.feature.goal.presentation
 
+import androidx.compose.foundation.background
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -95,6 +96,7 @@ fun GoalSetupScreen(state: GoalSetupState, onAction: (GoalSetupAction) -> Unit) 
     Column(
         Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .jaali(MaterialTheme.colorScheme.primary, alpha = 0.05f)
             .statusBarsPadding()
             .navigationBarsPadding()

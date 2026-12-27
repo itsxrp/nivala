@@ -92,7 +92,7 @@
     <string name="plan_water_less">Less water</string>
     <string name="plan_water_more">More water</string>
     <string name="plan_data_title">Your data</string>
-    <string name="plan_data_body">Everything stays on this phone. Export a CSV of your diary and weigh-ins to keep a copy or open it in a spreadsheet.</string>
+    <string name="plan_data_body">Your diary and weigh-ins as a spreadsheet file. Everything stays on this phone until you export it.</string>
     <string name="plan_export">Export diary (CSV)</string>
     <plurals name="plan_export_done">
         <item quantity="one">Exported %d row</item>
@@ -112,4 +112,11 @@
     <string name="plan_hour_later">%1$s: later</string>
     <string name="plan_reminders_note">Android may shift a reminder by a few minutes to save battery. No reminder once the goal is met.</string>
     <string name="plan_reminders_denied">Notifications are off for Nivala. Allow them in Android settings to get water reminders.</string>
+    <string name="plan_share_title">Share your foods with Nivala</string>
+    <string name="plan_share_body">Saves the foods you added or corrected as a file you can send in, so they join the food list for everyone. No diary, weight or name is included.</string>
+    <string name="plan_share_none">You haven’t added or edited any foods yet. Scan a pack on the Foods tab to start.</string>
+    <plurals name="plan_share_done">
+        <item quantity="one">Saved %d food. Send the file to the Nivala project to add it for everyone.</item>
+        <item quantity="other">Saved %d foods. Send the file to the Nivala project to add them for everyone.</item>
+    </plurals>
 </resources>

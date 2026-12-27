@@ -4,6 +4,7 @@
     <string name="progress_weight">Weight</string>
     <string name="progress_weight_empty">Weigh in on at least two days to see your trend. Mornings, before breakfast, work best.</string>
     <string name="progress_trend">trend weight</string>
+    <string name="progress_goal">goal</string>
     <string name="progress_since_start">since start</string>
     <string name="progress_per_week">per week</string>
     <string name="progress_weight_a11y">Weight chart from %1$s kg to a trend of %2$s kg</string>

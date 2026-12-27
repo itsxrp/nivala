@@ -1,5 +1,12 @@
 package pk.nivala.feature.progress.presentation
 
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -61,12 +68,13 @@ fun ProgressScreen(state: ProgressState, onAction: (ProgressAction) -> Unit) {
     Column(
         Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = Space.gutter, vertical = Space.lg),
+            .padding(start = Space.gutter, end = Space.gutter, top = Space.lg, bottom = Space.navClearance),
         verticalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
-        Text(stringResource(R.string.progress_title), style = MaterialTheme.typography.headlineMedium,
+        Text(stringResource(R.string.progress_title), style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.semantics { heading() })
         WeightCard(state)
         CaloriesCard(state)
@@ -79,19 +87,15 @@ fun ProgressScreen(state: ProgressState, onAction: (ProgressAction) -> Unit) {
 @Composable
 private fun WeightCard(state: ProgressState) {
     NivalaCard(Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.progress_weight), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.progress_weight), style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(Space.md))
+        WeightStats(state)
         Spacer(Modifier.height(Space.md))
         if (state.weights.size < 2) {
             Text(stringResource(R.string.progress_weight_empty), style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@NivalaCard
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Stat("${Format.kg(state.trendKg ?: 0.0)} kg", stringResource(R.string.progress_trend))
-            state.startKg?.let { s -> state.trendKg?.let { t -> Stat("${Format.signedKg(t - s)} kg", stringResource(R.string.progress_since_start)) } }
-            state.trendKgPerWeek?.let { Stat("${Format.signedKg(it)} kg", stringResource(R.string.progress_per_week)) }
-        }
-        Spacer(Modifier.height(Space.lg))
         val a11y = stringResource(R.string.progress_weight_a11y, Format.kg(state.weights.first().kg), Format.kg(state.weights.last().trendKg))
         WeightChart(state, Modifier.fillMaxWidth().height(180.dp).semantics { contentDescription = a11y })
         Spacer(Modifier.height(Space.sm))
@@ -102,6 +106,39 @@ private fun WeightCard(state: ProgressState) {
             Text(stringResource(R.string.progress_eta, it, Format.kg(state.goalKg ?: 0.0)), style = MaterialTheme.typography.bodyMedium)
         }
     }
+}
+
+/** Four numbers in a row, like a scoreboard: trend weight, goal, change so far, pace. */
+@Composable
+private fun WeightStats(state: ProgressState) {
+    val trend = state.trendKg
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+        ScoreCell(trend?.let { "${Format.kg(it)} kg" } ?: "–", stringResource(R.string.progress_trend), MaterialTheme.colorScheme.primary, Modifier.weight(1f))
+        ScoreDivider()
+        ScoreCell(state.goalKg?.let { "${Format.kg(it)} kg" } ?: "–", stringResource(R.string.progress_goal), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
+        ScoreDivider()
+        ScoreCell(
+            state.startKg?.let { s -> trend?.let { t -> "${Format.signedKg(t - s)} kg" } } ?: "–",
+            stringResource(R.string.progress_since_start), MaterialTheme.colorScheme.onSurface, Modifier.weight(1f),
+        )
+        ScoreDivider()
+        ScoreCell(state.trendKgPerWeek?.let { "${Format.signedKg(it)} kg" } ?: "–", stringResource(R.string.progress_per_week),
+            MaterialTheme.colorScheme.onSurface, Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun ScoreCell(value: String, label: String, color: Color, modifier: Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, style = MaterialTheme.typography.titleMedium, color = color, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2,
+            textAlign = TextAlign.Center)
+    }
+}
+
+@Composable
+private fun ScoreDivider() {
+    Box(Modifier.fillMaxHeight().width(1.dp).background(MaterialTheme.colorScheme.outlineVariant))
 }
 
 @Composable

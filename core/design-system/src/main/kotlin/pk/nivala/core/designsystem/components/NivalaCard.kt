@@ -14,20 +14,20 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
 import pk.nivala.core.designsystem.theme.Space
 
-/** Flat card with a hairline border: the basic container on every screen. */
+/** Soft graphite card without a border: the basic container on every screen. */
 @Composable
 fun NivalaCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
     contentPadding: PaddingValues = PaddingValues(Space.xl),
-    /** Optional accent: the card gets a light wash and border of this colour (meal cards, water). */
+    /** Optional accent: the card gets a faint wash of this colour (water). */
     tint: Color? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = MaterialTheme.shapes.large
     val base = MaterialTheme.colorScheme.surfaceContainer
-    val border = BorderStroke(1.dp, tint?.copy(alpha = 0.35f) ?: MaterialTheme.colorScheme.outlineVariant)
-    val color = tint?.copy(alpha = 0.09f)?.compositeOver(base) ?: base
+    val border: BorderStroke? = null
+    val color = tint?.copy(alpha = 0.07f)?.compositeOver(base) ?: base
     if (onClick != null) {
         Surface(onClick = onClick, modifier = modifier, shape = shape, color = color, border = border) {
             Column(Modifier.padding(contentPadding), content = content)

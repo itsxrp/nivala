@@ -1,7 +1,11 @@
 package pk.nivala.app.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,14 +15,30 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Insights
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.RestaurantMenu
-import androidx.compose.material.icons.rounded.Today
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +54,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import pk.nivala.app.R
-import pk.nivala.feature.food.presentation.CustomFoodRoute
+import pk.nivala.feature.food.presentation.FoodEditorRoute
 import pk.nivala.feature.food.presentation.FoodDetailRoute
 import pk.nivala.feature.food.presentation.FoodNavigator
 import pk.nivala.feature.food.presentation.FoodSearchRoute
@@ -53,9 +73,9 @@ import kotlin.reflect.KClass
 private data class Tab(val route: Any, val routeClass: KClass<*>, val icon: ImageVector, val label: Int)
 
 private val tabs = listOf(
-    Tab(TodayRoute, TodayRoute::class, Icons.Rounded.Today, R.string.nav_today),
+    Tab(TodayRoute, TodayRoute::class, Icons.Rounded.Home, R.string.nav_today),
     Tab(FoodSearchRoute(showBack = false), FoodSearchRoute::class, Icons.Rounded.RestaurantMenu, R.string.nav_foods),
-    Tab(ProgressRoute, ProgressRoute::class, Icons.Rounded.Insights, R.string.nav_progress),
+    Tab(ProgressRoute, ProgressRoute::class, Icons.Rounded.BarChart, R.string.nav_progress),
     Tab(PlanRoute, PlanRoute::class, Icons.Rounded.Tune, R.string.nav_plan),
 )
 
@@ -73,22 +93,6 @@ fun NivalaApp(startWithOnboarding: Boolean, showUrdu: Boolean = false) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0),
-        bottomBar = {
-            if (isTopLevel) {
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    tabs.forEach { tab ->
-                        NavigationBarItem(
-                            selected = tab == currentTab,
-                            onClick = { nav.switchTab(tab.route) },
-                            icon = { Icon(tab.icon, contentDescription = null) },
-                            label = {
-                                Text(stringResource(if (showUrdu && tab.label == R.string.nav_today) R.string.nav_today_ur else tab.label))
-                            },
-                        )
-                    }
-                }
-            }
-        },
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.background)) {
             NavHost(
@@ -107,9 +111,71 @@ fun NivalaApp(startWithOnboarding: Boolean, showUrdu: Boolean = false) {
                     onExit = { if (!nav.popBackStack()) nav.switchTab(TodayRoute) },
                 )
                 plan(onEditPlan = { nav.navigate(GoalSetupRoute(editing = true)) })
-                today(onOpenFoodSearch = { meal, date -> nav.navigate(FoodSearchRoute(meal.name, date.toString())) })
+                today(
+                    onOpenFoodSearch = { meal, date -> nav.navigate(FoodSearchRoute(meal.name, date.toString())) },
+                    onScanLabel = { meal, date -> nav.navigate(FoodEditorRoute(meal = meal.name, date = date.toString(), scan = true)) },
+                )
                 foodGraph(AppFoodNavigator(nav))
                 progress()
+            }
+            // Scrolling content never shows through the status bar icons.
+            Spacer(
+                Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .windowInsetsTopHeight(WindowInsets.statusBars)
+                    .background(MaterialTheme.colorScheme.background.copy(alpha = 0.94f)),
+            )
+            if (isTopLevel) {
+                PillNavBar(
+                    current = currentTab,
+                    showUrdu = showUrdu,
+                    onSelect = { nav.switchTab(it.route) },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
+        }
+    }
+}
+
+/** Floating pill-shaped tab bar over the content; the selected tab gets a soft coral capsule. */
+@Composable
+private fun PillNavBar(current: Tab?, showUrdu: Boolean, onSelect: (Tab) -> Unit, modifier: Modifier = Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        modifier
+            .navigationBarsPadding()
+            .padding(horizontal = 20.dp, vertical = 10.dp)
+            .fillMaxWidth()
+            .shadow(16.dp, CircleShape, ambientColor = Color.Black, spotColor = Color.Black)
+            .background(scheme.surfaceContainerHigh, CircleShape)
+            .border(1.dp, scheme.outlineVariant, CircleShape)
+            .padding(6.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        tabs.forEach { tab ->
+            val selected = tab == current
+            val bg by animateColorAsState(if (selected) scheme.primary.copy(alpha = 0.16f) else Color.Transparent, tween(200), label = "tab")
+            val fg = if (selected) scheme.primary else scheme.onSurfaceVariant
+            Column(
+                Modifier
+                    .weight(1f)
+                    .clip(CircleShape)
+                    .background(bg)
+                    .selectable(selected = selected, role = Role.Tab, onClick = { onSelect(tab) })
+                    .heightIn(min = 56.dp)
+                    .padding(vertical = 6.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Icon(tab.icon, contentDescription = null, tint = fg, modifier = Modifier.size(24.dp))
+                Text(
+                    stringResource(if (showUrdu && tab.label == R.string.nav_today) R.string.nav_today_ur else tab.label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = fg,
+                    maxLines = 1,
+                )
             }
         }
     }
@@ -127,11 +193,19 @@ private class AppFoodNavigator(private val nav: NavHostController) : FoodNavigat
     override fun openDetail(foodId: String, meal: String, date: String) = nav.navigate(FoodDetailRoute(foodId, meal, date))
     override fun openQuickAdd(meal: String, date: String) = nav.navigate(QuickAddRoute(meal, date))
     override fun openCustomFood(barcode: String?, name: String?, meal: String, date: String) =
-        nav.navigate(CustomFoodRoute(barcode, name, meal, date))
+        nav.navigate(FoodEditorRoute(barcode = barcode, name = name, meal = meal, date = date))
 
-    override fun customFoodSaved(foodId: String, meal: String?, date: String?) {
+    override fun openScanLabel(meal: String, date: String) =
+        nav.navigate(FoodEditorRoute(meal = meal, date = date, scan = true))
+
+    override fun openEditor(foodId: String, meal: String?, date: String?) =
+        nav.navigate(FoodEditorRoute(foodId = foodId, meal = meal, date = date))
+
+    override fun foodSaved(foodId: String, meal: String?, date: String?, wasEdit: Boolean) {
+        // After an edit, the old detail screen is stale: replace it along with the editor.
+        val replaceDetail = wasEdit && nav.previousBackStackEntry?.destination?.hasRoute(FoodDetailRoute::class) == true
         nav.navigate(FoodDetailRoute(foodId, meal, date)) {
-            popUpTo<CustomFoodRoute> { inclusive = true }
+            if (replaceDetail) popUpTo<FoodDetailRoute> { inclusive = true } else popUpTo<FoodEditorRoute> { inclusive = true }
         }
     }
     override fun back() {
@@ -144,12 +218,15 @@ private class AppFoodNavigator(private val nav: NavHostController) : FoodNavigat
     }
 }
 
-// Motion: a pushed screen slides in from the side it belongs to; back slides it away faster
-// (exit about 70% of enter). Switching tabs only cross-fades, because tabs are siblings, not steps.
+// Motion: a pushed screen slides in from the end edge over the current one, which drifts a quarter
+// width behind it. Back is the same movement reversed and faster (about 70% of the push). Every screen
+// paints an opaque background and nothing fades, so during a predictive-back gesture the page under
+// your finger stays solid and the previous one is revealed beneath it, never mixed with it. Back uses a
+// linear curve, so the page tracks the finger 1:1 while the gesture is being dragged.
+// Switching tabs only cross-fades, because tabs are siblings, not steps.
 private const val ENTER_MS = 300
-private const val EXIT_MS = 210
+private const val EXIT_MS = 220
 private val emphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
-private val emphasizedAccelerate = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean =
     initialState.isTab() && targetState.isTab()
@@ -163,17 +240,13 @@ private fun tabIn() = fadeIn(tween(220, delayMillis = 60))
 private fun tabOut() = fadeOut(tween(120))
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.pushIn() =
-    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(ENTER_MS, easing = emphasizedDecelerate)) +
-        fadeIn(tween(ENTER_MS))
+    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(ENTER_MS, easing = emphasizedDecelerate))
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.pushOut() =
-    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(ENTER_MS, easing = emphasizedDecelerate)) { it / 4 } +
-        fadeOut(tween(ENTER_MS / 2))
+    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(ENTER_MS, easing = emphasizedDecelerate)) { it / 4 }
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.popIn() =
-    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(EXIT_MS, easing = emphasizedDecelerate)) { it / 4 } +
-        fadeIn(tween(EXIT_MS))
+    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(EXIT_MS, easing = LinearEasing)) { it / 4 }
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.popOut() =
-    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(EXIT_MS, easing = emphasizedAccelerate)) +
-        fadeOut(tween(EXIT_MS))
+    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(EXIT_MS, easing = LinearEasing))

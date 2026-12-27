@@ -1,5 +1,10 @@
 package pk.nivala.feature.goal.presentation.plan
 
+import pk.nivala.core.designsystem.theme.AccentColors
+import pk.nivala.core.designsystem.components.SettingsRow
+import androidx.compose.material.icons.rounded.VolunteerActivism
+import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Translate
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -86,6 +91,9 @@ fun PlanRoot(onEditPlan: () -> Unit, viewModel: PlanViewModel = koinViewModel())
     val exportLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri: Uri? ->
         if (uri != null) viewModel.onAction(PlanAction.OnExportTargetChosen(uri.toString()))
     }
+    val shareLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
+        if (uri != null) viewModel.onAction(PlanAction.OnShareTargetChosen(uri.toString()))
+    }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         viewModel.onAction(if (granted) PlanAction.OnRemindersChange(true) else PlanAction.OnNotificationsDenied)
     }
@@ -103,6 +111,7 @@ fun PlanRoot(onEditPlan: () -> Unit, viewModel: PlanViewModel = koinViewModel())
         when (event) {
             PlanEvent.OpenPlanEditor -> onEditPlan()
             is PlanEvent.ChooseExportFile -> exportLauncher.launch(event.suggestedName)
+            is PlanEvent.ChooseShareFile -> shareLauncher.launch(event.suggestedName)
             is PlanEvent.WriteExport -> scope.launch {
                 // The file goes where the user chose in the system picker; nothing is uploaded.
                 val ok = withContext(Dispatchers.IO) {
@@ -111,8 +120,11 @@ fun PlanRoot(onEditPlan: () -> Unit, viewModel: PlanViewModel = koinViewModel())
                     }.getOrDefault(false)
                 }
                 snackbar.showSnackbar(
-                    if (ok) context.resources.getQuantityString(R.plurals.plan_export_done, event.rows, event.rows)
-                    else context.getString(R.string.plan_export_failed),
+                    when {
+                        !ok -> context.getString(R.string.plan_export_failed)
+                        event.kind == ExportKind.FOODS -> context.resources.getQuantityString(R.plurals.plan_share_done, event.rows, event.rows)
+                        else -> context.resources.getQuantityString(R.plurals.plan_export_done, event.rows, event.rows)
+                    },
                 )
             }
             is PlanEvent.ShowMessage -> scope.launch { snackbar.showSnackbar(event.text.asString(context)) }
@@ -127,10 +139,10 @@ fun PlanScreen(
     onAction: (PlanAction) -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         LazyColumn(
             Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = Space.xxxl),
+            contentPadding = PaddingValues(bottom = Space.navClearance),
             verticalArrangement = Arrangement.spacedBy(Space.lg),
         ) {
             item(key = "header") { Header() }
@@ -149,7 +161,7 @@ fun PlanScreen(
                 )
             }
         }
-        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(Space.lg))
+        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(start = Space.lg, end = Space.lg, bottom = Space.navClearance))
     }
 }
 
@@ -159,13 +171,10 @@ private fun Header() {
     Column(
         Modifier
             .fillMaxWidth()
-            .background(scheme.primaryContainer.copy(alpha = 0.35f))
-            .clipToBounds()
-            .jaali(scheme.primary, alpha = 0.08f)
             .statusBarsPadding()
-            .padding(horizontal = Space.gutter, vertical = Space.xl),
+            .padding(start = Space.gutter, end = Space.gutter, top = Space.lg),
     ) {
-        Text(stringResource(R.string.plan_title), style = MaterialTheme.typography.headlineMedium,
+        Text(stringResource(R.string.plan_title), style = MaterialTheme.typography.headlineLarge,
             modifier = Modifier.semantics { heading() })
         Text(stringResource(R.string.plan_subtitle), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
     }
@@ -177,7 +186,7 @@ private fun BudgetCard(state: PlanState, onAction: (PlanAction) -> Unit, modifie
         Text(stringResource(R.string.goal_plan_daily), style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(Format.kcal(state.budgetKcal), style = MaterialTheme.typography.displayMedium)
+            Text(Format.kcal(state.budgetKcal), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(Space.sm))
             Text(stringResource(R.string.goal_kcal_day), style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = Space.sm))
@@ -333,66 +342,63 @@ private fun WaterGoalCard(state: PlanState, onAction: (PlanAction) -> Unit, modi
 @Composable
 private fun SettingsCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier: Modifier) {
     val r = state.reminders
-    NivalaCard(modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.plan_settings_title), style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() })
-        Spacer(Modifier.height(Space.sm))
-        SwitchRow(
-            title = stringResource(R.string.plan_urdu_title),
-            body = stringResource(R.string.plan_urdu_body),
-            checked = state.showUrdu,
-            onChange = { onAction(PlanAction.OnShowUrduChange(it)) },
-        )
-        HorizontalDivider(Modifier.padding(vertical = Space.sm), color = MaterialTheme.colorScheme.outlineVariant)
-        SwitchRow(
-            title = stringResource(R.string.plan_reminders_title),
-            body = stringResource(R.string.plan_reminders_body),
-            checked = r.enabled,
-            onChange = { onAction(PlanAction.OnRemindersChange(it)) },
-        )
-        if (r.enabled) {
-            Spacer(Modifier.height(Space.sm))
-            Text(stringResource(R.string.plan_reminders_every), style = MaterialTheme.typography.labelLarge)
-            Spacer(Modifier.height(Space.xs))
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                val options = listOf(60, 90, 120, 180)
-                options.forEachIndexed { i, minutes ->
-                    SegmentedButton(
-                        selected = r.everyMinutes == minutes,
-                        onClick = { onAction(PlanAction.OnReminderIntervalChange(minutes)) },
-                        shape = SegmentedButtonDefaults.itemShape(i, options.size),
-                        modifier = Modifier.heightIn(min = 48.dp),
-                        icon = {},
-                    ) { Text(if (minutes % 60 == 0) "${minutes / 60} h" else "${minutes / 60}½ h", maxLines = 1) }
+    Column(modifier) {
+        GroupTitle(stringResource(R.string.plan_settings_title))
+        NivalaCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = Space.xs)) {
+            SettingsRow(
+                icon = Icons.Rounded.Translate,
+                color = MacroColors.Fat,
+                title = stringResource(R.string.plan_urdu_title),
+                subtitle = stringResource(R.string.plan_urdu_body),
+                modifier = Modifier.toggleable(value = state.showUrdu, role = Role.Switch) { onAction(PlanAction.OnShowUrduChange(it)) },
+                trailing = { Switch(checked = state.showUrdu, onCheckedChange = null) },
+            )
+            HorizontalDivider(Modifier.padding(start = 68.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            SettingsRow(
+                icon = Icons.Rounded.NotificationsActive,
+                color = AccentColors.Water,
+                title = stringResource(R.string.plan_reminders_title),
+                subtitle = stringResource(R.string.plan_reminders_body),
+                modifier = Modifier.toggleable(value = r.enabled, role = Role.Switch) { onAction(PlanAction.OnRemindersChange(it)) },
+                trailing = { Switch(checked = r.enabled, onCheckedChange = null) },
+            )
+            if (r.enabled) {
+                Column(Modifier.padding(horizontal = Space.lg, vertical = Space.sm)) {
+                    Text(stringResource(R.string.plan_reminders_every), style = MaterialTheme.typography.labelLarge)
+                    Spacer(Modifier.height(Space.xs))
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                        val options = listOf(60, 90, 120, 180)
+                        options.forEachIndexed { i, minutes ->
+                            SegmentedButton(
+                                selected = r.everyMinutes == minutes,
+                                onClick = { onAction(PlanAction.OnReminderIntervalChange(minutes)) },
+                                shape = SegmentedButtonDefaults.itemShape(i, options.size),
+                                modifier = Modifier.heightIn(min = 48.dp),
+                                icon = {},
+                            ) { Text(if (minutes % 60 == 0) "${minutes / 60} h" else "${minutes / 60}½ h", maxLines = 1) }
+                        }
+                    }
+                    Spacer(Modifier.height(Space.md))
+                    HourRow(stringResource(R.string.plan_reminders_from), r.fromHour,
+                        { onAction(PlanAction.OnReminderFromChange(-1)) }, { onAction(PlanAction.OnReminderFromChange(1)) })
+                    HourRow(stringResource(R.string.plan_reminders_to), r.toHour,
+                        { onAction(PlanAction.OnReminderToChange(-1)) }, { onAction(PlanAction.OnReminderToChange(1)) })
+                    Text(stringResource(R.string.plan_reminders_note), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            Spacer(Modifier.height(Space.md))
-            HourRow(stringResource(R.string.plan_reminders_from), r.fromHour,
-                { onAction(PlanAction.OnReminderFromChange(-1)) }, { onAction(PlanAction.OnReminderFromChange(1)) })
-            HourRow(stringResource(R.string.plan_reminders_to), r.toHour,
-                { onAction(PlanAction.OnReminderToChange(-1)) }, { onAction(PlanAction.OnReminderToChange(1)) })
-            Text(stringResource(R.string.plan_reminders_note), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
 
 @Composable
-private fun SwitchRow(title: String, body: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(body, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.width(Space.md))
-        Switch(checked = checked, onCheckedChange = null)
-    }
+private fun GroupTitle(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(start = Space.xs, bottom = Space.sm).semantics { heading() },
+    )
 }
 
 @Composable
@@ -420,25 +426,27 @@ private fun hourLabel(hour: Int): String = when (val h = hour % 24) {
 
 @Composable
 private fun DataCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier: Modifier) {
-    NivalaCard(modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.plan_data_title), style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() })
-        Spacer(Modifier.height(Space.xs))
-        Text(stringResource(R.string.plan_data_body), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(Space.md))
-        OutlinedButton(
-            onClick = { onAction(PlanAction.OnExportClick) },
-            enabled = !state.isExporting,
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) {
-            Icon(Icons.Rounded.FileDownload, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(Space.sm))
-            Text(stringResource(R.string.plan_export))
+    Column(modifier) {
+        GroupTitle(stringResource(R.string.plan_data_title))
+        NivalaCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = Space.xs)) {
+            SettingsRow(
+                icon = Icons.Rounded.VolunteerActivism,
+                color = MaterialTheme.colorScheme.primary,
+                title = stringResource(R.string.plan_share_title),
+                subtitle = stringResource(R.string.plan_share_body),
+                onClick = { onAction(PlanAction.OnShareFoodsClick) },
+            )
+            HorizontalDivider(Modifier.padding(start = 68.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            SettingsRow(
+                icon = Icons.Rounded.FileDownload,
+                color = MacroColors.Fiber,
+                title = stringResource(R.string.plan_export),
+                subtitle = stringResource(R.string.plan_data_body),
+                onClick = if (state.isExporting) null else ({ onAction(PlanAction.OnExportClick) }),
+            )
         }
-        Spacer(Modifier.height(Space.md))
         Text(stringResource(R.string.plan_sources), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = Space.xs, top = Space.md))
     }
 }
 
