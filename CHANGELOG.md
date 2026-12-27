@@ -2,6 +2,28 @@
 
 This file lists every release, newest first. Version numbers follow [Semantic Versioning](https://semver.org). For the full history, see the [commit log](https://github.com/itsxrp/nivala/commits/main).
 
+## [1.0.0] - 2026-12-27
+
+The first full release.
+
+### Added
+- **Edit any logged food:** tap an entry on Today, then Edit. Change the meal or the amount (calories and macros rescale), or correct the numbers by hand.
+- **Scan a pack to add a food:** photograph the front, the nutrition table and the ingredients. Text is read on the phone with ML Kit and turned into nutrition per 100 g, serving size, brand and ingredients for you to check.
+- **Edit any food or recipe,** bundled ones included: nutrition, servings, pack ingredients, recipe ingredients and cooked weight. Edited foods are marked, survive food-list updates and can be restored.
+- **Share your foods** as a JSON file so they can join the food list. `tools/foodbuild` imports sent-in files: new foods are energy-checked, edits to existing foods go to a review list.
+- **Updates inside the app:** a daily check of GitHub releases, a "what's new" sheet, an animated download with progress, a check that the file is a newer Nivala, then Android's installer. Plan › Check for updates runs it by hand.
+
+### Changed
+- **New look,** inspired by Fud AI: dark canvas, borderless cards, coral accent, a tick gauge for calories, slanted segment bars for macros and water, a week strip, emoji food tiles with the time logged, camera and + buttons, and a floating tab bar.
+- **Plan settings** are grouped rows with coloured icons.
+- **Progress** shows trend, goal, change and weekly pace at the top.
+- **One font:** Plus Jakarta Sans. Bricolage Grotesque was removed.
+- **Database version 2** (migrates automatically): foods store pack ingredients and whether you edited them.
+
+### Fixed
+- **Back gesture:** pages no longer show through each other, and the page no longer shrinks into a card. Going back is a 160 ms slide that follows your finger, and the tab bar appears only once the page has gone.
+- **Content under the status bar** is covered by a scrim when you scroll.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added
@@ -70,6 +92,7 @@ This file lists every release, newest first. Version numbers follow [Semantic Ve
 - **Food data pipeline** (`tools/foodbuild`): USDA SR Legacy, Pakistani recipes calculated from USDA ingredients, and Open Food Facts Pakistan.
 - **Design system and research notes** (Calorify teardown, reference apps).
 
-[0.3.0]: https://github.com/itsxrp/nivala/compare/9aa7229...main
+[1.0.0]: https://github.com/itsxrp/nivala/compare/v0.3.0...v1.0.0
+[0.3.0]: https://github.com/itsxrp/nivala/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/itsxrp/nivala/compare/51685d4...9aa7229
 [0.1.0]: https://github.com/itsxrp/nivala/commit/51685d4
