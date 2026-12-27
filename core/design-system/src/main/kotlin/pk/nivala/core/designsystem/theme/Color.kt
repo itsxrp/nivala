@@ -120,3 +120,12 @@ object MacroColors {
     val Fat = Color(0xFF7C6CF2)
     val Fiber = Color(0xFF3FB37F)
 }
+
+/** Accent colours for single-purpose trackers. Always paired with an icon and a label. */
+object AccentColors {
+    /** Paani: water progress, reminders and the water chart. */
+    val Water = Color(0xFF2F8FE0)
+
+    /** Logging streak. */
+    val Streak = Color(0xFFE5703A)
+}

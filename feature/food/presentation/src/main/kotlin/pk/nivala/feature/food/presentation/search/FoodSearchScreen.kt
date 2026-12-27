@@ -1,6 +1,11 @@
 package pk.nivala.feature.food.presentation.search
 
 import androidx.compose.foundation.clickable
+import pk.nivala.core.designsystem.theme.MacroColors
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -67,6 +72,8 @@ import pk.nivala.core.domain.food.Accuracy
 import pk.nivala.core.presentation.Format
 import pk.nivala.core.presentation.ObserveAsEvents
 import pk.nivala.feature.food.presentation.FoodRowUi
+import pk.nivala.feature.food.presentation.NutrientFlag
+import pk.nivala.feature.food.presentation.label
 import pk.nivala.feature.food.presentation.R
 import pk.nivala.feature.food.presentation.categoryLabel
 import pk.nivala.feature.food.presentation.mealLabel
@@ -212,7 +219,7 @@ fun FoodSearchScreen(
                 if (state.query.isBlank() && state.category == null && state.recent.isNotEmpty()) {
                     item(key = "recent-h") { ListHeader(stringResource(R.string.search_recent)) }
                     items(state.recent, key = { "r_" + it.id }) { food ->
-                        FoodRow(food) { onAction(FoodSearchAction.OnFoodClick(food.id)) }
+                        FoodRow(food, state.showUrdu) { onAction(FoodSearchAction.OnFoodClick(food.id)) }
                     }
                     item(key = "all-h") { ListHeader(stringResource(R.string.search_all)) }
                 }
@@ -232,7 +239,7 @@ fun FoodSearchScreen(
                     }
                 }
                 items(state.results, key = { it.id }) { food ->
-                    FoodRow(food) { onAction(FoodSearchAction.OnFoodClick(food.id)) }
+                    FoodRow(food, state.showUrdu) { onAction(FoodSearchAction.OnFoodClick(food.id)) }
                 }
                 item(key = "credit") {
                     Text(
@@ -259,7 +266,25 @@ private fun ListHeader(text: String) {
 }
 
 @Composable
-private fun FoodRow(food: FoodRowUi, onClick: () -> Unit) {
+private fun FlagChip(flag: NutrientFlag, modifier: Modifier = Modifier) {
+    val color = flagColor(flag)
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(8.dp).background(color, CircleShape))
+        Spacer(Modifier.width(6.dp))
+        Text(stringResource(flag.label()), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+internal fun flagColor(flag: NutrientFlag): Color = when (flag) {
+    NutrientFlag.HIGH_PROTEIN -> MacroColors.Protein
+    NutrientFlag.HIGH_SUGAR -> MacroColors.Carbs
+    NutrientFlag.HIGH_FAT -> MacroColors.Fat
+    NutrientFlag.HIGH_SALT -> Color(0xFF8A8F98)
+    NutrientFlag.LOW_CALORIE -> MacroColors.Fiber
+}
+
+@Composable
+private fun FoodRow(food: FoodRowUi, showUrdu: Boolean, onClick: () -> Unit) {
     Column {
         Row(
             Modifier
@@ -273,7 +298,7 @@ private fun FoodRow(food: FoodRowUi, onClick: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(food.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false))
-                    if (food.urdu != null) {
+                    if (showUrdu && food.urdu != null) {
                         Spacer(Modifier.width(Space.sm))
                         Text(food.urdu, style = UrduStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
@@ -284,6 +309,7 @@ private fun FoodRow(food: FoodRowUi, onClick: () -> Unit) {
                     Text(food.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
+                food.flag?.let { flag -> FlagChip(flag, Modifier.padding(top = Space.xs)) }
             }
             Spacer(Modifier.width(Space.md))
             Column(horizontalAlignment = Alignment.End) {

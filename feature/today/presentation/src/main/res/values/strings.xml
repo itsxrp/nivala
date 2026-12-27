@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="today_title">Aaj</string>
+    <string name="today_title_en">Today</string>
     <string name="today_yesterday">Yesterday</string>
     <string name="today_prev_day">Previous day</string>
     <string name="today_next_day">Next day</string>
@@ -28,7 +29,22 @@
     <string name="today_water">Water</string>
     <string name="today_water_value">%1$d of %2$d glasses · %3$d ml</string>
     <string name="today_water_less">Remove a glass</string>
-    <string name="today_water_glass">+ Glass</string>
+    <string name="today_water_glass">+ Glass 250 ml</string>
+    <string name="today_water_bottle">+ Bottle 500 ml</string>
+    <string name="today_water_litres">%1$s of %2$s L today</string>
+    <string name="today_water_done">Goal met</string>
+    <string name="today_water_reminders_on">Reminders every %1$s. Change them on the Plan tab.</string>
+    <string name="today_water_reminders_off">Turn on water reminders on the Plan tab.</string>
+    <string name="today_meal_aim">Nothing yet · aim for about %1$s kcal</string>
+    <string name="today_meal_of">%1$s of about %2$s kcal</string>
+    <string name="today_glance_protein">protein still to eat</string>
+    <string name="today_glance_water">glasses of water</string>
+    <string name="today_glance_streak">logging streak</string>
+    <string name="today_glance_done">Done</string>
+    <plurals name="today_glance_days">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
     <string name="today_weight">Weight</string>
     <string name="today_weight_latest">Last weigh-in %1$s kg</string>
     <string name="today_weight_none">No weigh-ins yet</string>

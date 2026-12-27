@@ -118,4 +118,9 @@
     <string name="custom_err_kcal">Enter the calories from the label.</string>
     <string name="custom_err_macros">Enter protein, carbs and fat. Use 0 if the label shows 0.</string>
     <string name="custom_err_dense">Those numbers are more than 100 g of food can hold. Check whether the label is per serving or per 100 g.</string>
+    <string name="flag_high_protein">High protein</string>
+    <string name="flag_high_sugar">High sugar</string>
+    <string name="flag_high_fat">High fat</string>
+    <string name="flag_high_salt">High salt</string>
+    <string name="flag_low_calorie">Low calorie</string>
 </resources>

@@ -1,5 +1,11 @@
 package pk.nivala.app.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -53,7 +60,7 @@ private val tabs = listOf(
 )
 
 @Composable
-fun NivalaApp(startWithOnboarding: Boolean) {
+fun NivalaApp(startWithOnboarding: Boolean, showUrdu: Boolean = false) {
     val nav = rememberNavController()
     val backStack by nav.currentBackStackEntryAsState()
     val destination = backStack?.destination
@@ -74,17 +81,23 @@ fun NivalaApp(startWithOnboarding: Boolean) {
                             selected = tab == currentTab,
                             onClick = { nav.switchTab(tab.route) },
                             icon = { Icon(tab.icon, contentDescription = null) },
-                            label = { Text(stringResource(tab.label)) },
+                            label = {
+                                Text(stringResource(if (showUrdu && tab.label == R.string.nav_today) R.string.nav_today_ur else tab.label))
+                            },
                         )
                     }
                 }
             }
         },
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
+        Box(Modifier.fillMaxSize().padding(padding).background(MaterialTheme.colorScheme.background)) {
             NavHost(
                 navController = nav,
                 startDestination = if (startWithOnboarding) GoalSetupRoute(editing = false) else TodayRoute,
+                enterTransition = { if (isTabSwitch()) tabIn() else pushIn() },
+                exitTransition = { if (isTabSwitch()) tabOut() else pushOut() },
+                popEnterTransition = { if (isTabSwitch()) tabIn() else popIn() },
+                popExitTransition = { if (isTabSwitch()) tabOut() else popOut() },
             ) {
                 goalSetup(
                     onDone = { editing ->
@@ -130,3 +143,37 @@ private class AppFoodNavigator(private val nav: NavHostController) : FoodNavigat
         if (!nav.popBackStack(TodayRoute, inclusive = false)) nav.switchTab(TodayRoute)
     }
 }
+
+// Motion: a pushed screen slides in from the side it belongs to; back slides it away faster
+// (exit about 70% of enter). Switching tabs only cross-fades, because tabs are siblings, not steps.
+private const val ENTER_MS = 300
+private const val EXIT_MS = 210
+private val emphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
+private val emphasizedAccelerate = CubicBezierEasing(0.3f, 0f, 0.8f, 0.15f)
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean =
+    initialState.isTab() && targetState.isTab()
+
+private fun NavBackStackEntry.isTab(): Boolean = tabs.any { tab ->
+    destination.hasRoute(tab.routeClass) &&
+        (tab.routeClass != FoodSearchRoute::class || arguments?.getBoolean("showBack") == false)
+}
+
+private fun tabIn() = fadeIn(tween(220, delayMillis = 60))
+private fun tabOut() = fadeOut(tween(120))
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.pushIn() =
+    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(ENTER_MS, easing = emphasizedDecelerate)) +
+        fadeIn(tween(ENTER_MS))
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.pushOut() =
+    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, tween(ENTER_MS, easing = emphasizedDecelerate)) { it / 4 } +
+        fadeOut(tween(ENTER_MS / 2))
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.popIn() =
+    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(EXIT_MS, easing = emphasizedDecelerate)) { it / 4 } +
+        fadeIn(tween(EXIT_MS))
+
+private fun AnimatedContentTransitionScope<NavBackStackEntry>.popOut() =
+    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, tween(EXIT_MS, easing = emphasizedAccelerate)) +
+        fadeOut(tween(EXIT_MS))

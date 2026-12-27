@@ -24,6 +24,8 @@ data class MealUi(
     val entries: List<EntryUi>,
     /** kcal logged for this meal the day before; offered as "same as yesterday" when this one is empty. */
     val previousDayKcal: Int = 0,
+    /** A sensible share of the day's budget for this meal (25/35/10/30%). */
+    val targetKcal: Int = 0,
 )
 
 @Stable
@@ -46,7 +48,13 @@ data class TodayState(
     val isWeightDialogOpen: Boolean = false,
     val weightInput: String = "",
     val isLoading: Boolean = true,
+    val showUrdu: Boolean = false,
+    /** Days in a row with food logged, ending today (or yesterday, if today is still empty). */
+    val streakDays: Int = 0,
+    val remindersOn: Boolean = false,
+    val reminderEveryMinutes: Int = 120,
 ) {
+    val proteinLeftG: Int get() = (goalProtein - eaten.proteinG).toInt().coerceAtLeast(0)
     val remainingKcal: Int get() = goalKcal - eaten.kcal.toInt()
 }
 

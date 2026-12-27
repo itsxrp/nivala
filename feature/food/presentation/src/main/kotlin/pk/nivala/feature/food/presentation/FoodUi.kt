@@ -15,7 +15,36 @@ data class FoodRowUi(
     val subtitle: String,
     val kcal: Int,
     val accuracy: Accuracy,
+    val flag: NutrientFlag? = null,
 )
+
+/** One headline fact per food, so a list is easy to scan. Thresholds per 100 g from the UK FSA front-of-pack guide. */
+enum class NutrientFlag { HIGH_PROTEIN, HIGH_SUGAR, HIGH_FAT, HIGH_SALT, LOW_CALORIE }
+
+private val drinkCategories = setOf("soft_drinks", "juices", "drinks", "drinks_other", "energy_drinks", "tea_coffee", "water")
+
+fun Food.nutrientFlag(): NutrientFlag? {
+    val n = per100g
+    // Drinks use the FSA per-100 ml limits, which are half of the food ones.
+    val f = if (category in drinkCategories) 0.5 else 1.0
+    return when {
+        n.kcal > 0 && n.proteinG >= 10 && n.proteinG * 4 / n.kcal >= 0.25 -> NutrientFlag.HIGH_PROTEIN
+        (n.sugarG ?: 0.0) > 22.5 * f -> NutrientFlag.HIGH_SUGAR
+        n.fatG > 17.5 * f -> NutrientFlag.HIGH_FAT
+        (n.sodiumMg ?: 0.0) > 600 * f -> NutrientFlag.HIGH_SALT
+        n.kcal in 0.1..40.0 && category !in drinkCategories -> NutrientFlag.LOW_CALORIE
+        else -> null
+    }
+}
+
+@StringRes
+fun NutrientFlag.label(): Int = when (this) {
+    NutrientFlag.HIGH_PROTEIN -> R.string.flag_high_protein
+    NutrientFlag.HIGH_SUGAR -> R.string.flag_high_sugar
+    NutrientFlag.HIGH_FAT -> R.string.flag_high_fat
+    NutrientFlag.HIGH_SALT -> R.string.flag_high_salt
+    NutrientFlag.LOW_CALORIE -> R.string.flag_low_calorie
+}
 
 fun Food.toFoodRowUi(): FoodRowUi {
     val serving = defaultServing
@@ -29,6 +58,7 @@ fun Food.toFoodRowUi(): FoodRowUi {
         subtitle = listOfNotNull(brand, portion).joinToString(" · "),
         kcal = kcal,
         accuracy = accuracy,
+        flag = nutrientFlag(),
     )
 }
 

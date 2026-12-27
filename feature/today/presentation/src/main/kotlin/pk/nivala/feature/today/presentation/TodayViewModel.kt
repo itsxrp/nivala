@@ -22,6 +22,7 @@ import pk.nivala.core.domain.food.Accuracy
 import pk.nivala.core.domain.food.sum
 import pk.nivala.core.domain.nutrition.DailyPlan
 import pk.nivala.core.domain.profile.ProfileDataSource
+import pk.nivala.core.domain.settings.SettingsDataSource
 import pk.nivala.core.presentation.Format
 import java.time.LocalDate
 import kotlin.math.roundToInt
@@ -31,6 +32,7 @@ class TodayViewModel(
     private val diary: DiaryDataSource,
     private val body: BodyDataSource,
     profiles: ProfileDataSource,
+    settings: SettingsDataSource,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TodayState())
@@ -72,6 +74,7 @@ class TodayViewModel(
                                 kcal = items.sumOf { e -> e.nutrients.kcal }.roundToInt(),
                                 entries = items.map { e -> e.toUi() },
                                 previousDayKcal = previous.filter { e -> e.meal == meal }.sumOf { e -> e.nutrients.kcal }.roundToInt(),
+                                targetKcal = ((targets?.kcal ?: 0) * mealShare(meal) / 10).roundToInt() * 10,
                             )
                         },
                         estimatedShare = if (total.kcal > 0) estimatedKcal / total.kcal else 0.0,
@@ -80,10 +83,22 @@ class TodayViewModel(
                         latestWeightKg = latest?.kg,
                         weighedToday = weights.any { w -> w.date == LocalDate.now() },
                         isLoading = false,
+                        streakDays = streak(days.filter { day -> day.entries > 0 }.map { day -> day.date }.toSet(), today),
                     )
                 }
             }
         }.launchIn(viewModelScope)
+        settings.observeSettings()
+            .onEach { s ->
+                _state.update {
+                    it.copy(
+                        showUrdu = s.showUrdu,
+                        remindersOn = s.waterReminders.enabled,
+                        reminderEveryMinutes = s.waterReminders.everyMinutes,
+                    )
+                }
+            }
+            .launchIn(viewModelScope)
     }
 
     fun onAction(action: TodayAction) {
@@ -143,6 +158,23 @@ class TodayViewModel(
         val kg = _state.value.weightInput.toDoubleOrNull()?.takeIf { it in 30.0..300.0 } ?: return
         _state.update { it.copy(isWeightDialogOpen = false) }
         viewModelScope.launch { body.setWeight(WeightEntry(LocalDate.now(), kg)) }
+    }
+
+    private fun mealShare(meal: Meal): Double = when (meal) {
+        Meal.BREAKFAST -> 0.25
+        Meal.LUNCH -> 0.35
+        Meal.SNACK -> 0.10
+        Meal.DINNER -> 0.30
+    }
+
+    private fun streak(logged: Set<LocalDate>, today: LocalDate): Int {
+        var day = if (today in logged) today else today.minusDays(1)
+        var n = 0
+        while (day in logged) {
+            n++
+            day = day.minusDays(1)
+        }
+        return n
     }
 
     private fun LogEntry.toUi() = EntryUi(

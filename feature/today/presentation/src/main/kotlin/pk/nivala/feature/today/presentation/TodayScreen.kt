@@ -25,6 +25,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Coffee
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.LightMode
+import androidx.compose.material.icons.rounded.LocalFireDepartment
+import androidx.compose.material.icons.rounded.WbTwilight
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.pluralStringResource
+import pk.nivala.core.designsystem.theme.AccentColors
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.MonitorWeight
@@ -132,10 +143,11 @@ fun TodayScreen(
             if (state.estimatedShare >= 0.3) {
                 item(key = "estimate") { EstimateNote(state.estimatedShare, Modifier.padding(horizontal = Space.gutter)) }
             }
-            items(state.meals, key = { it.meal.name }) { meal ->
-                MealCard(meal, state.isToday, onAction, Modifier.padding(horizontal = Space.gutter))
-            }
+            item(key = "glance") { GlanceRow(state, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "water") { WaterCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
+            items(state.meals, key = { it.meal.name }) { meal ->
+                MealCard(meal, state.isToday, state.showUrdu, onAction, Modifier.padding(horizontal = Space.gutter))
+            }
             item(key = "weight") { WeightCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
         }
         SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(Space.lg))
@@ -167,7 +179,7 @@ private fun Header(state: TodayState, onAction: (TodayAction) -> Unit) {
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Text(
-                    if (state.isToday) stringResource(R.string.today_title) else dayName(state.date),
+                    if (state.isToday) stringResource(if (state.showUrdu) R.string.today_title else R.string.today_title_en) else dayName(state.date),
                     style = MaterialTheme.typography.headlineMedium,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -274,24 +286,37 @@ private fun mealUrdu(meal: Meal) = when (meal) {
 }
 
 @Composable
-private fun MealCard(meal: MealUi, isToday: Boolean, onAction: (TodayAction) -> Unit, modifier: Modifier) {
+private fun MealCard(meal: MealUi, isToday: Boolean, showUrdu: Boolean, onAction: (TodayAction) -> Unit, modifier: Modifier) {
     val name = stringResource(mealName(meal.meal))
-    NivalaCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = Space.md)) {
+    val color = MealColors.of(meal.meal)
+    NivalaCard(modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = Space.md), tint = color) {
         Row(
-            Modifier.padding(start = Space.xl, end = Space.sm),
+            Modifier.padding(start = Space.lg, end = Space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(Modifier.size(width = 4.dp, height = 28.dp).background(MealColors.of(meal.meal), RoundedCornerShape(2.dp)))
+            Box(
+                Modifier.size(40.dp).background(color.copy(alpha = 0.22f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(mealIcon(meal.meal), contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
+            }
             Spacer(Modifier.width(Space.md))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                     Spacer(Modifier.width(Space.sm))
-                    Text(stringResource(mealUrdu(meal.meal)), style = UrduStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (showUrdu) {
+                        Text(stringResource(mealUrdu(meal.meal)), style = UrduStyle, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
                 Text(
-                    if (meal.entries.isEmpty()) stringResource(R.string.today_meal_empty)
-                    else stringResource(R.string.today_kcal, Format.kcal(meal.kcal)),
+                    when {
+                        meal.entries.isNotEmpty() && meal.targetKcal > 0 ->
+                            stringResource(R.string.today_meal_of, Format.kcal(meal.kcal), Format.kcal(meal.targetKcal))
+                        meal.entries.isNotEmpty() -> stringResource(R.string.today_kcal, Format.kcal(meal.kcal))
+                        meal.targetKcal > 0 -> stringResource(R.string.today_meal_aim, Format.kcal(meal.targetKcal))
+                        else -> stringResource(R.string.today_meal_empty)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -359,25 +384,28 @@ private fun EntryRow(entry: EntryUi, onClick: () -> Unit) {
 
 @Composable
 private fun WaterCard(state: TodayState, onAction: (TodayAction) -> Unit, modifier: Modifier) {
+    val water = AccentColors.Water
     val glasses = state.waterMl / 250
     val goalGlasses = (state.waterGoalMl / 250).coerceAtLeast(1)
-    NivalaCard(modifier.fillMaxWidth()) {
+    val done = state.waterMl >= state.waterGoalMl
+    NivalaCard(modifier.fillMaxWidth(), tint = water) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.WaterDrop, contentDescription = null, tint = MealColors.Dinner)
+            Box(Modifier.size(40.dp).background(water.copy(alpha = 0.22f), CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Rounded.WaterDrop, contentDescription = null, tint = water, modifier = Modifier.size(22.dp))
+            }
             Spacer(Modifier.width(Space.md))
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.today_water), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.today_water), style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.semantics { heading() })
                 Text(
-                    stringResource(R.string.today_water_value, glasses, goalGlasses, state.waterMl),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    stringResource(R.string.today_water_litres, Format.litres(state.waterMl), Format.litres(state.waterGoalMl)),
+                    style = MaterialTheme.typography.bodyMedium,
                 )
             }
-            IconButton(onClick = { onAction(TodayAction.OnWaterChange(-250)) }, enabled = state.waterMl > 0) {
-                Icon(Icons.Rounded.Remove, stringResource(R.string.today_water_less))
-            }
-            FilledTonalButton(onClick = { onAction(TodayAction.OnWaterChange(250)) }) {
-                Text(stringResource(R.string.today_water_glass))
+            if (done) {
+                Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = water)
+                Spacer(Modifier.width(Space.xs))
+                Text(stringResource(R.string.today_water_done), style = MaterialTheme.typography.labelLarge)
             }
         }
         Spacer(Modifier.height(Space.md))
@@ -386,15 +414,87 @@ private fun WaterCard(state: TodayState, onAction: (TodayAction) -> Unit, modifi
                 Box(
                     Modifier
                         .weight(1f)
-                        .height(8.dp)
-                        .background(
-                            if (i < glasses) MealColors.Dinner else MaterialTheme.colorScheme.surfaceVariant,
-                            RoundedCornerShape(4.dp),
-                        ),
+                        .height(10.dp)
+                        .background(if (i < glasses) water else MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(5.dp)),
                 )
             }
         }
+        Spacer(Modifier.height(Space.xs))
+        Text(
+            stringResource(R.string.today_water_value, glasses, goalGlasses, state.waterMl),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(Space.md))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = { onAction(TodayAction.OnWaterChange(-250)) }, enabled = state.waterMl > 0) {
+                Icon(Icons.Rounded.Remove, stringResource(R.string.today_water_less))
+            }
+            FilledTonalButton(onClick = { onAction(TodayAction.OnWaterChange(250)) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.today_water_glass), maxLines = 1)
+            }
+            FilledTonalButton(onClick = { onAction(TodayAction.OnWaterChange(500)) }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
+                Text(stringResource(R.string.today_water_bottle), maxLines = 1)
+            }
+        }
+        Text(
+            if (state.remindersOn) stringResource(R.string.today_water_reminders_on, Format.interval(state.reminderEveryMinutes))
+            else stringResource(R.string.today_water_reminders_off),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = Space.xs),
+        )
     }
+}
+
+/** Three quick facts under the ring: protein still to eat, water, and the logging streak. */
+@Composable
+private fun GlanceRow(state: TodayState, modifier: Modifier) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+        GlanceTile(
+            icon = Icons.Rounded.FitnessCenter,
+            color = MacroColors.Protein,
+            value = if (state.goalProtein == 0) "–" else if (state.proteinLeftG == 0) stringResource(R.string.today_glance_done) else "${state.proteinLeftG} g",
+            label = stringResource(R.string.today_glance_protein),
+            modifier = Modifier.weight(1f),
+        )
+        GlanceTile(
+            icon = Icons.Rounded.WaterDrop,
+            color = AccentColors.Water,
+            value = "${state.waterMl / 250}/${(state.waterGoalMl / 250).coerceAtLeast(1)}",
+            label = stringResource(R.string.today_glance_water),
+            modifier = Modifier.weight(1f),
+        )
+        GlanceTile(
+            icon = Icons.Rounded.LocalFireDepartment,
+            color = AccentColors.Streak,
+            value = pluralStringResource(R.plurals.today_glance_days, state.streakDays, state.streakDays),
+            label = stringResource(R.string.today_glance_streak),
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun GlanceTile(icon: ImageVector, color: Color, value: String, label: String, modifier: Modifier) {
+    Column(
+        modifier
+            .background(color.copy(alpha = 0.12f), MaterialTheme.shapes.medium)
+            .padding(horizontal = Space.md, vertical = Space.md)
+            .semantics(mergeDescendants = true) {},
+    ) {
+        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.height(Space.sm))
+        Text(value, style = MaterialTheme.typography.titleMedium, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
+    }
+}
+
+private fun mealIcon(meal: Meal): ImageVector = when (meal) {
+    Meal.BREAKFAST -> Icons.Rounded.WbTwilight
+    Meal.LUNCH -> Icons.Rounded.LightMode
+    Meal.SNACK -> Icons.Rounded.Coffee
+    Meal.DINNER -> Icons.Rounded.DarkMode
 }
 
 @Composable
