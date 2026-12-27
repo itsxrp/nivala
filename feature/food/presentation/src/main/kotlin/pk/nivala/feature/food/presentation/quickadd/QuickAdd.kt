@@ -1,5 +1,6 @@
 package pk.nivala.feature.food.presentation.quickadd
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -173,7 +174,7 @@ fun QuickAddRoot(onLogged: () -> Unit, onBack: () -> Unit, viewModel: QuickAddVi
 
 @Composable
 fun QuickAddScreen(state: QuickAddState, onAction: (QuickAddAction) -> Unit) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.padding(Space.xs), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onAction(QuickAddAction.OnBackClick) }) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.food_back))

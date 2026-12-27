@@ -5,6 +5,7 @@ import pk.nivala.core.domain.diary.Meal
 import pk.nivala.core.domain.food.Accuracy
 import pk.nivala.core.domain.food.Food
 import pk.nivala.core.domain.food.PortionCalculator
+import pk.nivala.core.presentation.FoodEmoji
 import pk.nivala.core.presentation.Format
 import kotlin.math.roundToInt
 
@@ -16,6 +17,7 @@ data class FoodRowUi(
     val kcal: Int,
     val accuracy: Accuracy,
     val flag: NutrientFlag? = null,
+    val emoji: String = "🍽️",
 )
 
 /** One headline fact per food, so a list is easy to scan. Thresholds per 100 g from the UK FSA front-of-pack guide. */
@@ -58,6 +60,7 @@ fun Food.toFoodRowUi(): FoodRowUi {
         subtitle = listOfNotNull(brand, portion).joinToString(" · "),
         kcal = kcal,
         accuracy = accuracy,
+        emoji = FoodEmoji.of(name, category),
         flag = nutrientFlag(),
     )
 }

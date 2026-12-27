@@ -70,6 +70,28 @@ class OfflineFirstFoodRepository(
         }
     }
 
+    override suspend fun saveEditedFood(food: Food): EmptyResult<DataError.Local> = try {
+        val wasBundled = foodDao.get(food.id)?.let { it.isBundled || it.isEdited } == true
+        foodDao.upsert(food.copy(isEdited = wasBundled || food.isEdited).toFoodEntity(isBundled = false))
+        Result.Success(Unit)
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Result.Error(DataError.Local.UNKNOWN)
+    }
+
+    override suspend fun restoreOriginal(id: String): Food? {
+        val original = catalogue.original(id) ?: return null
+        foodDao.upsert(original)
+        return original.toFood()
+    }
+
+    override suspend fun hasOriginal(id: String): Boolean = foodDao.get(id)?.isEdited == true
+
+    override suspend fun userFoods(): List<Food> = foodDao.userFoods().map { it.toFood() }
+
+    override suspend fun knownBrands(): List<String> = foodDao.brands()
+
     override suspend fun saveCustomFood(food: Food): EmptyResult<DataError.Local> = try {
         foodDao.upsert(food.toFoodEntity(isBundled = false))
         Result.Success(Unit)

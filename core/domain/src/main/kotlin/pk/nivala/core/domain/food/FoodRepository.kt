@@ -22,4 +22,22 @@ interface FoodRepository {
     suspend fun findByBarcode(barcode: String): Result<Food, DataError.Network>
 
     suspend fun saveCustomFood(food: Food): EmptyResult<DataError.Local>
+
+    /**
+     * Saves the user's changes to any food, bundled or not. A bundled food keeps its id, so search
+     * and recent foods show the edited version, and catalogue updates no longer replace it.
+     */
+    suspend fun saveEditedFood(food: Food): EmptyResult<DataError.Local>
+
+    /** Puts back the bundled version of an edited food. Returns the restored food, or null if it was never bundled. */
+    suspend fun restoreOriginal(id: String): Food?
+
+    /** True when [id] is a bundled food the user edited, so the edit can be undone. */
+    suspend fun hasOriginal(id: String): Boolean
+
+    /** Foods the user added or edited, newest catalogue first. For sharing back to the Nivala database. */
+    suspend fun userFoods(): List<Food>
+
+    /** Brand names in the catalogue, for recognising the brand on a photographed pack. */
+    suspend fun knownBrands(): List<String>
 }

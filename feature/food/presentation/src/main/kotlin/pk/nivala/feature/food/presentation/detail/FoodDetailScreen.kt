@@ -1,5 +1,9 @@
 package pk.nivala.feature.food.presentation.detail
 
+import pk.nivala.core.presentation.FoodEmoji
+import pk.nivala.core.designsystem.components.FoodTile
+import androidx.compose.material3.TextButton
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -78,6 +82,7 @@ import pk.nivala.feature.food.presentation.mealLabel
 fun FoodDetailRoot(
     onLogged: () -> Unit,
     onBack: () -> Unit,
+    onEdit: (foodId: String, meal: String?, date: String?) -> Unit,
     viewModel: FoodDetailViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -85,6 +90,7 @@ fun FoodDetailRoot(
         when (event) {
             FoodDetailEvent.Logged -> onLogged()
             FoodDetailEvent.Back -> onBack()
+            is FoodDetailEvent.OpenEditor -> onEdit(event.foodId, event.meal, event.date)
         }
     }
     FoodDetailScreen(state = state, onAction = viewModel::onAction)
@@ -93,10 +99,18 @@ fun FoodDetailRoot(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FoodDetailScreen(state: FoodDetailState, onAction: (FoodDetailAction) -> Unit) {
-    Column(Modifier.fillMaxSize().statusBarsPadding().imePadding()) {
+    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().imePadding()) {
         Row(Modifier.padding(horizontal = Space.xs, vertical = Space.xs), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = { onAction(FoodDetailAction.OnBackClick) }) {
                 Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.food_back))
+            }
+            Spacer(Modifier.weight(1f))
+            if (state.food != null) {
+                TextButton(onClick = { onAction(FoodDetailAction.OnEditClick) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(Space.sm))
+                    Text(stringResource(R.string.detail_edit))
+                }
             }
         }
         val food = state.food
@@ -113,7 +127,10 @@ fun FoodDetailScreen(state: FoodDetailState, onAction: (FoodDetailAction) -> Uni
                 .padding(horizontal = Space.gutter),
             verticalArrangement = Arrangement.spacedBy(Space.lg),
         ) {
-            Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+            FoodTile(FoodEmoji.of(food.name, food.category), size = 64.dp)
+            Spacer(Modifier.width(Space.lg))
+            Column(Modifier.weight(1f)) {
                 Text(food.name, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
                 if (state.showUrdu && food.urdu != null) Text(food.urdu!!, style = UrduStyle.copy(fontSize = MaterialTheme.typography.titleMedium.fontSize),
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -124,6 +141,7 @@ fun FoodDetailScreen(state: FoodDetailState, onAction: (FoodDetailAction) -> Uni
                         Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
+            }
             }
             PortionSummary(state.portion, state.grams)
             NivalaCard(Modifier.fillMaxWidth()) {
@@ -188,7 +206,8 @@ fun FoodDetailScreen(state: FoodDetailState, onAction: (FoodDetailAction) -> Uni
                 }
             }
             Per100Card(food)
-            food.recipe?.takeIf { it.isNotEmpty() }?.let { RecipeCard(it, food.per100g.kcal) }
+            food.recipe?.takeIf { it.isNotEmpty() }?.let { RecipeCard(it, food.per100g.kcal) { onAction(FoodDetailAction.OnEditClick) } }
+            food.ingredientsText?.let { PackIngredientsCard(it) }
             SourceCard(food)
             Spacer(Modifier.height(Space.lg))
         }
@@ -198,13 +217,13 @@ fun FoodDetailScreen(state: FoodDetailState, onAction: (FoodDetailAction) -> Uni
 
 @Composable
 private fun PortionSummary(n: Nutrients, grams: Double) {
-    Surface(color = MaterialTheme.colorScheme.primaryContainer, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(Space.xl)) {
             Row(verticalAlignment = Alignment.Bottom) {
-                Text(Format.kcal(n.kcal), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                Text(Format.kcal(n.kcal), style = MaterialTheme.typography.displayMedium, color = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(Space.sm))
                 Text(stringResource(R.string.detail_kcal_for, Format.grams(grams)), style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.padding(bottom = 6.dp))
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 6.dp))
             }
             Spacer(Modifier.height(Space.md))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -223,9 +242,9 @@ private fun Macro(label: String, grams: Double, color: Color) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(8.dp).background(color, CircleShape))
             Spacer(Modifier.width(6.dp))
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Text("${Format.grams(grams)} g", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        Text("${Format.grams(grams)} g", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
     }
 }
 
@@ -257,7 +276,16 @@ private fun NutrientLine(label: String, value: String, indent: Boolean = false) 
 }
 
 @Composable
-private fun RecipeCard(recipe: List<RecipeIngredient>, totalKcal: Double) {
+private fun PackIngredientsCard(text: String) {
+    NivalaCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.detail_pack_ingredients), style = MaterialTheme.typography.titleSmall)
+        Spacer(Modifier.height(Space.sm))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun RecipeCard(recipe: List<RecipeIngredient>, totalKcal: Double, onEdit: () -> Unit) {
     NivalaCard(Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.detail_recipe), style = MaterialTheme.typography.titleSmall)
         Text(stringResource(R.string.detail_recipe_help), style = MaterialTheme.typography.bodySmall,
@@ -269,6 +297,11 @@ private fun RecipeCard(recipe: List<RecipeIngredient>, totalKcal: Double) {
                 label = ing.name + if (ing.isFatSource) " ●" else "",
                 value = stringResource(R.string.detail_recipe_line, Format.grams(ing.gramsPer100), share),
             )
+        }
+        TextButton(onClick = onEdit, modifier = Modifier.heightIn(min = 48.dp)) {
+            Icon(Icons.Rounded.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+            Spacer(Modifier.width(Space.sm))
+            Text(stringResource(R.string.detail_edit_recipe))
         }
     }
 }

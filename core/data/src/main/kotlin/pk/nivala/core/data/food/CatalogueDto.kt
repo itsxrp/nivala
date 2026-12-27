@@ -25,6 +25,8 @@ data class CatalogueFoodDto(
     val per100: Per100Dto,
     val servings: List<ServingDto> = emptyList(),
     val recipe: List<RecipeItemDto>? = null,
+    /** Ingredients printed on the pack (community foods). */
+    val ingredients: String? = null,
 )
 
 @Serializable

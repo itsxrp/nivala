@@ -15,6 +15,7 @@ work = "2.12.0"
 koin = "4.2.2"
 ktor = "3.6.3"
 codeScanner = "16.1.0"
+mlkitText = "19.0.2"
 splash = "1.2.0"
 junit5 = "5.13.4"
 assertk = "0.28.1"
@@ -65,6 +66,7 @@ ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negoti
 ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 
 play-services-code-scanner = { module = "com.google.android.gms:play-services-code-scanner", version.ref = "codeScanner" }
+play-services-mlkit-text = { module = "com.google.android.gms:play-services-mlkit-text-recognition", version.ref = "mlkitText" }
 
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junit5" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }

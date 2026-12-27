@@ -1,5 +1,9 @@
 package pk.nivala.feature.food.presentation.search
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import pk.nivala.core.designsystem.components.FoodTile
+import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.foundation.clickable
 import pk.nivala.core.designsystem.theme.MacroColors
 import androidx.compose.ui.graphics.Color
@@ -83,6 +87,7 @@ fun FoodSearchRoot(
     onOpenDetail: (String, String, String) -> Unit,
     onOpenQuickAdd: (String, String) -> Unit,
     onOpenCustomFood: (String?, String?, String, String) -> Unit,
+    onOpenScanLabel: (String, String) -> Unit,
     onBack: () -> Unit,
     viewModel: FoodSearchViewModel = koinViewModel(),
 ) {
@@ -95,6 +100,7 @@ fun FoodSearchRoot(
             is FoodSearchEvent.OpenDetail -> onOpenDetail(event.foodId, event.meal, event.date)
             is FoodSearchEvent.OpenQuickAdd -> onOpenQuickAdd(event.meal, event.date)
             is FoodSearchEvent.OpenCustomFood -> onOpenCustomFood(event.barcode, event.name, event.meal, event.date)
+            is FoodSearchEvent.OpenScanLabel -> onOpenScanLabel(event.meal, event.date)
             is FoodSearchEvent.OfferCreate -> scope.launch {
                 snackbar.currentSnackbarData?.dismiss()
                 val result = snackbar.showSnackbar(
@@ -129,7 +135,7 @@ fun FoodSearchScreen(
     onAction: (FoodSearchAction) -> Unit,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
-    Box(Modifier.fillMaxSize()) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             Row(
                 Modifier.padding(start = Space.xs, end = Space.sm, top = Space.sm),
@@ -147,6 +153,9 @@ fun FoodSearchScreen(
                     style = MaterialTheme.typography.headlineSmall,
                     modifier = Modifier.weight(1f).semantics { heading() },
                 )
+                IconButton(onClick = { onAction(FoodSearchAction.OnScanLabelClick) }) {
+                    Icon(Icons.Rounded.PhotoCamera, stringResource(R.string.search_scan_label))
+                }
                 IconButton(onClick = { onAction(FoodSearchAction.OnScanClick) }) {
                     Icon(Icons.Rounded.QrCodeScanner, stringResource(R.string.search_scan))
                 }
@@ -181,7 +190,7 @@ fun FoodSearchScreen(
                     )
                 }
             }
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = Space.xxxl)) {
+            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = if (state.showBack) Space.xxxl else Space.navClearance)) {
                 item(key = "cats") {
                     LazyRow(
                         contentPadding = PaddingValues(horizontal = Space.gutter),
@@ -199,9 +208,15 @@ fun FoodSearchScreen(
                 }
                 item(key = "quick") {
                     Row(
-                        Modifier.padding(horizontal = Space.gutter, vertical = Space.sm),
+                        Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = Space.gutter, vertical = Space.sm),
                         horizontalArrangement = Arrangement.spacedBy(Space.sm),
                     ) {
+                        AssistChip(
+                            onClick = { onAction(FoodSearchAction.OnScanLabelClick) },
+                            label = { Text(stringResource(R.string.search_scan_label), maxLines = 1) },
+                            leadingIcon = { Icon(Icons.Rounded.PhotoCamera, contentDescription = null) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
                         AssistChip(
                             onClick = { onAction(FoodSearchAction.OnQuickAddClick) },
                             label = { Text(stringResource(R.string.search_quick_add), maxLines = 1) },
@@ -251,7 +266,7 @@ fun FoodSearchScreen(
                 }
             }
         }
-        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(Space.lg))
+        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(start = Space.lg, end = Space.lg, bottom = if (state.showBack) Space.lg else Space.navClearance))
     }
 }
 
@@ -294,6 +309,8 @@ private fun FoodRow(food: FoodRowUi, showUrdu: Boolean, onClick: () -> Unit) {
                 .padding(horizontal = Space.gutter, vertical = Space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            FoodTile(food.emoji)
+            Spacer(Modifier.width(Space.md))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(food.name, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -313,11 +330,11 @@ private fun FoodRow(food: FoodRowUi, showUrdu: Boolean, onClick: () -> Unit) {
             }
             Spacer(Modifier.width(Space.md))
             Column(horizontalAlignment = Alignment.End) {
-                Text(Format.kcal(food.kcal), style = MaterialTheme.typography.titleMedium)
+                Text(Format.kcal(food.kcal), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
                 Text("kcal", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
-        HorizontalDivider(Modifier.padding(start = Space.gutter), color = MaterialTheme.colorScheme.outlineVariant)
+        HorizontalDivider(Modifier.padding(start = Space.gutter + 52.dp + Space.md), color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 

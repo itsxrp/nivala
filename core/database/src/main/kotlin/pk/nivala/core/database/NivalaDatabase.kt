@@ -1,5 +1,6 @@
 package pk.nivala.core.database
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import pk.nivala.core.database.dao.DiaryDao
@@ -12,8 +13,9 @@ import pk.nivala.core.database.entity.WeightEntity
 
 @Database(
     entities = [FoodEntity::class, LogEntryEntity::class, WeightEntity::class, WaterEntity::class, MetaEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
 )
 abstract class NivalaDatabase : RoomDatabase() {
     abstract val foodDao: FoodDao

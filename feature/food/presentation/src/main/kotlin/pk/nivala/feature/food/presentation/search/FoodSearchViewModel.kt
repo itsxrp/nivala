@@ -58,6 +58,7 @@ sealed interface FoodSearchAction {
     data object OnScanUnavailable : FoodSearchAction
     data object OnQuickAddClick : FoodSearchAction
     data object OnCreateFoodClick : FoodSearchAction
+    data object OnScanLabelClick : FoodSearchAction
     data class OnCreateFromBarcode(val barcode: String) : FoodSearchAction
     data object OnBackClick : FoodSearchAction
 }
@@ -66,6 +67,7 @@ sealed interface FoodSearchEvent {
     data class OpenDetail(val foodId: String, val meal: String, val date: String) : FoodSearchEvent
     data class OpenQuickAdd(val meal: String, val date: String) : FoodSearchEvent
     data class OpenCustomFood(val barcode: String?, val name: String?, val meal: String, val date: String) : FoodSearchEvent
+    data class OpenScanLabel(val meal: String, val date: String) : FoodSearchEvent
     /** A scanned barcode is in no database: offer to add it from the label. */
     data class OfferCreate(val barcode: String) : FoodSearchEvent
     data object LaunchScanner : FoodSearchEvent
@@ -141,6 +143,7 @@ class FoodSearchViewModel(
             ))
             is FoodSearchAction.OnCreateFromBarcode ->
                 send(FoodSearchEvent.OpenCustomFood(action.barcode, null, target.meal.name, target.date.toString()))
+            FoodSearchAction.OnScanLabelClick -> send(FoodSearchEvent.OpenScanLabel(target.meal.name, target.date.toString()))
             FoodSearchAction.OnBackClick -> send(FoodSearchEvent.Back)
         }
     }

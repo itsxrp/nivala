@@ -15,7 +15,7 @@ internal fun rankOf(id: String, source: String): Int = when {
     source == "CUSTOM" -> 0
     source == "RECIPE" -> 0
     id.startsWith("g_") -> 1
-    source == "OFF" -> 2
+    source == "OFF" || source == "COMMUNITY" -> 2
     else -> 3 // raw ingredients
 }
 
@@ -44,6 +44,7 @@ internal fun CatalogueFoodDto.toFoodEntity(): FoodEntity = FoodEntity(
     searchText = SearchAliases.searchText(name, brand, urdu, category),
     rank = rankOf(id, source),
     isBundled = true,
+    ingredientsText = ingredients,
 )
 
 private fun String.clean() = replace(ITEM, ",").replace(FIELD, "/")
@@ -69,6 +70,8 @@ fun FoodEntity.toFood(): Food = Food(
         if (p.size < 5) return@mapNotNull null
         RecipeIngredient(p[0], p[1], p[2].toDouble(), p[3].toDouble(), p[4] == "1")
     },
+    ingredientsText = ingredientsText,
+    isEdited = isEdited,
 )
 
 fun Food.toFoodEntity(isBundled: Boolean = false): FoodEntity = FoodEntity(
@@ -96,4 +99,6 @@ fun Food.toFoodEntity(isBundled: Boolean = false): FoodEntity = FoodEntity(
     searchText = SearchAliases.searchText(name, brand, urdu, category),
     rank = rankOf(id, source.name),
     isBundled = isBundled,
+    ingredientsText = ingredientsText,
+    isEdited = isEdited,
 )

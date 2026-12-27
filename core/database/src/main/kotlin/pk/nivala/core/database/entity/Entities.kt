@@ -1,5 +1,6 @@
 package pk.nivala.core.database.entity
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -36,6 +37,10 @@ data class FoodEntity(
     val rank: Int,
     /** True for rows from the bundled foods.json; replaced when the catalogue updates. */
     val isBundled: Boolean = true,
+    /** The ingredients list as printed on the pack, when known. */
+    @ColumnInfo(defaultValue = "NULL") val ingredientsText: String? = null,
+    /** A bundled food the user changed. Catalogue updates keep the user's version. */
+    @ColumnInfo(defaultValue = "0") val isEdited: Boolean = false,
 )
 
 @Entity(tableName = "log_entries", indices = [Index("date"), Index("foodId")])

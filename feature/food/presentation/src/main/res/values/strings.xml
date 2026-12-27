@@ -96,7 +96,7 @@
     <string name="cat_drinks_other">Other drinks</string>
     <string name="cat_packaged_other">Other packaged</string>
     <string name="cat_custom">My foods</string>
-    <string name="custom_title">Create a food</string>
+    <string name="custom_title">Add a food</string>
     <string name="custom_help">Copy the nutrition table from the pack. Saved on this phone, so next time it’s in search.</string>
     <string name="custom_help_barcode">Copy the nutrition table from the pack. It’s saved with barcode %1$s, so the next scan finds it.</string>
     <string name="custom_name">Name</string>
@@ -123,4 +123,52 @@
     <string name="flag_high_fat">High fat</string>
     <string name="flag_high_salt">High salt</string>
     <string name="flag_low_calorie">Low calorie</string>
+
+    <!-- Food editor: create from the pack, or edit any food -->
+    <string name="editor_title_edit">Edit food</string>
+    <string name="editor_restore">Restore original</string>
+    <string name="editor_save_changes">Save changes</string>
+    <string name="editor_scan_title">Fill from photos of the pack</string>
+    <string name="editor_scan_help">Photograph each side. The text is read on your phone and nothing is uploaded. Check every number before you save.</string>
+    <string name="editor_scan_front">Front</string>
+    <string name="editor_scan_nutrition">Nutrition</string>
+    <string name="editor_scan_ingredients">Ingredients</string>
+    <string name="editor_scan_gallery">Use a photo from the gallery</string>
+    <plurals name="editor_scan_values">
+        <item quantity="one">Read %1$d value</item>
+        <item quantity="other">Read %1$d values</item>
+    </plurals>
+    <string name="editor_scan_found_name">found the name</string>
+    <string name="editor_scan_found_ingredients">found the ingredients</string>
+    <string name="editor_scan_check">Check them against the pack.</string>
+    <string name="editor_scan_nothing">No nutrition text found. Hold the phone flat, fill the frame with the table, and avoid glare.</string>
+    <string name="editor_scan_failed">Couldn’t read that photo. Try again, or type the values.</string>
+    <string name="editor_nutrition">Nutrition</string>
+    <string name="editor_nutrition_recipe">Nutrition per 100 g (calculated from the ingredients)</string>
+    <string name="editor_sat_fat">Saturated fat</string>
+    <string name="editor_sodium">Sodium</string>
+    <string name="editor_start_recipe">Work it out from ingredients instead</string>
+    <string name="editor_recipe_title">Recipe</string>
+    <string name="editor_recipe_help">Raw weights of what goes into the pot. ● is cooking fat, scaled by the oil setting when you log.</string>
+    <string name="editor_recipe_kcal100">%1$d kcal / 100 g</string>
+    <string name="editor_grams">Grams</string>
+    <string name="editor_add_ingredient">Add ingredient</string>
+    <string name="editor_picker_hint">Search: atta, ghee, chicken…</string>
+    <string name="editor_close">Close</string>
+    <string name="editor_remove_named">Remove %1$s</string>
+    <string name="editor_cooked">Cooked weight of the dish</string>
+    <string name="editor_cooked_hint">Total of the ingredients</string>
+    <string name="editor_cooked_help">Weigh the pot after cooking and subtract the pot. Cooking drives off water, so the cooked dish weighs less and every 100 g holds more calories. Leave empty to use the raw total.</string>
+    <string name="editor_servings">Servings</string>
+    <string name="editor_servings_help">How you usually eat it, for example 1 katori = 200 g. The first one is the default.</string>
+    <string name="editor_add_serving">Add serving</string>
+    <string name="editor_pack_ingredients">Ingredients on the pack</string>
+    <string name="editor_pack_ingredients_help">Optional. Shown on the food, and shared if you send your foods to Nivala.</string>
+    <string name="editor_pack_ingredients_hint">Wheat flour, sugar, vegetable oil…</string>
+    <string name="editor_err_cooked">Enter the cooked weight in grams. It can’t be less than the fat in the recipe.</string>
+    <string name="editor_err_ingredients">Add at least one ingredient with its weight.</string>
+    <string name="detail_edit">Edit</string>
+    <string name="detail_edit_recipe">Edit recipe</string>
+    <string name="detail_pack_ingredients">Ingredients</string>
+    <string name="search_scan_label">Scan a pack</string>
 </resources>

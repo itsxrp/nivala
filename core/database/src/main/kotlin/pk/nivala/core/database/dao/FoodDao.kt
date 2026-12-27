@@ -55,6 +55,17 @@ interface FoodDao {
     @Query("DELETE FROM foods WHERE isBundled = 1")
     suspend fun deleteBundled()
 
+    /** Ids the user owns: their own foods, barcode lookups, and bundled foods they edited. */
+    @Query("SELECT id FROM foods WHERE isBundled = 0")
+    suspend fun userIds(): List<String>
+
+    /** Foods the user created or edited (not plain barcode lookups), for sharing. */
+    @Query("SELECT * FROM foods WHERE source = 'CUSTOM' OR isEdited = 1 ORDER BY name")
+    suspend fun userFoods(): List<FoodEntity>
+
+    @Query("SELECT DISTINCT brand FROM foods WHERE brand IS NOT NULL AND brand != ''")
+    suspend fun brands(): List<String>
+
     @Query("SELECT value FROM meta WHERE `key` = :key")
     suspend fun meta(key: String): String?
 
@@ -64,8 +75,9 @@ interface FoodDao {
     /** Replaces the bundled catalogue in one transaction; user foods and barcode lookups stay. */
     @Transaction
     suspend fun replaceBundled(foods: List<FoodEntity>, version: String) {
+        val keep = userIds().toSet()
         deleteBundled()
-        insertAll(foods)
+        insertAll(foods.filter { it.id !in keep })
         setMeta(MetaEntity(CATALOGUE_VERSION, version))
     }
 

@@ -53,11 +53,13 @@ sealed interface FoodDetailAction {
     data class OnMealSelect(val meal: Meal) : FoodDetailAction
     data object OnLogClick : FoodDetailAction
     data object OnBackClick : FoodDetailAction
+    data object OnEditClick : FoodDetailAction
 }
 
 sealed interface FoodDetailEvent {
     data object Logged : FoodDetailEvent
     data object Back : FoodDetailEvent
+    data class OpenEditor(val foodId: String, val meal: String, val date: String) : FoodDetailEvent
 }
 
 class FoodDetailViewModel(
@@ -114,6 +116,9 @@ class FoodDetailViewModel(
             is FoodDetailAction.OnMealSelect -> _state.update { it.copy(meal = action.meal) }
             FoodDetailAction.OnLogClick -> log()
             FoodDetailAction.OnBackClick -> viewModelScope.launch { _events.send(FoodDetailEvent.Back) }
+            FoodDetailAction.OnEditClick -> _state.value.food?.let { food ->
+                viewModelScope.launch { _events.send(FoodDetailEvent.OpenEditor(food.id, _state.value.meal.name, target.date.toString())) }
+            }
         }
     }
 

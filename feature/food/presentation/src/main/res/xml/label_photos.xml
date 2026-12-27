@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Photos of pack labels, taken by the camera app and read on the phone. Deleted after an hour. -->
+<paths>
+    <cache-path name="labels" path="labels/" />
+</paths>

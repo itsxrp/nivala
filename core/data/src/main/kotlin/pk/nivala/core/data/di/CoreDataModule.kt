@@ -20,6 +20,8 @@ import pk.nivala.core.domain.food.FoodRepository
 import pk.nivala.core.domain.profile.ProfileDataSource
 import pk.nivala.core.domain.settings.SettingsDataSource
 import pk.nivala.core.data.settings.DataStoreSettingsDataSource
+import pk.nivala.core.data.label.MlKitLabelReader
+import pk.nivala.core.domain.label.LabelReader
 
 private val Context.profileStore by preferencesDataStore(name = "profile")
 private val Context.settingsStore by preferencesDataStore(name = "settings")
@@ -39,4 +41,5 @@ val coreDataModule = module {
     single<BodyDataSource> { RoomBodyDataSource(get()) }
     single<ProfileDataSource> { DataStoreProfileDataSource(androidContext().profileStore) }
     single<SettingsDataSource> { DataStoreSettingsDataSource(androidContext().settingsStore) }
+    single<LabelReader> { MlKitLabelReader(androidContext()) }
 }

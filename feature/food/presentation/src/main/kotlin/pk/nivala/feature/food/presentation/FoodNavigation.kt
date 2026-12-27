@@ -5,8 +5,8 @@ import androidx.navigation.compose.composable
 import kotlinx.serialization.Serializable
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
-import pk.nivala.feature.food.presentation.custom.CustomFoodRoot
-import pk.nivala.feature.food.presentation.custom.CustomFoodViewModel
+import pk.nivala.feature.food.presentation.editor.FoodEditorRoot
+import pk.nivala.feature.food.presentation.editor.FoodEditorViewModel
 import pk.nivala.feature.food.presentation.detail.FoodDetailRoot
 import pk.nivala.feature.food.presentation.detail.FoodDetailViewModel
 import pk.nivala.feature.food.presentation.quickadd.QuickAddRoot
@@ -24,17 +24,29 @@ data class FoodDetailRoute(val foodId: String, val meal: String? = null, val dat
 @Serializable
 data class QuickAddRoute(val meal: String? = null, val date: String? = null)
 
-/** Create a food from a pack label; [barcode] is set when a scan found nothing. */
+/**
+ * Create a food from its pack, or edit one. [foodId] set: edit that food. [barcode] is set when a
+ * scan found nothing. [scan] opens the camera straight away to photograph the pack.
+ */
 @Serializable
-data class CustomFoodRoute(val barcode: String? = null, val name: String? = null, val meal: String? = null, val date: String? = null)
+data class FoodEditorRoute(
+    val barcode: String? = null,
+    val name: String? = null,
+    val meal: String? = null,
+    val date: String? = null,
+    val foodId: String? = null,
+    val scan: Boolean = false,
+)
 
 interface FoodNavigator {
     fun openDetail(foodId: String, meal: String, date: String)
     fun openQuickAdd(meal: String, date: String)
     fun openCustomFood(barcode: String?, name: String?, meal: String, date: String)
+    fun openScanLabel(meal: String, date: String)
+    fun openEditor(foodId: String, meal: String?, date: String?)
 
-    /** A new food was saved: show it, ready to log, in place of the form. */
-    fun customFoodSaved(foodId: String, meal: String?, date: String?)
+    /** A food was saved: show it, ready to log, in place of the editor (and of the old detail, after an edit). */
+    fun foodSaved(foodId: String, meal: String?, date: String?, wasEdit: Boolean)
     fun back()
 
     /** After logging: return to the diary for that day. */
@@ -47,17 +59,18 @@ fun NavGraphBuilder.foodGraph(navigator: FoodNavigator) {
             onOpenDetail = navigator::openDetail,
             onOpenQuickAdd = navigator::openQuickAdd,
             onOpenCustomFood = navigator::openCustomFood,
+            onOpenScanLabel = navigator::openScanLabel,
             onBack = navigator::back,
         )
     }
     composable<FoodDetailRoute> {
-        FoodDetailRoot(onLogged = navigator::logged, onBack = navigator::back)
+        FoodDetailRoot(onLogged = navigator::logged, onBack = navigator::back, onEdit = navigator::openEditor)
     }
     composable<QuickAddRoute> {
         QuickAddRoot(onLogged = navigator::logged, onBack = navigator::back)
     }
-    composable<CustomFoodRoute> {
-        CustomFoodRoot(onSaved = navigator::customFoodSaved, onBack = navigator::back)
+    composable<FoodEditorRoute> {
+        FoodEditorRoot(onSaved = navigator::foodSaved, onBack = navigator::back)
     }
 }
 
@@ -65,5 +78,5 @@ val foodPresentationModule = module {
     viewModelOf(::FoodSearchViewModel)
     viewModelOf(::FoodDetailViewModel)
     viewModelOf(::QuickAddViewModel)
-    viewModelOf(::CustomFoodViewModel)
+    viewModelOf(::FoodEditorViewModel)
 }

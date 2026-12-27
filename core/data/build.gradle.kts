@@ -11,6 +11,7 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.bundles.ktor)
+    implementation(libs.play.services.mlkit.text)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
 }

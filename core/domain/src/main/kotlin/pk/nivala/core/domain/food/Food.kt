@@ -15,7 +15,8 @@ enum class Accuracy {
     USER,
 }
 
-enum class FoodSource { USDA, RECIPE, OFF, CUSTOM }
+/** COMMUNITY: shared by app users from pack labels, energy-checked when the catalogue was built. */
+enum class FoodSource { USDA, RECIPE, OFF, CUSTOM, COMMUNITY }
 
 data class Serving(val label: String, val grams: Double)
 
@@ -40,6 +41,10 @@ data class Food(
     val per100g: Nutrients,
     val servings: List<Serving>,
     val recipe: List<RecipeIngredient>?,
+    /** The ingredients list as printed on the pack, when known. */
+    val ingredientsText: String? = null,
+    /** True when the user changed a food from the bundled catalogue. Catalogue updates keep the edit. */
+    val isEdited: Boolean = false,
 ) {
     /** True when the dish is cooked with oil, ghee or butter we can scale. */
     val hasAdjustableFat: Boolean get() = recipe?.any { it.isFatSource } == true
