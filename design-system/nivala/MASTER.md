@@ -31,10 +31,19 @@ Meal colours, used in the ring segments and meal headers. Each always has a text
 
 Macro colours: Protein `#D9485F` anaar · Carbs `#E9A23B` gandum · Fat `#7C6CF2` malai · Fibre `#3FB37F` pudina.
 
+Accent colours (v0.3): Water `#2F8FE0` paani · Streak `#E5703A` angeethi. Used for icons, bars and 9–22% washes only;
+text on them stays `onSurface`, because the accents fall below 4.5:1 on the light background.
+
+**Tinted cards (v0.3).** Meal, water and progress cards take a 9% wash and a 35% border of their accent, with a 40 dp
+icon disc at 22%. Colour identifies the card; the title and numbers carry the meaning.
+
+**Nutrient flags (v0.3).** One flag per food row from the UK FSA per-100 g "high" thresholds (sugar > 22.5 g,
+fat > 17.5 g, sodium > 600 mg; half for drinks) or high protein (≥ 10 g and ≥ 25% of kcal). Shown as dot + words.
+
 ## Typography
 - Display and numbers: **Bricolage Grotesque** (Google Fonts, downloadable). Expressive, a little quirky; tabular figures for calories.
 - Body and UI: **Plus Jakarta Sans**.
-- Urdu food names: **Noto Nastaliq Urdu**, shown as a secondary line under English names.
+- Urdu food names: **Noto Nastaliq Urdu**, shown next to English names only when the user turns on "Show Urdu names" (off by default since v0.3).
 - If Play Services fonts are unavailable, fall back to the system sans. Body 16 sp, line-height 1.45.
 
 ## Shape, space, depth
@@ -50,11 +59,14 @@ Macro colours: Protein `#D9485F` anaar · Carbs `#E9A23B` gandum · Fat `#7C6CF2
 
 ## Motion
 - Standard tier: 200–300 ms, emphasized easing for entering, 150 ms exits.
+- Screens (v0.3): push slides in from the end edge, 300 ms emphasized-decelerate, the old screen drifts a quarter width and fades;
+  back slides out to the end edge in 210 ms (about 70% of enter) with emphasized-accelerate. Predictive back scrubs the same pop motion.
+  Tab switches only cross-fade (220 ms in, 120 ms out), because tabs are siblings.
 - Ring arcs animate their sweep with `animateFloatAsState` and draw in Canvas (no recomposition per frame).
 - Respect the system animator scale / reduced motion. Nothing loops forever, so screens can go idle.
 
 ## Navigation
-Bottom bar with 4 destinations: **Aaj (Today) · Khana (Foods) · Progress · Profile**, with a central "+ Log" FAB-style button in the Today screen. Back always returns to where you were.
+Bottom bar with 4 destinations: **Today (Aaj when Urdu is on) · Foods · Progress · Plan**. The Plan tab holds the plan, the working behind it and the settings. Back always returns to where you were.
 
 ## Accessibility checklist (from ui-ux-pro-max pro-rules)
 - [ ] Touch targets ≥ 48 dp; pressed feedback (ripple) on every tappable
