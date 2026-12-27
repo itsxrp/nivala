@@ -1,0 +1,104 @@
+key,fdc_id,name
+atta,168893,Whole wheat flour (atta)
+maida,168894,White flour (maida)
+besan,174288,Chickpea flour (besan)
+sooji,169715,Semolina (sooji)
+makai_atta,170290,Corn flour (makai)
+rice_raw,168877,White rice raw
+rice_cooked,168935,White rice cooked
+brown_rice_cooked,169704,Brown rice cooked
+oats,173904,Oats dry
+pasta_dry,169736,Pasta / vermicelli dry
+bread_white,174924,White bread
+bread_brown,172688,Whole wheat bread
+bun,172796,Burger bun
+ghee,173412,Desi ghee
+oil,171411,Cooking oil
+butter,173410,Butter
+mayo,171009,Mayonnaise
+sugar,169655,Sugar
+brown_sugar,168833,Brown sugar / gur
+honey,169640,Honey
+milk,171265,Whole milk
+milk_low,171267,Low-fat milk (2%)
+milk_skim,171269,Skimmed milk
+milk_powder,170876,Whole milk powder
+dahi,171284,Yogurt (dahi) whole milk
+dahi_low,170886,Yogurt low fat
+cream,170859,Cream
+cheddar,173414,Cheddar cheese
+mozzarella,170845,Mozzarella cheese
+paneer,170851,Paneer / fresh cheese
+egg,171287,Egg raw
+chicken,171052,Chicken meat (boneless) raw
+chicken_breast_cooked,171477,Chicken breast cooked
+chicken_leg,173619,Chicken leg meat raw
+beef_lean,171206,Beef (lean stew cuts) raw
+qeema_beef,174036,Beef mince 80/20 raw
+mutton,175303,Goat / mutton meat raw
+lamb_mince,174370,Mutton mince raw
+fish,171952,Fish (rohu / carp) raw
+shrimp,175179,Prawns raw
+chicken_liver,171060,Chicken liver raw
+masoor,172420,Masoor / lentils dry
+moong,174256,Moong dal dry
+mash,174259,Mash dal (urad) dry
+chana_dry,173756,Chickpeas / chana dal dry
+rajma_dry,173744,Red kidney beans dry
+potato,170026,Potato
+onion,170000,Onion
+tomato,170457,Tomato
+spinach,168462,Spinach (palak)
+mustard_greens,169256,Mustard greens (sarson)
+cauliflower,169986,Cauliflower (gobi)
+okra,169260,Okra (bhindi)
+peas,170419,Green peas (matar)
+eggplant,169228,Eggplant (baingan)
+cabbage,169975,Cabbage (band gobi)
+carrot,170393,Carrot (gajar)
+lauki,169232,Bottle gourd (lauki)
+turnip,170465,Turnip (shaljam)
+radish,169276,Radish (mooli)
+cucumber,168409,Cucumber (kheera)
+lettuce,169248,Lettuce
+coriander,169997,Coriander leaves (dhania)
+green_chili,170497,Green chili
+ginger,169231,Ginger (adrak)
+garlic,169230,Garlic (lehsan)
+lemon_juice,167747,Lemon juice
+sweet_corn,169998,Sweet corn
+sweet_potato,168482,Sweet potato (shakarkandi)
+banana,173944,Banana (kela)
+apple,171688,Apple (saib)
+mango,169910,Mango (aam)
+orange,169097,Orange / kinno
+guava,173044,Guava (amrood)
+watermelon,167765,Watermelon (tarbooz)
+melon,169092,Melon (garma / kharbooza)
+grapes,174683,Grapes (angoor)
+pomegranate,169134,Pomegranate (anaar)
+pear,169118,Pear (nashpati)
+peach,169928,Peach (aaroo)
+plum,169949,Plum (aloo bukhara)
+papaya,169926,Papaya
+pineapple,169124,Pineapple
+dates,171726,Dates (khajoor)
+raisins,168165,Raisins (kishmish)
+dried_apricot,173941,Dried apricot (khubani)
+dried_fig,174665,Dried fig (anjeer)
+almonds,170567,Almonds (badam)
+cashews,170162,Cashews (kaju)
+pistachio,170184,Pistachio (pista)
+walnuts,170187,Walnuts (akhrot)
+peanuts,172430,Peanuts (moongphali)
+coconut_dry,170170,Desiccated coconut
+sesame,170150,Sesame (til)
+tea_brewed,173227,Brewed tea (no milk)
+ketchup,168556,Ketchup
+jam,169641,Jam
+peanut_butter,172470,Peanut butter
+cocoa,169593,Cocoa powder
+dark_chocolate,170273,Dark chocolate
+ice_cream,167575,Vanilla ice cream
+tuna_canned,171986,Tuna canned in water
+soy_sauce,174277,Soy sauce

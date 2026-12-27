@@ -1,0 +1,17 @@
+# Gradle / Android
+.gradle/
+build/
+**/build/
+local.properties
+.idea/
+*.iml
+.kotlin/
+captures/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Food data build inputs (downloaded, large)
+tools/foodbuild/raw/
+__pycache__/

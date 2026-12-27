@@ -1,0 +1,52 @@
+key,ingredient,name,urdu,cat,servings
+egg_boiled,@173424,Boiled Egg,ابلا انڈا,nashta,1 egg|50;2 eggs|100
+egg_white,@172183,Egg White,انڈے کی سفیدی,nashta,1 egg white|33
+bread_slice,bread_white,Bread Slice (white),ڈبل روٹی,nashta,1 slice|25;2 slices|50
+bread_brown_slice,bread_brown,Brown Bread Slice,براؤن بریڈ,nashta,1 slice|28;2 slices|56
+oats_dry,oats,Oats (dry),جئی,nashta,1/2 cup dry|40;1 cup dry|80
+rice_brown,brown_rice_cooked,Brown Rice (cooked),براؤن چاول,roti_chawal,1 cup|160;1 plate|200
+dahi_bowl,dahi,Dahi (yogurt),دہی,nashta,1 katori|150;1 cup|245
+dahi_low_bowl,dahi_low,Low-fat Yogurt,لو فیٹ دہی,nashta,1 katori|150
+milk_low_glass,milk_low,Low-fat Milk,لو فیٹ دودھ,drinks,1 glass|250;1 cup|200
+milk_skim_glass,milk_skim,Skimmed Milk,سکمڈ دودھ,drinks,1 glass|250
+butter_tsp,butter,Butter,مکھن,pantry,1 tsp|5;1 tbsp|14
+ghee_tsp,ghee,Desi Ghee,دیسی گھی,pantry,1 tsp|4.5;1 tbsp|13
+oil_tsp,oil,Cooking Oil,تیل,pantry,1 tsp|4.5;1 tbsp|13.6
+sugar_tsp,sugar,Sugar,چینی,pantry,1 tsp|4;1 tbsp|12.5
+honey_tsp,honey,Honey,شہد,pantry,1 tsp|7;1 tbsp|21
+jam_tbsp,jam,Jam,جیم,pantry,1 tbsp|20
+peanut_butter_tbsp,peanut_butter,Peanut Butter,پینٹ بٹر,pantry,1 tbsp|16;2 tbsp|32
+ketchup_tbsp,ketchup,Ketchup,کیچپ,pantry,1 tbsp|17
+mayo_tbsp,mayo,Mayonnaise,مایونیز,pantry,1 tbsp|14
+cheddar_slice,cheddar,Cheese Slice (cheddar),چیز,nashta,1 slice|21
+banana_fruit,banana,Banana,کیلا,fruit,1 medium|118;1 small|101
+apple_fruit,apple,Apple,سیب,fruit,1 medium|182;1 small|149
+mango_fruit,mango,Mango,آم,fruit,1 cup slices|165;1 whole (medium)|336
+orange_fruit,orange,Kinno / Orange,کینو,fruit,1 medium|131
+guava_fruit,guava,Guava,امرود,fruit,1 medium|55;1 large|100
+watermelon_fruit,watermelon,Watermelon,تربوز,fruit,1 cup diced|152;1 slice|286
+melon_fruit,melon,Melon (garma),خربوزہ,fruit,1 cup diced|156
+grapes_fruit,grapes,Grapes,انگور,fruit,1 cup|151;10 grapes|49
+pomegranate_fruit,pomegranate,Pomegranate,انار,fruit,1/2 cup arils|87;1 whole|282
+pear_fruit,pear,Pear,ناشپاتی,fruit,1 medium|178
+peach_fruit,peach,Peach,آڑو,fruit,1 medium|150
+plum_fruit,plum,Plum,آلو بخارا,fruit,1 fruit|66
+papaya_fruit,papaya,Papaya,پپیتا,fruit,1 cup|145
+pineapple_fruit,pineapple,Pineapple,انناس,fruit,1 cup chunks|165
+dates_fruit,dates,Dates (khajoor),کھجور,fruit,1 date|7;3 dates|21
+raisins_dry,raisins,Raisins,کشمش,dry_fruit,1 tbsp|9;small handful|28
+apricot_dry,dried_apricot,Dried Apricot,خوبانی,dry_fruit,1 piece|8;5 pieces|40
+fig_dry,dried_fig,Dried Fig (anjeer),انجیر,dry_fruit,1 fig|8
+almonds_nut,almonds,Almonds,بادام,dry_fruit,10 almonds|12;small handful|28
+cashews_nut,cashews,Cashews,کاجو,dry_fruit,10 cashews|15;small handful|28
+pistachio_nut,pistachio,Pistachios,پستہ,dry_fruit,small handful|28
+walnuts_nut,walnuts,Walnuts,اخروٹ,dry_fruit,1 walnut (2 halves)|4;small handful|28
+peanuts_nut,peanuts,Peanuts,مونگ پھلی,dry_fruit,small handful|28;1 cup|146
+cucumber_veg,cucumber,Cucumber,کھیرا,salad,1 medium|200;1 cup sliced|104
+carrot_veg,carrot,Carrot (raw),گاجر,salad,1 medium|61
+sweet_corn_veg,sweet_corn,Sweet Corn (bhutta),بھٹا,snacks,1 cob (kernels)|90
+sweet_potato_veg,sweet_potato,Sweet Potato (shakarkandi),شکرقندی,snacks,1 medium|130
+chicken_breast,chicken_breast_cooked,Chicken Breast (grilled / boiled),چکن بریسٹ,salan,100 g|100;1 breast|140
+tuna,tuna_canned,Tuna (canned in water),ٹونا,salan,1/2 can|80;1 can|165
+ice_cream_scoop,ice_cream,Ice Cream (vanilla),آئس کریم,meetha,1 scoop|66;1 cup|132
+dark_choc,dark_chocolate,Dark Chocolate 70-85%,ڈارک چاکلیٹ,meetha,1 square|10;1/4 bar|25
