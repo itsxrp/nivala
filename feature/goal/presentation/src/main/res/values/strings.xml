@@ -100,7 +100,7 @@
     </plurals>
     <string name="plan_export_failed">Couldn’t save the file. Try another folder.</string>
     <string name="plan_sources">Food data: USDA FoodData Central (lab analysis, public domain) and Open Food Facts (pack labels, ODbL). Home dishes are recipes built from USDA ingredients.</string>
-    <string name="plan_settings_title">Settings</string>
+    <string name="plan_settings_title">Preferences</string>
     <string name="plan_urdu_title">Show Urdu names</string>
     <string name="plan_urdu_body">Adds Urdu script next to food and meal names. Search finds Roman Urdu either way.</string>
     <string name="plan_reminders_title">Water reminders</string>
@@ -126,4 +126,38 @@
     <string name="plan_update_available">Version %1$s is out. Tap to see what’s new</string>
     <string name="plan_update_downloading">Downloading the update · %1$d%%</string>
     <string name="plan_update_ready">Version %1$s downloaded. Tap to install</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_back">Back</string>
+    <string name="settings_link_body">Reminders, Urdu names, your data, updates and About</string>
+    <string name="about_title">About</string>
+    <string name="about_name">Nivala · نوالہ</string>
+    <string name="about_body">Nivala means “a bite”. It is a calorie and weight-loss tracker built around Pakistani food: home cooking measured from lab-tested ingredients, and the packs on our shop shelves read from their labels. Every number shows where it came from, so you can trust what you log.</string>
+    <string name="about_privacy_title">Private by design</string>
+    <string name="about_privacy_body">No account, no ads, no tracking. Your diary stays on this phone. The app goes online only to look up a barcode and to check for updates.</string>
+    <string name="about_changelog">What’s new</string>
+    <string name="about_changelog_body">Release notes for every version</string>
+    <string name="about_source">Source code</string>
+    <string name="about_source_body">Nivala on GitHub</string>
+    <string name="credits_title">Credits</string>
+    <string name="credits_row">Data, research and tools we rely on</string>
+    <string name="credits_show">Tap to see the list</string>
+    <string name="credits_hide">Tap to hide</string>
+    <string name="credit_usda">USDA FoodData Central</string>
+    <string name="credit_usda_use">Lab-analysed nutrition for ingredients and single foods, and the base of every home recipe. Public domain.</string>
+    <string name="credit_off">Open Food Facts</string>
+    <string name="credit_off_use">Pack labels of Pakistani products, and barcode lookups. Open Database License (ODbL).</string>
+    <string name="credit_fsa">UK Food Standards Agency</string>
+    <string name="credit_fsa_use">Thresholds for the high sugar, fat and salt flags.</string>
+    <string name="credit_formulas">Mifflin-St Jeor and Katch-McArdle</string>
+    <string name="credit_formulas_use">Resting burn formulas behind your daily budget; fibre goal from the US Institute of Medicine.</string>
+    <string name="credit_mlkit">Google ML Kit</string>
+    <string name="credit_mlkit_use">Barcode scanner and on-device text recognition for pack labels.</string>
+    <string name="credit_fudai">Fud AI</string>
+    <string name="credit_fudai_use">Inspiration for the look and feel. MIT licence; no code or artwork copied.</string>
+    <string name="credit_apps">OpenNutriTracker, openNutrition and Calorify</string>
+    <string name="credit_apps_use">Studied for features and flows.</string>
+    <string name="credit_fonts">Plus Jakarta Sans and Noto Nastaliq Urdu</string>
+    <string name="credit_fonts_use">Fonts, under the SIL Open Font License.</string>
+    <string name="credit_android">Android Jetpack, Kotlin, Ktor and Koin</string>
+    <string name="credit_android_use">The open-source libraries the app is built with.</string>
 </resources>

@@ -31,6 +31,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
+import androidx.compose.material3.IconButton
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FileDownload
@@ -86,7 +88,27 @@ import java.util.Locale
 import kotlin.math.abs
 
 @Composable
-fun PlanRoot(onEditPlan: () -> Unit, viewModel: PlanViewModel = koinViewModel()) {
+fun PlanRoot(onEditPlan: () -> Unit, onOpenSettings: () -> Unit, viewModel: PlanViewModel = koinViewModel()) {
+    PlanHost(viewModel, onEditPlan = onEditPlan, onOpenSettings = onOpenSettings) { state, onAction, snackbar ->
+        PlanScreen(state = state, onAction = onAction, snackbarHostState = snackbar)
+    }
+}
+
+@Composable
+fun SettingsRoot(onBack: () -> Unit, viewModel: PlanViewModel = koinViewModel()) {
+    PlanHost(viewModel, onEditPlan = {}, onOpenSettings = {}) { state, onAction, snackbar ->
+        SettingsScreen(state = state, onAction = onAction, onBack = onBack, snackbarHostState = snackbar)
+    }
+}
+
+/** File pickers, the notification permission and messages, shared by Plan and Settings. */
+@Composable
+private fun PlanHost(
+    viewModel: PlanViewModel,
+    onEditPlan: () -> Unit,
+    onOpenSettings: () -> Unit,
+    content: @Composable (PlanState, (PlanAction) -> Unit, SnackbarHostState) -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
@@ -113,6 +135,7 @@ fun PlanRoot(onEditPlan: () -> Unit, viewModel: PlanViewModel = koinViewModel())
     ObserveAsEvents(viewModel.events) { event ->
         when (event) {
             PlanEvent.OpenPlanEditor -> onEditPlan()
+            PlanEvent.OpenSettings -> onOpenSettings()
             is PlanEvent.ChooseExportFile -> exportLauncher.launch(event.suggestedName)
             is PlanEvent.ChooseShareFile -> shareLauncher.launch(event.suggestedName)
             is PlanEvent.WriteExport -> scope.launch {
@@ -133,7 +156,7 @@ fun PlanRoot(onEditPlan: () -> Unit, viewModel: PlanViewModel = koinViewModel())
             is PlanEvent.ShowMessage -> scope.launch { snackbar.showSnackbar(event.text.asString(context)) }
         }
     }
-    PlanScreen(state = state, onAction = onAction, snackbarHostState = snackbar)
+    content(state, onAction, snackbar)
 }
 
 @Composable
@@ -148,13 +171,22 @@ fun PlanScreen(
             contentPadding = PaddingValues(bottom = Space.navClearance),
             verticalArrangement = Arrangement.spacedBy(Space.lg),
         ) {
-            item(key = "header") { Header() }
+            item(key = "header") { Header(onSettings = { onAction(PlanAction.OnSettingsClick) }) }
             item(key = "budget") { BudgetCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "how") { HowCard(state, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "measured") { MeasuredCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "water") { WaterGoalCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
-            item(key = "settings") { SettingsCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
-            item(key = "data") { DataCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
+            item(key = "settings-link") {
+                NivalaCard(Modifier.fillMaxWidth().padding(horizontal = Space.gutter), contentPadding = PaddingValues(vertical = Space.xs)) {
+                    SettingsRow(
+                        icon = Icons.Rounded.Settings,
+                        color = MaterialTheme.colorScheme.primary,
+                        title = stringResource(R.string.settings_title),
+                        subtitle = stringResource(R.string.settings_link_body),
+                        onClick = { onAction(PlanAction.OnSettingsClick) },
+                    )
+                }
+            }
             item(key = "note") {
                 Text(
                     stringResource(R.string.goal_disclaimer),
@@ -169,17 +201,23 @@ fun PlanScreen(
 }
 
 @Composable
-private fun Header() {
+private fun Header(onSettings: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
-    Column(
+    Row(
         Modifier
             .fillMaxWidth()
             .statusBarsPadding()
-            .padding(start = Space.gutter, end = Space.gutter, top = Space.lg),
+            .padding(start = Space.gutter, end = Space.sm, top = Space.lg),
+        verticalAlignment = Alignment.Top,
     ) {
-        Text(stringResource(R.string.plan_title), style = MaterialTheme.typography.headlineLarge,
-            modifier = Modifier.semantics { heading() })
-        Text(stringResource(R.string.plan_subtitle), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.plan_title), style = MaterialTheme.typography.headlineLarge,
+                modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.plan_subtitle), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+        }
+        IconButton(onClick = onSettings) {
+            Icon(Icons.Rounded.Settings, stringResource(R.string.settings_title), tint = scheme.primary)
+        }
     }
 }
 
@@ -343,7 +381,7 @@ private fun WaterGoalCard(state: PlanState, onAction: (PlanAction) -> Unit, modi
 }
 
 @Composable
-private fun SettingsCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier: Modifier) {
+internal fun SettingsCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier: Modifier) {
     val r = state.reminders
     Column(modifier) {
         GroupTitle(stringResource(R.string.plan_settings_title))
@@ -395,7 +433,7 @@ private fun SettingsCard(state: PlanState, onAction: (PlanAction) -> Unit, modif
 }
 
 @Composable
-private fun GroupTitle(text: String) {
+internal fun GroupTitle(text: String) {
     Text(
         text,
         style = MaterialTheme.typography.titleMedium,
@@ -428,7 +466,7 @@ private fun hourLabel(hour: Int): String = when (val h = hour % 24) {
 }
 
 @Composable
-private fun DataCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier: Modifier) {
+internal fun DataCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier: Modifier) {
     Column(modifier) {
         GroupTitle(stringResource(R.string.plan_data_title))
         NivalaCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = Space.xs)) {
@@ -464,8 +502,6 @@ private fun DataCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier:
                 onClick = { onAction(PlanAction.OnCheckUpdatesClick) },
             )
         }
-        Text(stringResource(R.string.plan_sources), style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = Space.xs, top = Space.md))
     }
 }
 

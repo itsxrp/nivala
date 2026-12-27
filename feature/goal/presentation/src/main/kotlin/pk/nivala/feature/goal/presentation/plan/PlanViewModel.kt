@@ -80,12 +80,14 @@ sealed interface PlanAction {
     data class OnReminderToChange(val delta: Int) : PlanAction
     data object OnNotificationsDenied : PlanAction
     data object OnCheckUpdatesClick : PlanAction
+    data object OnSettingsClick : PlanAction
 }
 
 enum class ExportKind { DIARY, FOODS }
 
 sealed interface PlanEvent {
     data object OpenPlanEditor : PlanEvent
+    data object OpenSettings : PlanEvent
     data class ChooseExportFile(val suggestedName: String) : PlanEvent
     data class WriteExport(val uri: String, val csv: String, val rows: Int, val kind: ExportKind = ExportKind.DIARY) : PlanEvent
     data class ChooseShareFile(val suggestedName: String) : PlanEvent
@@ -158,6 +160,7 @@ class PlanViewModel(
         when (action) {
             PlanAction.OnEditPlanClick -> send(PlanEvent.OpenPlanEditor)
             PlanAction.OnCheckUpdatesClick -> updater.check(manual = true)
+            PlanAction.OnSettingsClick -> send(PlanEvent.OpenSettings)
             is PlanAction.OnUseMeasuredBurnChange -> updateProfile { it.copy(useMeasuredBurn = action.enabled) }
             is PlanAction.OnWaterGoalChange -> updateProfile {
                 it.copy(waterGoalMl = (it.waterGoalMl + action.deltaMl).coerceIn(1000, 5000))

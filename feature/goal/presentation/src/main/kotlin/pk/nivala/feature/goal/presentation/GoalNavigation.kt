@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import pk.nivala.feature.goal.presentation.plan.PlanRoot
+import pk.nivala.feature.goal.presentation.plan.SettingsRoot
 import pk.nivala.feature.goal.presentation.plan.PlanViewModel
 
 @Serializable
@@ -15,6 +16,10 @@ data class GoalSetupRoute(val editing: Boolean = false)
 @Serializable
 data object PlanRoute
 
+/** Preferences, your data, updates and About. */
+@Serializable
+data object SettingsRoute
+
 fun NavGraphBuilder.goalSetup(onDone: (editing: Boolean) -> Unit, onExit: () -> Unit) {
     composable<GoalSetupRoute> { entry ->
         val editing = entry.arguments?.getBoolean("editing") ?: false
@@ -22,8 +27,9 @@ fun NavGraphBuilder.goalSetup(onDone: (editing: Boolean) -> Unit, onExit: () -> 
     }
 }
 
-fun NavGraphBuilder.plan(onEditPlan: () -> Unit) {
-    composable<PlanRoute> { PlanRoot(onEditPlan = onEditPlan) }
+fun NavGraphBuilder.plan(onEditPlan: () -> Unit, onOpenSettings: () -> Unit, onBackFromSettings: () -> Unit) {
+    composable<PlanRoute> { PlanRoot(onEditPlan = onEditPlan, onOpenSettings = onOpenSettings) }
+    composable<SettingsRoute> { SettingsRoot(onBack = onBackFromSettings) }
 }
 
 val goalPresentationModule = module {
