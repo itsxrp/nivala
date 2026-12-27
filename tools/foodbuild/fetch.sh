@@ -33,5 +33,13 @@ fetch() {  # fetch <prefix> <query>
 }
 fetch pk 'countries:"en:pakistan"'
 fetch gs1 'code:896* AND nutriments.energy-kcal_100g:*'
+# Pakistani-only brands sold abroad under other barcodes. Brands whose names are shared with foreign
+# companies (LU, Young's, Kurkure, Adams, Dawn) are left to the two passes above.
+BRANDS='Shan Mehran Ahmed Shezan Mitchell'"'"'s Tapal K&N'"'"'s Kolson Bisconni Candyland Hilal Olper'"'"'s Nurpur Prema Pakola Rafhan'
+q=""
+for b in $BRANDS; do q="$q${q:+ OR }brands:\"xx:$b\""; done
+fetch brand "($q) AND nutriments.energy-kcal_100g:*"
+# Manufacturers' own barcode prefixes: National Foods (0620514), Shan Foods (788821).
+fetch maker '(code:0620514* OR code:788821*) AND nutriments.energy-kcal_100g:*'
 
 python build.py --usda raw/usda --off raw/off --out ../../core/database/src/main/assets/foods.json

@@ -282,13 +282,55 @@ def build(args):
             out.append(item)
             kept += 1
 
+    # USDA FoodData Central Branded Foods (manufacturer labels, public domain), when fetch_fdc.py was run.
+    fdc_kept = 0
+    fdc_names = {"Energy": "kcal", "Protein": "protein", "Total lipid (fat)": "fat", "Carbohydrate, by difference": "carbs",
+                 "Fiber, total dietary": "fiber", "Sugars, total including NLEA": "sugar", "Sodium, Na": "sodium_mg",
+                 "Fatty acids, total saturated": "sat_fat"}
+    pk_owners = re.compile(r"shan food|national foods|mehran|ahmed foods|shezan|english biscuit|continental biscuits|"
+                           r"ismail industries|hilal foods|mitchell|tapal", re.I)
+    have_codes = {f.get("barcode") for f in out if f.get("barcode")}
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(args.off), "fdc", "fdc_*.json"))):
+        for x in json.load(open(f, encoding="utf-8")):
+            code = (x.get("gtinUpc") or "").lstrip("0").rjust(13, "0") if x.get("gtinUpc") else None
+            if not ((code and code.startswith("896") and valid_ean13(code)) or pk_owners.search(x.get("brandOwner") or "")):
+                continue
+            if code in have_codes:  # Open Food Facts already has it
+                continue
+            n = {"kcal": None, "protein": None, "carbs": None, "fat": None, "fiber": 0.0, "sugar": None, "sodium_mg": None, "sat_fat": None}
+            for nu in x.get("foodNutrients", []):
+                k = fdc_names.get(nu.get("nutrientName"))
+                if k and not (k == "kcal" and nu.get("unitName") != "KCAL"):
+                    n[k] = float(nu.get("value"))
+            if None in (n["kcal"], n["protein"], n["carbs"], n["fat"]) or n["kcal"] > 900 or not energy_ok(n):
+                continue
+            name = tidy_name(str(x.get("description", "")).title())
+            servings = []
+            if x.get("servingSizeUnit") in ("g", "GRM") and 0 < (x.get("servingSize") or 0) < 2000:
+                sq = float(x["servingSize"])
+                label = x.get("householdServingFullText") or f"{sq:g} g"
+                servings.append({"label": f"1 serving ({label}, {sq:g} g)", "g": sq})
+            servings.append({"label": "100 g", "g": 100.0})
+            cats = f"{x.get('foodCategory', '')} {name}"
+            cat = next((c for pat, c in OFF_CATS if re.search(pat, cats, re.I)), "packaged_other")
+            out.append({"id": f"b_{x['fdcId']}", "name": name, "urdu": None,
+                        "brand": canon_brand(x.get("brandName") or x.get("brandOwner")),
+                        "barcode": code, "category": cat, "source": "OFF", "accuracy": "LABEL",
+                        "ref": f"USDA FoodData Central branded food {x['fdcId']} (manufacturer label, per 100 g)",
+                        "per100": {k: r1(v) for k, v in n.items()}, "servings": servings, "recipe": None})
+            have_codes.add(code)
+            fdc_kept += 1
+    if fdc_kept:
+        print(f"USDA branded: {fdc_kept} products")
+
     if problems:
         print("ENERGY CHECK FAILURES:\n  " + "\n  ".join(problems))
         sys.exit(1)
 
     doc = {"version": datetime.datetime.now().strftime("%Y%m%d%H%M"),  # changes on every build, so phones reload
            "sources": ["USDA FoodData Central SR Legacy 2018-04 (public domain)",
-                       "Open Food Facts (ODbL), products sold in Pakistan or with a Pakistani barcode"],
+                       "Open Food Facts (ODbL), products sold in Pakistan, with a Pakistani barcode, or from Pakistani brands",
+                       "USDA FoodData Central Branded Foods (public domain), Pakistani products"],
            "foods": out}
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     json.dump(doc, open(args.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
