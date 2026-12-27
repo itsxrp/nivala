@@ -10,9 +10,10 @@ dahi_low_bowl,dahi_low,Low-fat Yogurt,لو فیٹ دہی,nashta,1 katori|150
 milk_low_glass,milk_low,Low-fat Milk,لو فیٹ دودھ,drinks,1 glass|250;1 cup|200
 milk_skim_glass,milk_skim,Skimmed Milk,سکمڈ دودھ,drinks,1 glass|250
 butter_tsp,butter,Butter,مکھن,pantry,1 tsp|5;1 tbsp|14
-ghee_tsp,ghee,Desi Ghee,دیسی گھی,pantry,1 tsp|4.5;1 tbsp|13
-oil_tsp,oil,Cooking Oil,تیل,pantry,1 tsp|4.5;1 tbsp|13.6
-sugar_tsp,sugar,Sugar,چینی,pantry,1 tsp|4;1 tbsp|12.5
+ghee_tsp,ghee,Desi Ghee,دیسی گھی,pantry,1 spoon (5 ml)|4.3;1 tsp|4.3;1 tbsp (15 ml)|12.8
+banaspati_tsp,banaspati,Banaspati Ghee (vegetable ghee e.g. Dalda),بناسپتی گھی,pantry,1 spoon (5 ml)|4.3;1 tsp|4.3;1 tbsp (15 ml)|12.8
+oil_tsp,oil,Cooking Oil (e.g. Dalda canola),تیل,pantry,1 spoon (5 ml)|4.5;1 tsp|4.5;1 tbsp (15 ml)|13.6
+sugar_tsp,sugar,Sugar,چینی,pantry,1 spoon (5 ml)|4.2;1 tsp|4.2;1 tbsp (15 ml)|12.6
 honey_tsp,honey,Honey,شہد,pantry,1 tsp|7;1 tbsp|21
 jam_tbsp,jam,Jam,جیم,pantry,1 tbsp|20
 peanut_butter_tbsp,peanut_butter,Peanut Butter,پینٹ بٹر,pantry,1 tbsp|16;2 tbsp|32

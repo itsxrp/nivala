@@ -156,6 +156,17 @@ def build(args):
                     "ref": f"USDA FDC {fid}: {desc}", "per100": {k: r1(v) for k, v in per100.items()},
                     "servings": servings, "recipe": None})
 
+    # ghee and oil brands sold in Pakistan: each is pure fat, so it takes the USDA lab value of its type
+    for row in csv.DictReader(open(f"{HERE}/fats.csv", encoding="utf-8")):
+        ing = ingredients[row["ingredient"]]
+        servings = [{"label": s.split("|")[0], "g": float(s.split("|")[1])} for s in row["servings"].split(";")]
+        out.append({"id": f"g_{row['key']}", "name": row["name"], "urdu": row["urdu"], "brand": row["brand"] or None,
+                    "barcode": None, "category": "pantry", "source": "USDA", "accuracy": "LAB",
+                    "ref": f"USDA FDC {ing['fdc']}: {ing['usda_desc']}. Typical for this type: every brand is "
+                           "about 100 g fat per 100 g, so calories match; brands differ in saturated and trans fat.",
+                    "per100": {k: r1(v) for k, v in ing["per100"].items()},
+                    "servings": servings, "recipe": None})
+
     # ingredients themselves are loggable too (raw atta, chana, etc.)
     for key, ing in ingredients.items():
         if any(f["id"] == f"g_{key}" for f in out):

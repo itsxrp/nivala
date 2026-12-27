@@ -1,6 +1,6 @@
 key,fdc_id,name
-atta,168893,Whole wheat flour (atta)
-maida,168894,White flour (maida)
+atta,168893,Chakki atta (whole wheat, desi)
+maida,168894,White flour (maida / fine flour)
 besan,174288,Chickpea flour (besan)
 sooji,169715,Semolina (sooji)
 makai_atta,170290,Corn flour (makai)
@@ -13,7 +13,11 @@ bread_white,174924,White bread
 bread_brown,172688,Whole wheat bread
 bun,172796,Burger bun
 ghee,173412,Desi ghee
-oil,171411,Cooking oil
+banaspati,171011,Banaspati / vegetable ghee (e.g. Dalda)
+oil,171411,Cooking oil (soybean / canola)
+canola_oil,172336,Canola oil
+sunflower_oil,171025,Sunflower oil
+olive_oil,171413,Olive oil
 butter,173410,Butter
 mayo,171009,Mayonnaise
 sugar,169655,Sugar
