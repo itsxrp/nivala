@@ -1,6 +1,7 @@
 package pk.nivala.app.navigation
 
 import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.Spacer
@@ -86,10 +87,10 @@ fun NivalaApp(startWithOnboarding: Boolean, showUrdu: Boolean = false) {
     val destination = backStack?.destination
     // The bar shows on the four top-level screens only, not on onboarding or detail screens.
     val currentTab = tabs.firstOrNull { tab -> destination?.hasRoute(tab.routeClass) == true }
-    val isTopLevel = currentTab != null && when (currentTab.routeClass) {
-        FoodSearchRoute::class -> backStack?.arguments?.getBoolean("showBack") == false
-        else -> true
-    }
+    // While a page slides in or out (including a back swipe) both pages are visible; the bar waits
+    // until only top-level pages are on screen, so it never sits on top of a detail page.
+    val visible by nav.visibleEntries.collectAsState()
+    val isTopLevel = currentTab != null && visible.all { it.isTopLevel() }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0),
@@ -102,6 +103,10 @@ fun NivalaApp(startWithOnboarding: Boolean, showUrdu: Boolean = false) {
                 exitTransition = { if (isTabSwitch()) tabOut() else pushOut() },
                 popEnterTransition = { if (isTabSwitch()) tabIn() else popIn() },
                 popExitTransition = { if (isTabSwitch()) tabOut() else popOut() },
+                // The default predictive-back look shrinks the page into a card and finishes slowly.
+                // Instead the page slides with the finger and the one below follows.
+                predictivePopEnterTransition = { if (isTabSwitch()) tabIn() else popIn() },
+                predictivePopExitTransition = { if (isTabSwitch()) tabOut() else popOut() },
             ) {
                 goalSetup(
                     onDone = { editing ->
@@ -135,6 +140,14 @@ fun NivalaApp(startWithOnboarding: Boolean, showUrdu: Boolean = false) {
                 )
             }
         }
+    }
+}
+
+private fun NavBackStackEntry.isTopLevel(): Boolean {
+    val tab = tabs.firstOrNull { destination.hasRoute(it.routeClass) } ?: return false
+    return when (tab.routeClass) {
+        FoodSearchRoute::class -> arguments?.getBoolean("showBack") == false
+        else -> true
     }
 }
 
@@ -224,8 +237,8 @@ private class AppFoodNavigator(private val nav: NavHostController) : FoodNavigat
 // your finger stays solid and the previous one is revealed beneath it, never mixed with it. Back uses a
 // linear curve, so the page tracks the finger 1:1 while the gesture is being dragged.
 // Switching tabs only cross-fades, because tabs are siblings, not steps.
-private const val ENTER_MS = 300
-private const val EXIT_MS = 220
+private const val ENTER_MS = 260
+private const val EXIT_MS = 160
 private val emphasizedDecelerate = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.isTabSwitch(): Boolean =
