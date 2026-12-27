@@ -63,6 +63,7 @@ import pk.nivala.feature.food.presentation.QuickAddRoute
 import pk.nivala.feature.food.presentation.foodGraph
 import pk.nivala.feature.goal.presentation.GoalSetupRoute
 import pk.nivala.feature.goal.presentation.PlanRoute
+import pk.nivala.feature.goal.presentation.SettingsRoute
 import pk.nivala.feature.goal.presentation.goalSetup
 import pk.nivala.feature.goal.presentation.plan
 import pk.nivala.feature.progress.presentation.ProgressRoute
@@ -115,7 +116,11 @@ fun NivalaApp(startWithOnboarding: Boolean, showUrdu: Boolean = false) {
                     },
                     onExit = { if (!nav.popBackStack()) nav.switchTab(TodayRoute) },
                 )
-                plan(onEditPlan = { nav.navigate(GoalSetupRoute(editing = true)) })
+                plan(
+                    onEditPlan = { nav.navigate(GoalSetupRoute(editing = true)) },
+                    onOpenSettings = { nav.navigate(SettingsRoute) },
+                    onBackFromSettings = { nav.popBackStack() },
+                )
                 today(
                     onOpenFoodSearch = { meal, date -> nav.navigate(FoodSearchRoute(meal.name, date.toString())) },
                     onScanLabel = { meal, date -> nav.navigate(FoodEditorRoute(meal = meal.name, date = date.toString(), scan = true)) },

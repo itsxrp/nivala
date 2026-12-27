@@ -8,8 +8,8 @@ android {
     namespace = "pk.nivala.app"
     defaultConfig {
         applicationId = "pk.nivala.app"
-        versionCode = 4
-        versionName = "1.0.0"
+        versionCode = 5
+        versionName = "1.1.0"
     }
     buildTypes {
         release {
@@ -41,6 +41,8 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.compose.material.icons.extended)
+    implementation(libs.glance.appwidget)
+    implementation(libs.glance.material3)
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)

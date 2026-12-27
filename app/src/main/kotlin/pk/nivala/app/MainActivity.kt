@@ -1,5 +1,6 @@
 package pk.nivala.app
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -20,6 +21,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         splash.setKeepOnScreenCondition { !viewModel.state.value.isReady }
         enableEdgeToEdge()
+        preferFastestRefreshRate()
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             NivalaTheme {
@@ -28,6 +30,24 @@ class MainActivity : ComponentActivity() {
                     UpdateRoot()
                 }
             }
+        }
+    }
+
+    /**
+     * Asks for the display's fastest mode at the current resolution (120 Hz on most new phones).
+     * Without this some systems hold apps at 60 or 90 Hz. The system can still lower it, for
+     * example in battery saver.
+     */
+    private fun preferFastestRefreshRate() {
+        @Suppress("DEPRECATION")
+        val display = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) display else windowManager.defaultDisplay) ?: return
+        val current = display.mode
+        val fastest = display.supportedModes
+            .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+            .maxByOrNull { it.refreshRate } ?: return
+        window.attributes = window.attributes.also {
+            it.preferredDisplayModeId = fastest.modeId
+            it.preferredRefreshRate = fastest.refreshRate
         }
     }
 }
