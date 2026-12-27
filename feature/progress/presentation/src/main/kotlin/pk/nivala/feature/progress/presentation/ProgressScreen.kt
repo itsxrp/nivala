@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import pk.nivala.core.designsystem.components.NivalaCard
 import pk.nivala.core.designsystem.components.Stat
+import pk.nivala.core.designsystem.theme.AccentColors
 import pk.nivala.core.designsystem.theme.NivalaTheme
 import pk.nivala.core.designsystem.theme.Space
 import pk.nivala.core.domain.body.WeightEntry
@@ -47,6 +48,7 @@ import pk.nivala.core.presentation.Format
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 fun ProgressRoot(viewModel: ProgressViewModel = koinViewModel()) {
@@ -68,6 +70,7 @@ fun ProgressScreen(state: ProgressState, onAction: (ProgressAction) -> Unit) {
             modifier = Modifier.semantics { heading() })
         WeightCard(state)
         CaloriesCard(state)
+        WaterCard(state)
         BurnCard(state)
         if (state.recentWeighIns.isNotEmpty()) WeighInList(state.recentWeighIns, onAction)
     }
@@ -129,6 +132,56 @@ private fun WeightChart(state: ProgressState, modifier: Modifier) {
         val path = Path()
         pts.forEachIndexed { i, p -> if (i == 0) path.moveTo(x(p.dayIndex), y(p.trendKg)) else path.lineTo(x(p.dayIndex), y(p.trendKg)) }
         drawPath(path, line, style = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round))
+    }
+}
+
+@Composable
+private fun WaterCard(state: ProgressState) {
+    val water = AccentColors.Water
+    val logged = state.waterDays.filter { it.ml > 0 }
+    val met = state.waterDays.count { it.ml >= state.waterGoalMl }
+    NivalaCard(Modifier.fillMaxWidth(), tint = water) {
+        Text(stringResource(R.string.progress_water), style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() })
+        Text(
+            if (logged.isEmpty()) stringResource(R.string.progress_water_empty)
+            else stringResource(R.string.progress_water_avg, Format.litres(logged.map { it.ml }.average().roundToInt()), met),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(Space.lg))
+        val track = MaterialTheme.colorScheme.surfaceVariant
+        val goalColor = MaterialTheme.colorScheme.onSurface
+        val a11y = stringResource(R.string.progress_water_a11y, met, Format.litres(state.waterGoalMl))
+        Canvas(Modifier.fillMaxWidth().height(110.dp).semantics { contentDescription = a11y }) {
+            if (state.waterDays.isEmpty()) return@Canvas
+            val maxMl = (state.waterDays.maxOf { it.ml }).coerceAtLeast(state.waterGoalMl).toFloat() * 1.1f
+            val slot = size.width / state.waterDays.size
+            val barW = slot * 0.62f
+            state.waterDays.forEachIndexed { i, d ->
+                val left = i * slot + (slot - barW) / 2
+                drawRoundRect(track, Offset(left, 0f), Size(barW, size.height), CornerRadius(barW / 3))
+                if (d.ml > 0) {
+                    val h = size.height * d.ml / maxMl
+                    // Days that met the goal are full colour; the rest lighter, and the text above gives the count.
+                    drawRoundRect(if (d.ml >= state.waterGoalMl) water else water.copy(alpha = 0.45f),
+                        Offset(left, size.height - h), Size(barW, h), CornerRadius(barW / 3))
+                }
+            }
+            val gy = size.height * (1 - state.waterGoalMl / maxMl)
+            drawLine(goalColor, Offset(0f, gy), Offset(size.width, gy), strokeWidth = 2f,
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 8f)))
+        }
+        Spacer(Modifier.height(Space.xs))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            val fmt = DateTimeFormatter.ofPattern("d MMM", Locale.US)
+            Text(state.waterDays.firstOrNull()?.date?.format(fmt).orEmpty(), style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.progress_today), style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Text(stringResource(R.string.progress_water_legend, Format.litres(state.waterGoalMl)), style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = Space.sm))
     }
 }
 

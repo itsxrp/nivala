@@ -8,8 +8,8 @@ android {
     namespace = "pk.nivala.app"
     defaultConfig {
         applicationId = "pk.nivala.app"
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
     }
     buildTypes {
         release {
@@ -27,6 +27,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:presentation"))
     implementation(project(":core:design-system"))
+    implementation(project(":core:reminders"))
     implementation(project(":feature:goal:presentation"))
     implementation(project(":feature:today:presentation"))
     implementation(project(":feature:food:presentation"))

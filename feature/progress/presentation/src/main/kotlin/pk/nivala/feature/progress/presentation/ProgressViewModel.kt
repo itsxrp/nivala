@@ -26,6 +26,8 @@ data class WeightPointUi(val dayIndex: Int, val kg: Double, val trendKg: Double)
 
 data class DayBarUi(val date: LocalDate, val kcal: Int)
 
+data class WaterDayUi(val date: LocalDate, val ml: Int)
+
 @Stable
 data class ProgressState(
     val weights: List<WeightPointUi> = emptyList(),
@@ -37,6 +39,8 @@ data class ProgressState(
     val trendKgPerWeek: Double? = null,
     val weeksToGoal: Int? = null,
     val days: List<DayBarUi> = emptyList(),
+    val waterDays: List<WaterDayUi> = emptyList(),
+    val waterGoalMl: Int = 2500,
     val targetKcal: Int = 0,
     val avgKcal: Int? = null,
     val daysLogged: Int = 0,
@@ -53,7 +57,7 @@ sealed interface ProgressAction {
 class ProgressViewModel(
     diary: DiaryDataSource,
     private val body: BodyDataSource,
-    profiles: ProfileDataSource,
+    private val profiles: ProfileDataSource,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(ProgressState())
@@ -102,6 +106,18 @@ class ProgressViewModel(
                     adaptiveTdee = adaptive?.tdee,
                     adaptiveDays = intake.count { d -> !d.date.isBefore(today.minusDays(27)) && d.kcal > 300 },
                     goal = profile?.goal ?: GoalType.LOSE,
+                )
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    init {
+        val today = LocalDate.now()
+        combine(body.observeWaterRange(today.minusDays(13), today), profiles.observeProfile()) { water, profile ->
+            _state.update {
+                it.copy(
+                    waterDays = (13 downTo 0).map { back -> today.minusDays(back.toLong()).let { d -> WaterDayUi(d, water[d] ?: 0) } },
+                    waterGoalMl = profile?.waterGoalMl ?: 2500,
                 )
             }
         }.launchIn(viewModelScope)

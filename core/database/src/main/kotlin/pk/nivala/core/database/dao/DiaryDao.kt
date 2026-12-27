@@ -55,6 +55,9 @@ interface DiaryDao {
     @Query("SELECT ml FROM water WHERE date = :date")
     suspend fun water(date: String): Int?
 
+    @Query("SELECT * FROM water WHERE date BETWEEN :from AND :to ORDER BY date")
+    fun observeWaterRange(from: String, to: String): Flow<List<WaterEntity>>
+
     @Upsert
     suspend fun upsertWater(water: WaterEntity)
 }

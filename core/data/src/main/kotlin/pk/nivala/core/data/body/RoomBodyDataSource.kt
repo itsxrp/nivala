@@ -25,6 +25,11 @@ class RoomBodyDataSource(private val dao: DiaryDao) : BodyDataSource {
 
     override fun observeWaterMl(date: LocalDate): Flow<Int> = dao.observeWater(date.toString()).map { it ?: 0 }
 
+    override fun observeWaterRange(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, Int>> =
+        dao.observeWaterRange(from.toString(), to.toString()).map { rows -> rows.associate { LocalDate.parse(it.date) to it.ml } }
+
+    override suspend fun waterMl(date: LocalDate): Int = dao.water(date.toString()) ?: 0
+
     override suspend fun addWater(date: LocalDate, deltaMl: Int): EmptyResult<DataError.Local> = local {
         val key = date.toString()
         val now = dao.water(key) ?: 0

@@ -21,4 +21,9 @@
     <string name="progress_burn_formula">Formula estimate for now: %1$s kcal a day.</string>
     <string name="progress_weigh_ins">Weigh-ins</string>
     <string name="progress_delete_weight">Delete weigh-in of %1$s</string>
+    <string name="progress_water">Water, last 14 days</string>
+    <string name="progress_water_avg">Average %1$s L on days you logged water · goal met on %2$d days</string>
+    <string name="progress_water_empty">Tap “+ Glass” on Today to start tracking water.</string>
+    <string name="progress_water_a11y">Water bar chart: goal of %2$s litres met on %1$d of 14 days</string>
+    <string name="progress_water_legend">Dashed line: your %1$s L goal. Full-colour bars met it.</string>
 </resources>

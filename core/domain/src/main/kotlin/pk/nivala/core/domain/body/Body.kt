@@ -17,5 +17,10 @@ interface BodyDataSource {
 
     fun observeWaterMl(date: LocalDate): Flow<Int>
 
+    /** Water per day in an inclusive range; days without water are missing. */
+    fun observeWaterRange(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, Int>>
+
+    suspend fun waterMl(date: LocalDate): Int
+
     suspend fun addWater(date: LocalDate, deltaMl: Int): EmptyResult<DataError.Local>
 }

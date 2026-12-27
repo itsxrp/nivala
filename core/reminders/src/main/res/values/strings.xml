@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="water_channel">Water reminders</string>
+    <string name="water_channel_desc">A nudge to drink water during the hours you choose.</string>
+    <string name="water_title">Time for a glass of water</string>
+    <string name="water_text">%1$d of %2$d glasses today</string>
+    <string name="water_add">+1 glass (250 ml)</string>
+    <string name="water_added">Added. %1$d of %2$d glasses today</string>
+</resources>
