@@ -1,0 +1,38 @@
+package pk.nivala.core.data.di
+
+import androidx.datastore.preferences.preferencesDataStore
+import android.content.Context
+import androidx.room.Room
+import io.ktor.client.engine.okhttp.OkHttp
+import org.koin.android.ext.koin.androidContext
+import org.koin.dsl.module
+import pk.nivala.core.data.body.RoomBodyDataSource
+import pk.nivala.core.data.diary.RoomDiaryDataSource
+import pk.nivala.core.data.food.BundledCatalogue
+import pk.nivala.core.data.food.KtorOpenFoodFactsDataSource
+import pk.nivala.core.data.food.OfflineFirstFoodRepository
+import pk.nivala.core.data.network.HttpClientFactory
+import pk.nivala.core.data.profile.DataStoreProfileDataSource
+import pk.nivala.core.database.NivalaDatabase
+import pk.nivala.core.domain.body.BodyDataSource
+import pk.nivala.core.domain.diary.DiaryDataSource
+import pk.nivala.core.domain.food.FoodRepository
+import pk.nivala.core.domain.profile.ProfileDataSource
+
+private val Context.profileStore by preferencesDataStore(name = "profile")
+
+val coreDataModule = module {
+    single {
+        Room.databaseBuilder(androidContext(), NivalaDatabase::class.java, NivalaDatabase.NAME).build()
+    }
+    single { get<NivalaDatabase>().foodDao }
+    single { get<NivalaDatabase>().diaryDao }
+    single { HttpClientFactory.create(OkHttp.create()) }
+
+    single { BundledCatalogue(androidContext(), get()) }
+    single { KtorOpenFoodFactsDataSource(get()) }
+    single<FoodRepository> { OfflineFirstFoodRepository(get(), get(), get()) }
+    single<DiaryDataSource> { RoomDiaryDataSource(get()) }
+    single<BodyDataSource> { RoomBodyDataSource(get()) }
+    single<ProfileDataSource> { DataStoreProfileDataSource(androidContext().profileStore) }
+}

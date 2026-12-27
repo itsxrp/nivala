@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="today_title">Aaj</string>
+    <string name="today_yesterday">Yesterday</string>
+    <string name="today_prev_day">Previous day</string>
+    <string name="today_next_day">Next day</string>
+    <string name="today_ring_a11y">%1$s of %2$s kcal eaten</string>
+    <string name="today_kcal_left">kcal left</string>
+    <string name="today_kcal_over">kcal over</string>
+    <string name="today_budget">budget</string>
+    <string name="today_eaten">eaten</string>
+    <string name="today_kcal">%1$s kcal</string>
+    <string name="today_add">Add</string>
+    <string name="today_add_to">Add food to %1$s</string>
+    <string name="today_meal_empty">Nothing logged yet</string>
+    <string name="today_estimate_note">%1$d%% of today’s calories are home-cooking estimates (about ±15%%). Oil and ghee make the biggest difference, so set the oil level when you log.</string>
+    <string name="meal_breakfast">Breakfast</string>
+    <string name="meal_lunch">Lunch</string>
+    <string name="meal_snack">Evening snack</string>
+    <string name="meal_dinner">Dinner</string>
+    <string name="meal_breakfast_ur">ناشتہ</string>
+    <string name="meal_lunch_ur">دوپہر</string>
+    <string name="meal_snack_ur">شام</string>
+    <string name="meal_dinner_ur">رات</string>
+    <string name="macro_protein">Protein</string>
+    <string name="macro_carbs">Carbs</string>
+    <string name="macro_fat">Fat</string>
+    <string name="today_water">Water</string>
+    <string name="today_water_value">%1$d of %2$d glasses · %3$d ml</string>
+    <string name="today_water_less">Remove a glass</string>
+    <string name="today_water_glass">+ Glass</string>
+    <string name="today_weight">Weight</string>
+    <string name="today_weight_latest">Last weigh-in %1$s kg</string>
+    <string name="today_weight_none">No weigh-ins yet</string>
+    <string name="today_weight_log">Weigh in</string>
+    <string name="today_weight_update">Update</string>
+    <string name="today_weight_dialog">Today’s weight</string>
+    <string name="today_weight_tip">Same time each day, ideally after waking up. Daily ups and downs are mostly water; the trend line on Progress shows the real change.</string>
+    <string name="today_entry_detail">%1$s kcal · protein %2$s g · carbs %3$s g · fat %4$s g</string>
+    <string name="today_close">Close</string>
+    <string name="today_delete">Delete</string>
+    <string name="today_save">Save</string>
+    <string name="today_cancel">Cancel</string>
+    <string name="today_removed">Removed %1$s</string>
+    <string name="today_undo">Undo</string>
+</resources>

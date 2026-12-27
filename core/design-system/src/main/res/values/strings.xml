@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="badge_lab">LAB</string>
+    <string name="badge_label">PACK LABEL</string>
+    <string name="badge_estimated">ESTIMATE ±15%</string>
+    <string name="badge_user">YOUR ENTRY</string>
+</resources>

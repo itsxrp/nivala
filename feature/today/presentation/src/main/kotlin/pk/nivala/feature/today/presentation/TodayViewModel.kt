@@ -1,0 +1,135 @@
+package pk.nivala.feature.today.presentation
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import pk.nivala.core.domain.body.BodyDataSource
+import pk.nivala.core.domain.body.WeightEntry
+import pk.nivala.core.domain.diary.DiaryDataSource
+import pk.nivala.core.domain.diary.LogEntry
+import pk.nivala.core.domain.diary.Meal
+import pk.nivala.core.domain.food.Accuracy
+import pk.nivala.core.domain.food.sum
+import pk.nivala.core.domain.nutrition.NutritionMath
+import pk.nivala.core.domain.profile.ProfileDataSource
+import pk.nivala.core.presentation.Format
+import java.time.LocalDate
+import kotlin.math.roundToInt
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class TodayViewModel(
+    private val diary: DiaryDataSource,
+    private val body: BodyDataSource,
+    profiles: ProfileDataSource,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(TodayState())
+    val state = _state.asStateFlow()
+
+    private val _events = Channel<TodayEvent>()
+    val events = _events.receiveAsFlow()
+
+    private val date = MutableStateFlow(LocalDate.now())
+    private var lastDeleted: LogEntry? = null
+    private var entries: List<LogEntry> = emptyList()
+
+    init {
+        date.flatMapLatest { d ->
+            combine(diary.observeDay(d), body.observeWaterMl(d), body.observeWeights(), profiles.observeProfile()) { log, water, weights, profile ->
+                entries = log
+                val targets = profile?.let { NutritionMath.targets(it) }
+                val total = log.map { it.nutrients }.sum()
+                val estimatedKcal = log.filter { it.accuracy == Accuracy.ESTIMATED }.sumOf { it.nutrients.kcal }
+                val latest = weights.maxByOrNull { it.date }
+                _state.update {
+                    it.copy(
+                        date = d,
+                        isToday = d == LocalDate.now(),
+                        goalKcal = targets?.kcal ?: 0,
+                        goalProtein = targets?.proteinG ?: 0,
+                        goalCarbs = targets?.carbsG ?: 0,
+                        goalFat = targets?.fatG ?: 0,
+                        eaten = total,
+                        meals = Meal.entries.map { meal ->
+                            val items = log.filter { e -> e.meal == meal }
+                            MealUi(meal, items.sumOf { e -> e.nutrients.kcal }.roundToInt(), items.map { e -> e.toUi() })
+                        },
+                        estimatedShare = if (total.kcal > 0) estimatedKcal / total.kcal else 0.0,
+                        waterMl = water,
+                        waterGoalMl = profile?.waterGoalMl ?: 2500,
+                        latestWeightKg = latest?.kg,
+                        weighedToday = weights.any { w -> w.date == LocalDate.now() },
+                        isLoading = false,
+                    )
+                }
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    fun onAction(action: TodayAction) {
+        when (action) {
+            TodayAction.OnPreviousDay -> date.update { it.minusDays(1) }
+            TodayAction.OnNextDay -> date.update { d -> if (d < LocalDate.now()) d.plusDays(1) else d }
+            TodayAction.OnJumpToToday -> date.value = LocalDate.now()
+            is TodayAction.OnAddFoodClick -> viewModelScope.launch {
+                _events.send(TodayEvent.OpenFoodSearch(action.meal, date.value))
+            }
+            is TodayAction.OnEntryClick -> _state.update { it.copy(selectedEntry = action.entry) }
+            TodayAction.OnEntryDismiss -> _state.update { it.copy(selectedEntry = null) }
+            is TodayAction.OnDeleteEntry -> delete(action.id)
+            TodayAction.OnUndoDelete -> undo()
+            is TodayAction.OnWaterChange -> viewModelScope.launch { body.addWater(date.value, action.deltaMl) }
+            TodayAction.OnWeighInClick -> _state.update {
+                it.copy(isWeightDialogOpen = true, weightInput = it.latestWeightKg?.let(Format::kg).orEmpty())
+            }
+            is TodayAction.OnWeightInputChange -> _state.update {
+                it.copy(weightInput = action.value.filter { c -> c.isDigit() || c == '.' }.take(5))
+            }
+            TodayAction.OnSaveWeight -> saveWeight()
+            TodayAction.OnWeightDismiss -> _state.update { it.copy(isWeightDialogOpen = false) }
+        }
+    }
+
+    private fun delete(id: Long) {
+        val entry = entries.firstOrNull { it.id == id } ?: return
+        _state.update { it.copy(selectedEntry = null) }
+        viewModelScope.launch {
+            diary.delete(id)
+            lastDeleted = entry
+            _events.send(TodayEvent.ShowUndo(entry.name))
+        }
+    }
+
+    private fun undo() {
+        val entry = lastDeleted ?: return
+        lastDeleted = null
+        viewModelScope.launch { diary.add(entry.copy(id = 0)) }
+    }
+
+    private fun saveWeight() {
+        val kg = _state.value.weightInput.toDoubleOrNull()?.takeIf { it in 30.0..300.0 } ?: return
+        _state.update { it.copy(isWeightDialogOpen = false) }
+        viewModelScope.launch { body.setWeight(WeightEntry(LocalDate.now(), kg)) }
+    }
+
+    private fun LogEntry.toUi() = EntryUi(
+        id = id,
+        name = name,
+        portion = portionLabel,
+        kcal = nutrients.kcal.roundToInt(),
+        proteinG = nutrients.proteinG,
+        carbsG = nutrients.carbsG,
+        fatG = nutrients.fatG,
+        accuracy = accuracy,
+    )
+}

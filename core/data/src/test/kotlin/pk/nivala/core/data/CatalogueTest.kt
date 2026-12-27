@@ -1,0 +1,84 @@
+package pk.nivala.core.data
+
+import assertk.assertThat
+import assertk.assertions.isEmpty
+import assertk.assertions.isEqualTo
+import assertk.assertions.isGreaterThan
+import assertk.assertions.isNotNull
+import assertk.assertions.isNull
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.jupiter.api.Test
+import pk.nivala.core.data.food.CatalogueDto
+import pk.nivala.core.data.food.OffProductDto
+import pk.nivala.core.data.food.toFood
+import pk.nivala.core.data.food.toFoodEntity
+import java.io.File
+import kotlin.math.abs
+
+class CatalogueTest {
+
+    private val catalogue: CatalogueDto by lazy {
+        val file = File("../database/src/main/assets/foods.json")
+        Json { ignoreUnknownKeys = true }.decodeFromString(CatalogueDto.serializer(), file.readText())
+    }
+
+    @Test
+    fun bundledCatalogueParsesAndRoundTrips() {
+        assertThat(catalogue.foods.size).isGreaterThan(700)
+        catalogue.foods.forEach { dto ->
+            val food = dto.toFoodEntity().toFood()
+            assertThat(food.per100g.kcal).isEqualTo(dto.per100.kcal)
+            assertThat(food.servings.size).isEqualTo(dto.servings.size)
+            assertThat(food.recipe?.size).isEqualTo(dto.recipe?.size)
+        }
+    }
+
+    /**
+     * USDA uses food-specific Atwater factors for cocoa (protein 1.83, fat 8.37, carbs 1.33),
+     * so its lab value is correct but far from 4/4/9.
+     */
+    private val specificFactors = setOf("i_cocoa")
+
+    @Test
+    fun everyFoodPassesTheEnergyCheck() {
+        val bad = catalogue.foods.filter { f -> f.id !in specificFactors }.filter { f ->
+            val n = f.per100
+            val fiber = (n.fiber ?: 0.0).coerceAtMost(n.carbs)
+            val tol = if (f.source == "OFF") 0.15 else 0.20
+            fun off(calc: Double) = if (n.kcal < 25) abs(calc - n.kcal) > 12 else abs(calc - n.kcal) / n.kcal > tol
+            // Labels count fibre two ways: inside carbs at about 2 kcal/g (USDA, US labels),
+            // or outside carbs (EU-style labels). A food passes if it matches either.
+            val fibreInCarbs = n.protein * 4 + (n.carbs - fiber) * 4 + fiber * 2 + n.fat * 9
+            val plain = n.protein * 4 + n.carbs * 4 + n.fat * 9
+            off(fibreInCarbs) && off(plain)
+        }.map { it.id }
+        assertThat(bad).isEmpty()
+    }
+
+    @Test
+    fun idsAreUniqueAndServingsPositive() {
+        assertThat(catalogue.foods.groupBy { it.id }.filterValues { it.size > 1 }.keys).isEmpty()
+        assertThat(catalogue.foods.filter { f -> f.servings.any { it.g <= 0 } }.map { it.id }).isEmpty()
+    }
+
+    @Test
+    fun romanUrduSearchTextIsAdded() {
+        val egg = catalogue.foods.first { it.id.startsWith("g_") && it.name.contains("Egg", ignoreCase = true) }
+        assertThat(egg.toFoodEntity().searchText.contains("anda")).isEqualTo(true)
+    }
+
+    @Test
+    fun offLabelWithWrongEnergyIsRejected() {
+        val ok = OffProductDto(
+            name = "Test biscuit",
+            nutriments = mapOf(
+                "energy-kcal_100g" to JsonPrimitive(480), "proteins_100g" to JsonPrimitive(7),
+                "carbohydrates_100g" to JsonPrimitive(68), "fat_100g" to JsonPrimitive(20),
+            ),
+        )
+        assertThat(ok.toFood("1234567890123")).isNotNull()
+        val wrong = ok.copy(nutriments = ok.nutriments + ("energy-kcal_100g" to JsonPrimitive(92)))
+        assertThat(wrong.toFood("1234567890123")).isNull()
+    }
+}

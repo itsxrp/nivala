@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="goal_back">Back</string>
+    <string name="goal_step_of">%1$d of %2$d</string>
+    <string name="goal_continue">Continue</string>
+    <string name="goal_start">Save my plan</string>
+
+    <string name="goal_about_title">Let’s set your plan</string>
+    <string name="goal_about_body">Nivala works out how much your body burns, then a daily calorie budget for your goal. Everything stays on your phone.</string>
+    <string name="goal_sex">Body type for the formula</string>
+    <string name="goal_male">Male</string>
+    <string name="goal_female">Female</string>
+    <string name="goal_age">Age</string>
+    <string name="goal_years">years</string>
+    <string name="goal_err_sex">Choose one: the formula is different for each.</string>
+    <string name="goal_err_age">Enter an age from 15 to 90.</string>
+
+    <string name="goal_body_title">Height and weight</string>
+    <string name="goal_body_body">Weigh yourself in the morning, before eating, for the most useful number.</string>
+    <string name="goal_unit_feet">Feet + inches</string>
+    <string name="goal_unit_cm">Centimetres</string>
+    <string name="goal_height">Height</string>
+    <string name="goal_weight">Current weight</string>
+    <string name="goal_target_weight">Goal weight</string>
+    <string name="goal_body_fat">Body fat (optional)</string>
+    <string name="goal_body_fat_help">If you know it from a body scan, it makes the burn estimate more exact.</string>
+    <string name="goal_bmi">BMI %1$s</string>
+    <string name="goal_err_height">Enter a height between 4 ft and 7 ft 6 in (120–230 cm).</string>
+    <string name="goal_err_weight">Enter a weight between 30 and 300 kg.</string>
+    <string name="goal_err_body_fat">Enter body fat between 3 and 60%.</string>
+
+    <string name="goal_activity_title">How active is a normal day?</string>
+    <string name="goal_activity_body">Count work and walking, not only the gym. When unsure, pick the lower one: Nivala adjusts later from your real weight trend.</string>
+    <string name="act_sedentary">Mostly sitting</string>
+    <string name="act_sedentary_body">Desk job or study, little walking</string>
+    <string name="act_light">Lightly active</string>
+    <string name="act_light_body">On your feet a bit, or exercise 1–3 days a week</string>
+    <string name="act_moderate">Moderately active</string>
+    <string name="act_moderate_body">Exercise 3–5 days a week</string>
+    <string name="act_active">Very active</string>
+    <string name="act_active_body">Hard exercise 6–7 days a week</string>
+    <string name="act_very">Athlete or labour work</string>
+    <string name="act_very_body">Physical job plus training</string>
+
+    <string name="goal_goal_title">What’s the goal?</string>
+    <string name="goal_goal_body">You can change this any time from Profile.</string>
+    <string name="goal_lose">Lose weight</string>
+    <string name="goal_maintain">Stay where I am</string>
+    <string name="goal_gain">Gain weight</string>
+    <string name="goal_pace">Pace</string>
+    <string name="goal_pace_value">%1$s kg a week</string>
+    <string name="goal_pace_help">0.5 kg a week is a steady pace most people can keep. The limit is 1% of your weight a week.</string>
+    <string name="goal_err_target_lose">To lose weight, the goal weight must be below your current weight.</string>
+    <string name="goal_err_target_gain">To gain weight, the goal weight must be above your current weight.</string>
+
+    <string name="goal_plan_title">Your daily plan</string>
+    <string name="goal_plan_body">Eat around this much each day. A little over or under on one day is fine: the weekly average is what counts.</string>
+    <string name="goal_plan_daily">Daily budget</string>
+    <string name="goal_kcal_day">kcal a day</string>
+    <string name="goal_how">How we got this</string>
+    <string name="goal_how_body">Your body burns about %1$s kcal at rest and %2$s kcal on a normal day. Your budget is %3$s kcal. 7,700 kcal is about 1 kg of body fat.</string>
+    <string name="goal_eta">At this pace you reach your goal weight in about %1$d weeks.</string>
+    <string name="goal_floor_note">Your budget was raised to %1$d kcal, the safe minimum without a doctor. Your weight will move a bit slower than the pace you chose.</string>
+    <string name="goal_disclaimer">Estimates from the Mifflin-St Jeor formula. Not medical advice. If you are pregnant, diabetic or have a medical condition, check your plan with a doctor.</string>
+    <string name="macro_protein">Protein</string>
+    <string name="macro_carbs">Carbs</string>
+    <string name="macro_fat">Fat</string>
+</resources>

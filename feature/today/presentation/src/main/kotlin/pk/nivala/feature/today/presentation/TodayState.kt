@@ -1,0 +1,70 @@
+package pk.nivala.feature.today.presentation
+
+import androidx.compose.runtime.Stable
+import pk.nivala.core.domain.diary.Meal
+import pk.nivala.core.domain.food.Accuracy
+import pk.nivala.core.domain.food.Nutrients
+import java.time.LocalDate
+
+data class EntryUi(
+    val id: Long,
+    val name: String,
+    val portion: String,
+    val kcal: Int,
+    val proteinG: Double,
+    val carbsG: Double,
+    val fatG: Double,
+    val accuracy: Accuracy,
+)
+
+@Stable
+data class MealUi(
+    val meal: Meal,
+    val kcal: Int,
+    val entries: List<EntryUi>,
+)
+
+@Stable
+data class TodayState(
+    val date: LocalDate = LocalDate.now(),
+    val isToday: Boolean = true,
+    val goalKcal: Int = 0,
+    val goalProtein: Int = 0,
+    val goalCarbs: Int = 0,
+    val goalFat: Int = 0,
+    val eaten: Nutrients = Nutrients.ZERO,
+    val meals: List<MealUi> = Meal.entries.map { MealUi(it, 0, emptyList()) },
+    /** Share of the day's kcal that comes from home-recipe estimates, 0..1. */
+    val estimatedShare: Double = 0.0,
+    val waterMl: Int = 0,
+    val waterGoalMl: Int = 2500,
+    val latestWeightKg: Double? = null,
+    val weighedToday: Boolean = false,
+    val selectedEntry: EntryUi? = null,
+    val isWeightDialogOpen: Boolean = false,
+    val weightInput: String = "",
+    val isLoading: Boolean = true,
+) {
+    val remainingKcal: Int get() = goalKcal - eaten.kcal.toInt()
+}
+
+sealed interface TodayAction {
+    data object OnPreviousDay : TodayAction
+    data object OnNextDay : TodayAction
+    data object OnJumpToToday : TodayAction
+    data class OnAddFoodClick(val meal: Meal) : TodayAction
+    data class OnEntryClick(val entry: EntryUi) : TodayAction
+    data object OnEntryDismiss : TodayAction
+    data class OnDeleteEntry(val id: Long) : TodayAction
+    data object OnUndoDelete : TodayAction
+    data class OnWaterChange(val deltaMl: Int) : TodayAction
+    data object OnWeighInClick : TodayAction
+    data class OnWeightInputChange(val value: String) : TodayAction
+    data object OnSaveWeight : TodayAction
+    data object OnWeightDismiss : TodayAction
+}
+
+sealed interface TodayEvent {
+    data class OpenFoodSearch(val meal: Meal, val date: LocalDate) : TodayEvent
+    data class ShowUndo(val name: String) : TodayEvent
+}

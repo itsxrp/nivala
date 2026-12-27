@@ -1,0 +1,114 @@
+package pk.nivala.feature.progress.presentation
+
+import androidx.compose.runtime.Stable
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import pk.nivala.core.domain.body.BodyDataSource
+import pk.nivala.core.domain.body.WeightEntry
+import pk.nivala.core.domain.diary.DiaryDataSource
+import pk.nivala.core.domain.nutrition.NutritionMath
+import pk.nivala.core.domain.nutrition.WeightTrend
+import pk.nivala.core.domain.profile.GoalType
+import pk.nivala.core.domain.profile.ProfileDataSource
+import java.time.LocalDate
+import java.time.temporal.ChronoUnit
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+data class WeightPointUi(val dayIndex: Int, val kg: Double, val trendKg: Double)
+
+data class DayBarUi(val date: LocalDate, val kcal: Int)
+
+@Stable
+data class ProgressState(
+    val weights: List<WeightPointUi> = emptyList(),
+    val chartDays: Int = 1,
+    val recentWeighIns: List<WeightEntry> = emptyList(),
+    val startKg: Double? = null,
+    val trendKg: Double? = null,
+    val goalKg: Double? = null,
+    val trendKgPerWeek: Double? = null,
+    val weeksToGoal: Int? = null,
+    val days: List<DayBarUi> = emptyList(),
+    val targetKcal: Int = 0,
+    val avgKcal: Int? = null,
+    val daysLogged: Int = 0,
+    val formulaTdee: Int? = null,
+    val adaptiveTdee: Int? = null,
+    val adaptiveDays: Int = 0,
+    val goal: GoalType = GoalType.LOSE,
+)
+
+sealed interface ProgressAction {
+    data class OnDeleteWeight(val date: LocalDate) : ProgressAction
+}
+
+class ProgressViewModel(
+    diary: DiaryDataSource,
+    private val body: BodyDataSource,
+    profiles: ProfileDataSource,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(ProgressState())
+    val state = _state.asStateFlow()
+
+    init {
+        val today = LocalDate.now()
+        combine(
+            body.observeWeights(),
+            diary.observeDailyIntake(today.minusDays(59), today),
+            profiles.observeProfile(),
+        ) { weights, intake, profile ->
+            val windowStart = today.minusDays(89)
+            val recent = weights.filter { !it.date.isBefore(windowStart) }
+            val trend = WeightTrend.smooth(weights)
+            val trendByDate = trend.associateBy { it.date }
+            val chartStart = recent.minOfOrNull { it.date } ?: today
+            val last28 = trend.filter { !it.date.isBefore(today.minusDays(27)) }
+            val slopeWeek = WeightTrend.slopePerDay(last28)?.times(7)
+            val targets = profile?.let { NutritionMath.targets(it) }
+            val adaptive = WeightTrend.adaptiveTdee(weights, intake, today)
+            val last14 = (13 downTo 0).map { today.minusDays(it.toLong()) }
+            val byDate = intake.associateBy { it.date }
+            val logged = intake.filter { !it.date.isBefore(today.minusDays(13)) && it.kcal > 0 }
+            val currentTrend = trend.lastOrNull()?.kg
+            val goalKg = profile?.targetWeightKg
+            val weeks = if (currentTrend != null && goalKg != null && slopeWeek != null && abs(slopeWeek) > 0.05 &&
+                (goalKg - currentTrend) / slopeWeek > 0) ((goalKg - currentTrend) / slopeWeek).roundToInt() else null
+            _state.update {
+                it.copy(
+                    weights = recent.map { w ->
+                        WeightPointUi(ChronoUnit.DAYS.between(chartStart, w.date).toInt(), w.kg, trendByDate[w.date]?.kg ?: w.kg)
+                    },
+                    chartDays = ChronoUnit.DAYS.between(chartStart, today).toInt().coerceAtLeast(1),
+                    recentWeighIns = weights.sortedByDescending { w -> w.date }.take(10),
+                    startKg = weights.minByOrNull { w -> w.date }?.kg,
+                    trendKg = currentTrend,
+                    goalKg = goalKg,
+                    trendKgPerWeek = slopeWeek?.takeIf { last28.size >= 3 },
+                    weeksToGoal = weeks,
+                    days = last14.map { d -> DayBarUi(d, byDate[d]?.kcal?.roundToInt() ?: 0) },
+                    targetKcal = targets?.kcal ?: 0,
+                    avgKcal = logged.takeIf { l -> l.isNotEmpty() }?.map { l -> l.kcal }?.average()?.roundToInt(),
+                    daysLogged = logged.size,
+                    formulaTdee = targets?.tdee,
+                    adaptiveTdee = adaptive?.tdee,
+                    adaptiveDays = intake.count { d -> !d.date.isBefore(today.minusDays(27)) && d.kcal > 300 },
+                    goal = profile?.goal ?: GoalType.LOSE,
+                )
+            }
+        }.launchIn(viewModelScope)
+    }
+
+    fun onAction(action: ProgressAction) {
+        when (action) {
+            is ProgressAction.OnDeleteWeight -> viewModelScope.launch { body.deleteWeight(action.date) }
+        }
+    }
+}

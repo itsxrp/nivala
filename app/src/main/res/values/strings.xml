@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Nivala</string>
+    <string name="nav_today">Aaj</string>
+    <string name="nav_foods">Foods</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_plan">Plan</string>
+</resources>
