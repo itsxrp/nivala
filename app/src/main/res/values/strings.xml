@@ -6,4 +6,25 @@
     <string name="nav_foods">Foods</string>
     <string name="nav_progress">Progress</string>
     <string name="nav_plan">Plan</string>
+    <string name="update_checking">Looking for a new version…</string>
+    <string name="update_up_to_date">You have the latest version</string>
+    <string name="update_up_to_date_body">Nivala %1$s is the newest release.</string>
+    <string name="update_ok">Great</string>
+    <string name="update_failed">Could not check for updates</string>
+    <string name="update_error_internet">No internet connection. Try again when you are online.</string>
+    <string name="update_error_feed">The release page could not be read. No update has been published yet, or it is not public.</string>
+    <string name="update_error_file">The download was not a complete, newer copy of Nivala, so it was deleted.</string>
+    <string name="update_error_disk">Not enough free space for the update.</string>
+    <string name="update_error_unknown">Something went wrong. Try again in a moment.</string>
+    <string name="update_retry">Try again</string>
+    <string name="update_available">New version available</string>
+    <string name="update_ready">Ready to install</string>
+    <string name="update_whats_new">What’s new</string>
+    <string name="update_no_notes">Fixes and improvements.</string>
+    <string name="update_later">Later</string>
+    <string name="update_download">Download</string>
+    <string name="update_downloading">Downloading</string>
+    <string name="update_cancel">Cancel</string>
+    <string name="update_install">Install update</string>
+    <string name="update_permission">Android will ask you once to allow Nivala to install updates. Turn it on, come back, and tap Install again. Your diary stays as it is.</string>
 </resources>

@@ -9,6 +9,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import pk.nivala.app.navigation.NivalaApp
+import pk.nivala.app.update.UpdateRoot
 import pk.nivala.core.designsystem.theme.NivalaTheme
 
 class MainActivity : ComponentActivity() {
@@ -22,7 +23,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
             NivalaTheme {
-                if (state.isReady) NivalaApp(startWithOnboarding = !state.hasProfile, showUrdu = state.showUrdu)
+                if (state.isReady) {
+                    NivalaApp(startWithOnboarding = !state.hasProfile, showUrdu = state.showUrdu)
+                    UpdateRoot()
+                }
             }
         }
     }

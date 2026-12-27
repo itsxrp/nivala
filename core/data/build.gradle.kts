@@ -6,6 +6,7 @@ plugins {
 dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:database"))
+    implementation(libs.androidx.core.ktx)
     implementation(libs.room.runtime)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)

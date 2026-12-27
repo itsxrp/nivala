@@ -34,6 +34,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FileDownload
+import androidx.compose.material.icons.rounded.SystemUpdate
+import pk.nivala.core.domain.update.UpdateState
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
@@ -72,6 +74,7 @@ import pk.nivala.core.designsystem.components.Stat
 import pk.nivala.core.designsystem.components.Stepper
 import pk.nivala.core.designsystem.components.jaali
 import pk.nivala.core.designsystem.theme.MacroColors
+import pk.nivala.core.designsystem.theme.MealColors
 import pk.nivala.core.designsystem.theme.NivalaTheme
 import pk.nivala.core.designsystem.theme.Space
 import pk.nivala.core.domain.profile.ActivityLevel
@@ -443,6 +446,22 @@ private fun DataCard(state: PlanState, onAction: (PlanAction) -> Unit, modifier:
                 title = stringResource(R.string.plan_export),
                 subtitle = stringResource(R.string.plan_data_body),
                 onClick = if (state.isExporting) null else ({ onAction(PlanAction.OnExportClick) }),
+            )
+            HorizontalDivider(Modifier.padding(start = 68.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            val update = state.update
+            SettingsRow(
+                icon = Icons.Rounded.SystemUpdate,
+                color = MealColors.Dinner,
+                title = stringResource(R.string.plan_update_title),
+                subtitle = when (update) {
+                    UpdateState.Checking -> stringResource(R.string.plan_update_checking)
+                    UpdateState.UpToDate -> stringResource(R.string.plan_update_latest, state.appVersion)
+                    is UpdateState.Available -> stringResource(R.string.plan_update_available, update.release.version.toString())
+                    is UpdateState.Downloading -> stringResource(R.string.plan_update_downloading, ((update.progress ?: 0f) * 100).toInt())
+                    is UpdateState.Ready -> stringResource(R.string.plan_update_ready, update.release.version.toString())
+                    else -> stringResource(R.string.plan_update_version, state.appVersion)
+                },
+                onClick = { onAction(PlanAction.OnCheckUpdatesClick) },
             )
         }
         Text(stringResource(R.string.plan_sources), style = MaterialTheme.typography.bodySmall,

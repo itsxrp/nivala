@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
+import pk.nivala.core.domain.update.AppUpdater
+import pk.nivala.core.domain.update.UpdateState
 import kotlinx.coroutines.launch
 import pk.nivala.core.domain.body.BodyDataSource
 import pk.nivala.core.domain.diary.DiaryDataSource
@@ -58,6 +60,8 @@ data class PlanState(
     val isExporting: Boolean = false,
     val showUrdu: Boolean = false,
     val reminders: WaterReminders = WaterReminders(),
+    val appVersion: String = "",
+    val update: UpdateState = UpdateState.Idle,
 )
 
 sealed interface PlanAction {
@@ -75,6 +79,7 @@ sealed interface PlanAction {
     data class OnReminderFromChange(val delta: Int) : PlanAction
     data class OnReminderToChange(val delta: Int) : PlanAction
     data object OnNotificationsDenied : PlanAction
+    data object OnCheckUpdatesClick : PlanAction
 }
 
 enum class ExportKind { DIARY, FOODS }
@@ -93,6 +98,7 @@ class PlanViewModel(
     private val diary: DiaryDataSource,
     private val settings: SettingsDataSource,
     private val foods: FoodRepository,
+    private val updater: AppUpdater,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PlanState())
@@ -102,6 +108,8 @@ class PlanViewModel(
     val events = _events.receiveAsFlow()
 
     init {
+        _state.update { it.copy(appVersion = updater.currentVersion.toString()) }
+        updater.state.onEach { u -> _state.update { it.copy(update = u) } }.launchIn(viewModelScope)
         val today = LocalDate.now()
         combine(
             profiles.observeProfile(),
@@ -149,6 +157,7 @@ class PlanViewModel(
     fun onAction(action: PlanAction) {
         when (action) {
             PlanAction.OnEditPlanClick -> send(PlanEvent.OpenPlanEditor)
+            PlanAction.OnCheckUpdatesClick -> updater.check(manual = true)
             is PlanAction.OnUseMeasuredBurnChange -> updateProfile { it.copy(useMeasuredBurn = action.enabled) }
             is PlanAction.OnWaterGoalChange -> updateProfile {
                 it.copy(waterGoalMl = (it.waterGoalMl + action.deltaMl).coerceIn(1000, 5000))

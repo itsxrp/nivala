@@ -12,7 +12,7 @@ import kotlinx.serialization.json.Json
 
 object HttpClientFactory {
     /** Generic client name only: no user or device details leave the phone. */
-    private const val USER_AGENT = "NivalaApp/0.1 (Android)"
+    private const val USER_AGENT = "NivalaApp/1.0 (Android)"
 
     fun create(engine: HttpClientEngine): HttpClient = HttpClient(engine) {
         install(ContentNegotiation) {

@@ -22,6 +22,8 @@ import pk.nivala.core.domain.settings.SettingsDataSource
 import pk.nivala.core.data.settings.DataStoreSettingsDataSource
 import pk.nivala.core.data.label.MlKitLabelReader
 import pk.nivala.core.domain.label.LabelReader
+import pk.nivala.core.data.update.GitHubAppUpdater
+import pk.nivala.core.domain.update.AppUpdater
 
 private val Context.profileStore by preferencesDataStore(name = "profile")
 private val Context.settingsStore by preferencesDataStore(name = "settings")
@@ -42,4 +44,5 @@ val coreDataModule = module {
     single<ProfileDataSource> { DataStoreProfileDataSource(androidContext().profileStore) }
     single<SettingsDataSource> { DataStoreSettingsDataSource(androidContext().settingsStore) }
     single<LabelReader> { MlKitLabelReader(androidContext()) }
+    single<AppUpdater> { GitHubAppUpdater(androidContext(), get()) }
 }
