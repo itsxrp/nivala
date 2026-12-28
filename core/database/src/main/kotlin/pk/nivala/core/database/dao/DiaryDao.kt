@@ -31,6 +31,9 @@ interface DiaryDao {
     )
     fun observeRecentFoodIds(limit: Int): Flow<List<String>>
 
+    @Query("SELECT * FROM log_entries WHERE date BETWEEN :from AND :to ORDER BY date, loggedAt")
+    fun observeRange(from: String, to: String): Flow<List<LogEntryEntity>>
+
     @Query("SELECT * FROM log_entries ORDER BY date, loggedAt")
     suspend fun allEntries(): List<LogEntryEntity>
 

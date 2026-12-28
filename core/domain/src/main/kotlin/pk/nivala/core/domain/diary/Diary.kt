@@ -49,6 +49,9 @@ interface DiaryDataSource {
     /** One row per day that has entries, inclusive range. */
     fun observeDailyIntake(from: LocalDate, to: LocalDate): Flow<List<DayIntake>>
 
+    /** Every entry between two dates, inclusive, oldest first. */
+    fun observeRange(from: LocalDate, to: LocalDate): Flow<List<LogEntry>>
+
     /** Most recently logged distinct foods, for one-tap re-logging. */
     fun observeRecentFoodIds(limit: Int = 12): Flow<List<String>>
 

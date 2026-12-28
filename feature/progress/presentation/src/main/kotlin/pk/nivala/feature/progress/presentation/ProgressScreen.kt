@@ -78,6 +78,7 @@ fun ProgressScreen(state: ProgressState, onAction: (ProgressAction) -> Unit) {
             modifier = Modifier.semantics { heading() })
         WeightCard(state)
         CaloriesCard(state)
+        PeriodCard(state, onAction)
         WaterCard(state)
         BurnCard(state)
         if (state.recentWeighIns.isNotEmpty()) WeighInList(state.recentWeighIns, onAction)

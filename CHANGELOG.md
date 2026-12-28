@@ -12,6 +12,12 @@ This file lists every release, newest first. Version numbers follow [Semantic Ve
 - **Isphagol water:** psyllium husk by the 5 ml spoon (about 3 g, 2.3 g fibre), from the Norwegian Food Composition Table.
 - **More nutrients per food:** added sugar, calcium, iron, potassium, magnesium, vitamin D, vitamin B12 and cholesterol for USDA foods and home recipes, shown on each food's page.
 - **Goal date:** Progress now shows the month you reach your goal weight at your current trend.
+- **What you ate** (Progress): this week, last week, the last 7 or 30 days, or any days you choose. Totals and daily averages against your budget, the estimated energy balance, a bar per day, the protein/carbs/fat split, fibre, sugar, added sugar, saturated fat and sodium against their limits, *What stood out*, and the foods each one came from (with how often you logged them and their share).
+
+### Fixed
+- **Pack scanning in the release app:** every photo failed with "Couldn't read that photo" because the code shrinker removed parts of the text recognizer. Scanning works again.
+- **Labels like Fibo:** servings in teaspoons or tablespoons, sachet net weight, "Eq: 3g Dietary Fiber" (declared fibre, not the dextrin weight), fibre ingredients such as wheat dextrin and psyllium, "NIL" read as 0, and comma decimals.
+- **Actual deficit so far** now counts only what you have burned up to now, not the whole day's burn.
 
 ### Changed
 - Added sugar in recipes counts sugar, gur, honey and jam in full, and the sugar in bread, ketchup, ice cream and chocolate as mostly added. USDA has no added-sugar column, so this follows the FDA definition.

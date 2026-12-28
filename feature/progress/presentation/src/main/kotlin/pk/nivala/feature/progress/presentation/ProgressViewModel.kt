@@ -6,7 +6,14 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import pk.nivala.core.domain.nutrition.PeriodSummary
+import pk.nivala.core.domain.nutrition.EnergyBalance
+import java.time.LocalTime
+import java.time.DayOfWeek
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pk.nivala.core.domain.body.BodyDataSource
@@ -48,12 +55,26 @@ data class ProgressState(
     val adaptiveTdee: Int? = null,
     val adaptiveDays: Int = 0,
     val goal: GoalType = GoalType.LOSE,
+    /** The stretch of days the summary covers. */
+    val period: PeriodKind = PeriodKind.THIS_WEEK,
+    val periodFrom: LocalDate = LocalDate.now().with(DayOfWeek.MONDAY),
+    val periodTo: LocalDate = LocalDate.now().with(DayOfWeek.MONDAY).plusDays(6),
+    val summary: PeriodSummary? = null,
+    val focus: PeriodSummary.Focus = PeriodSummary.Focus.CALORIES,
+    val isRangePickerOpen: Boolean = false,
 )
+
+enum class PeriodKind { THIS_WEEK, LAST_WEEK, LAST_7, LAST_30, CUSTOM }
 
 sealed interface ProgressAction {
     data class OnDeleteWeight(val date: LocalDate) : ProgressAction
+    data class OnPeriodSelect(val kind: PeriodKind) : ProgressAction
+    data class OnCustomRange(val from: LocalDate, val to: LocalDate) : ProgressAction
+    data object OnRangePickerDismiss : ProgressAction
+    data class OnFocusSelect(val focus: PeriodSummary.Focus) : ProgressAction
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ProgressViewModel(
     diary: DiaryDataSource,
     private val body: BodyDataSource,
@@ -123,9 +144,56 @@ class ProgressViewModel(
         }.launchIn(viewModelScope)
     }
 
+    private val range = MutableStateFlow(_state.value.periodFrom to _state.value.periodTo)
+
+    init {
+        val today = LocalDate.now()
+        range.flatMapLatest { (from, to) ->
+            combine(
+                diary.observeRange(from, to),
+                profiles.observeProfile(),
+                body.observeWeights(),
+                diary.observeDailyIntake(today.minusDays(27), today),
+            ) { entries, profile, weights, intake ->
+                val targets = profile?.let { DailyPlan.targets(it, weights, intake, today) }
+                PeriodSummary.of(
+                    entries = entries, from = from, to = to,
+                    budgetKcal = targets?.kcal ?: 0, tdee = targets?.tdee ?: 0, proteinGoalG = targets?.proteinG ?: 0,
+                    today = today,
+                    todayBurnKcal = targets?.let { t -> EnergyBalance.burnedSoFar(t.tdee, LocalTime.now()) } ?: 0,
+                )
+            }
+        }.onEach { summary -> _state.update { it.copy(summary = summary) } }
+            .launchIn(viewModelScope)
+    }
+
     fun onAction(action: ProgressAction) {
         when (action) {
             is ProgressAction.OnDeleteWeight -> viewModelScope.launch { body.deleteWeight(action.date) }
+            is ProgressAction.OnPeriodSelect -> {
+                val today = LocalDate.now()
+                val monday = today.with(DayOfWeek.MONDAY)
+                val span = when (action.kind) {
+                    PeriodKind.THIS_WEEK -> monday to monday.plusDays(6)
+                    PeriodKind.LAST_WEEK -> monday.minusWeeks(1) to monday.minusDays(1)
+                    PeriodKind.LAST_7 -> today.minusDays(6) to today
+                    PeriodKind.LAST_30 -> today.minusDays(29) to today
+                    PeriodKind.CUSTOM -> null
+                }
+                if (span == null) _state.update { it.copy(isRangePickerOpen = true) }
+                else setRange(action.kind, span.first, span.second)
+            }
+            is ProgressAction.OnCustomRange -> {
+                val to = minOf(action.to, LocalDate.now())
+                setRange(PeriodKind.CUSTOM, minOf(action.from, to), to)
+            }
+            ProgressAction.OnRangePickerDismiss -> _state.update { it.copy(isRangePickerOpen = false) }
+            is ProgressAction.OnFocusSelect -> _state.update { it.copy(focus = action.focus) }
         }
+    }
+
+    private fun setRange(kind: PeriodKind, from: LocalDate, to: LocalDate) {
+        _state.update { it.copy(period = kind, periodFrom = from, periodTo = to, isRangePickerOpen = false) }
+        range.value = from to to
     }
 }

@@ -23,6 +23,9 @@ class RoomDiaryDataSource(private val dao: DiaryDao) : DiaryDataSource {
     override fun observeDay(date: LocalDate): Flow<List<LogEntry>> =
         dao.observeDay(date.toString()).map { rows -> rows.map { it.toLogEntry() } }
 
+    override fun observeRange(from: LocalDate, to: LocalDate): Flow<List<LogEntry>> =
+        dao.observeRange(from.toString(), to.toString()).map { rows -> rows.map { it.toLogEntry() } }
+
     override fun observeDailyIntake(from: LocalDate, to: LocalDate): Flow<List<DayIntake>> =
         dao.observeDailyIntake(from.toString(), to.toString()).map { rows ->
             rows.map { DayIntake(LocalDate.parse(it.date), it.kcal, it.entries) }
