@@ -81,7 +81,7 @@
     <string name="today_maintenance">Maintenance</string>
     <string name="today_planned_deficit">Planned deficit</string>
     <string name="today_planned_surplus">Planned surplus</string>
-    <string name="today_actual_deficit_so_far">Actual deficit so far</string>
+    <string name="today_actual_deficit_so_far">Actual so far (burn to now − eaten)</string>
     <string name="today_actual_deficit">Actual deficit</string>
     <string name="today_actual_surplus">Over your burn</string>
     <string name="today_quality">Nutrition quality</string>

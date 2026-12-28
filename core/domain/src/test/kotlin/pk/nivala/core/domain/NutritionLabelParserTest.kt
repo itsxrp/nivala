@@ -128,4 +128,77 @@ class NutritionLabelParserTest {
         assertThat(label.name).isNull()
         assertThat(label.nutrientCount).isEqualTo(0)
     }
+
+    @Test
+    fun readsSpoonServingOfFibrePowder() {
+        val label = NutritionLabelParser.parse(
+            table(
+                listOf("Nutrition Facts"),
+                listOf("Per tablespoon (4 g)"),
+                listOf("Energy", "7 kcal"),
+                listOf("Protein", "0 g"),
+                listOf("Carbohydrate", "0.4 g"),
+                listOf("Dietary Fiber", "3.5 g"),
+            ),
+        )
+        assertThat(label.basis).isEqualTo(LabelBasis.PER_SERVING)
+        assertThat(label.servingGrams).isEqualTo(4.0)
+        assertThat(label.fiberG).isEqualTo(3.5)
+        assertThat(label.kcal).isEqualTo(7.0)
+    }
+
+    /** The Fibo jar (Hinucon): fibre is printed as "Wheat Dextrin 3.55g (Eq: 3g Dietary Fiber)". */
+    @Test
+    fun readsFiboLabel() {
+        val label = NutritionLabelParser.parse(
+            table(
+                listOf("INGREDIENTS:"),
+                listOf("Net Wt 3.6g (0.12oz)"),
+                listOf("Each single serving contains:"),
+                listOf("Wheat Dextrin:", "3.55g"),
+                listOf("Green Tea Extract:", "15mg"),
+                listOf("SUPPLEMENT FACTS:"),
+                listOf("1 Serving size: 2 teaspoons (3.6g)"),
+                listOf("Amount per serving:"),
+                listOf("Energy", "7 kcal (29.5 KJ)"),
+                listOf("Protein", "<0.002g"),
+                listOf("Carbohydrate", "0.4g"),
+                listOf("Fat", "0g"),
+                listOf("Wheat Dextrin", "3.55g"),
+                listOf("(Eq: 3g Dietary Fiber)"),
+                listOf("Sodium", "NIL"),
+            ),
+        )
+        assertThat(label.basis).isEqualTo(LabelBasis.PER_SERVING)
+        assertThat(label.servingGrams).isEqualTo(3.6)
+        assertThat(label.kcal).isEqualTo(7.0)
+        assertThat(label.carbsG).isEqualTo(0.4)
+        assertThat(label.fatG).isEqualTo(0.0)
+        assertThat(label.fiberG).isEqualTo(3.0)
+        assertThat(label.sodiumMg).isEqualTo(0.0)
+    }
+
+    @Test
+    fun servingFallsBackToSachetNetWeight() {
+        val label = NutritionLabelParser.parse(table(listOf("Net Wt 3,6 g"), listOf("Per sachet"), listOf("Energy", "7 kcal")))
+        assertThat(label.servingGrams).isEqualTo(3.6)
+    }
+
+    /** Same label when the scanner keeps the fibre note and the value on one row. */
+    @Test
+    fun readsDeclaredFibreFromOneRow() {
+        val label = NutritionLabelParser.parse(
+            table(
+                listOf("1 Serving size: 2 teaspoons (3.6g)"),
+                listOf("Amount per serving:"),
+                listOf("Energy", "7 kcal (29.5 kJ)"),
+                listOf("Carbohydrate", "0.4g"),
+                listOf("Wheat Dextrin (Eq: 3g Dietary Fiber)", "3.55g"),
+                listOf("Sodium", "NIL"),
+            ),
+        )
+        assertThat(label.fiberG).isEqualTo(3.0)
+        assertThat(label.servingGrams).isEqualTo(3.6)
+        assertThat(label.sodiumMg).isEqualTo(0.0)
+    }
 }

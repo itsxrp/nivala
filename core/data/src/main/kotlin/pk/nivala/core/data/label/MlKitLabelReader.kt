@@ -2,6 +2,7 @@ package pk.nivala.core.data.label
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.text.TextRecognition
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
@@ -34,12 +35,17 @@ class MlKitLabelReader(private val context: Context) : LabelReader {
                         },
                     )
                 }
-                .addOnFailureListener { cont.resume(null) }
+                .addOnFailureListener { e -> Log.w(TAG, "text recognition failed", e); cont.resume(null) }
         }
         if (lines == null) Result.Error(DataError.Local.UNKNOWN) else Result.Success(lines)
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
+        Log.w(TAG, "could not open the photo", e)
         Result.Error(DataError.Local.UNKNOWN)
+    }
+
+    private companion object {
+        const val TAG = "LabelReader"
     }
 }

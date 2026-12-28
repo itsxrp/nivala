@@ -28,6 +28,14 @@ object NutritionLabelParser {
             servingGrams = servingGrams(lower),
         )
         lower.forEach { row -> label = readRow(row, column, label) }
+        // Fibre supplements often list only the fibre ingredient ("Wheat dextrin 3.55 g").
+        if (label.fiberG == null) {
+            lower.firstOrNull { FIBRE_SOURCE.containsMatchIn(it) }?.let { row ->
+                val after = row.substring(FIBRE_SOURCE.find(row)!!.range.last + 1)
+                values(after).firstOrNull { it.unit == "g" || it.unit == "gm" }?.number?.takeIf { it <= 100 }
+                    ?.let { label = label.copy(fiberG = it) }
+            }
+        }
 
         val brand = brand(lines, knownBrands)
         return label.copy(
@@ -51,7 +59,7 @@ object NutritionLabelParser {
     // ---- nutrition table ----
 
     private val PER_100_HEADER = Regex("""100\s*(g|gm|gms|grams?|ml)\b""")
-    private val PER_SERVING_HEADER = Regex("""per\s*(serving|portion|pack|piece|biscuit|bar|sachet|cup|slice)|serving\s*\(|per\s*\d+\s*(g|gm|ml)\b""")
+    private val PER_SERVING_HEADER = Regex("""per\s*(serving|portion|pack|piece|biscuit|bar|sachet|stick|scoop|cup|slice|(table|tea)?spoon(ful)?|tbsp|tsp)|serving\s*\(|per\s*\d+\s*(g|gm|ml)\b""")
 
     /** Which numeric column holds the per-100 g values: 0 if it comes first, 1 if a per-serving column is before it. */
     private fun per100Column(rows: List<String>): Int? {
@@ -64,18 +72,27 @@ object NutritionLabelParser {
         return null
     }
 
-    private val SERVING_WORD = Regex("""serving size|per serving|serving|portion|per pack|per piece|per biscuit|per bar|per sachet""")
-    private val GRAMS = Regex("""(\d+(?:\.\d+)?)\s*(g|gm|gms|grams?|ml)\b""")
+    private val SERVING_WORD = Regex("""serving size|per serving|serving|portion|per pack|per piece|per biscuit|per bar|per sachet|per stick|per scoop|(?:table|tea)?spoon(?:ful)?|tbsp|tsp|scoop""")
+    private val GRAMS = Regex("""(\d+(?:[.,]\d+)?)\s*(g|gm|gms|grams?|ml)\b""")
+    private val NET_WEIGHT = Regex("""net\s*(wt|weight)\.?""")
 
     /** The first weight printed within a few words after "serving" (so "1 pack (18 g)" gives 18). */
-    private fun servingGrams(rows: List<String>): Double? = rows.firstNotNullOfOrNull { row ->
-        SERVING_WORD.findAll(row).firstNotNullOfOrNull { word ->
-            val after = row.substring(word.range.last + 1).take(28)
-            GRAMS.find(after)?.groupValues?.get(1)?.toDoubleOrNull()?.takeIf { it in 1.0..1000.0 && it != 100.0 }
+    private fun servingGrams(rows: List<String>): Double? = gramsAfter(rows, SERVING_WORD)
+        // A single-serve sachet prints its net weight instead ("Net Wt 3.6 g").
+        ?: gramsAfter(rows, NET_WEIGHT)?.takeIf { it <= 60 }
+
+    private fun gramsAfter(rows: List<String>, word: Regex): Double? = rows.firstNotNullOfOrNull { row ->
+        word.findAll(row).firstNotNullOfOrNull { match ->
+            val after = row.substring(match.range.last + 1).take(28)
+            GRAMS.find(after)?.groupValues?.get(1)?.replace(',', '.')?.toDoubleOrNull()?.takeIf { it in 1.0..1000.0 && it != 100.0 }
         }
     }
 
     private enum class Nutrient { KCAL, PROTEIN, CARBS, FAT, FIBER, SUGAR, SAT_FAT, SODIUM, SALT }
+
+    private val FIBRE_SOURCE = Regex("""dextrin|inulin|psyllium|isabgol|ispaghol|husk""")
+    private val EQUIVALENT_FIBRE = Regex("""(?:eq|equivalent|equal)\w*\.?\s*(?:to)?\s*:?\s*(\d+(?:[.,]\d+)?)\s*g\w*\s*(?:of\s*)?(?:dietary\s*)?fib""")
+    private val NIL = Regex("""\b(nil|none|trace)\b""")
 
     private val SKIP = Regex("""trans|mono|poly|cholesterol|from fat|added sugar|alcohol""")
 
@@ -106,7 +123,14 @@ object NutritionLabelParser {
 
     private fun readRow(row: String, column: Int, label: ParsedLabel): ParsedLabel {
         val (nutrient, end) = nutrientOf(row) ?: return label
-        val values = values(row.substring(end))
+        var values = values(row.substring(end))
+        // "Wheat Dextrin (Eq: 3g Dietary Fiber)  3.55g": the declared fibre is the 3 g, not the dextrin weight.
+        if (nutrient == Nutrient.FIBER) EQUIVALENT_FIBRE.find(row)?.let { m ->
+            m.groupValues[1].replace(',', '.').toDoubleOrNull()?.let { values = listOf(Value(it, "g")) }
+        }
+        // "(Eq: 3g Dietary Fiber)": the amount comes before the word.
+        if (values.isEmpty() && nutrient == Nutrient.FIBER) values = values(row.substring(0, end)).takeLast(1)
+        if (values.isEmpty() && NIL.containsMatchIn(row.substring(end))) values = listOf(Value(0.0, if (nutrient == Nutrient.SODIUM) "mg" else "g"))
         if (values.isEmpty()) return label
         fun pick(list: List<Double>): Double? = list.getOrNull(column) ?: list.firstOrNull()
         return when (nutrient) {

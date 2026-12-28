@@ -2,6 +2,7 @@ package pk.nivala.core.domain.nutrition
 
 import pk.nivala.core.domain.diary.DayIntake
 import java.time.LocalDate
+import java.time.LocalTime
 import kotlin.math.roundToInt
 
 /**
@@ -19,18 +20,28 @@ object EnergyBalance {
     /** A: the gap between estimated burn and the fixed daily budget. */
     fun plannedDailyDeficit(tdee: Int, budgetKcal: Int): Int = tdee - budgetKcal
 
-    /** B: estimated burn minus intake for one day. */
+    /** Burn up to [now], spread evenly over the day: most of it is resting burn, which runs around the clock. */
+    fun burnedSoFar(tdee: Int, now: LocalTime): Int = (tdee * (now.toSecondOfDay() / 86_400.0)).roundToInt()
+
+    /** B: estimated burn minus intake for one day (pass [burnedSoFar] for a day still running). */
     fun actualDeficit(tdee: Int, eatenKcal: Double): Int = (tdee - eatenKcal).roundToInt()
 
     /** C: the week (Monday to Sunday) holding [anyDay], counting only days with food logged. */
-    fun week(tdee: Int, budgetKcal: Int, days: List<DayIntake>, anyDay: LocalDate, today: LocalDate): WeekBalance {
+    fun week(
+        tdee: Int,
+        budgetKcal: Int,
+        days: List<DayIntake>,
+        anyDay: LocalDate,
+        today: LocalDate,
+        todayBurnKcal: Int = tdee,
+    ): WeekBalance {
         val monday = anyDay.minusDays((anyDay.dayOfWeek.value - 1).toLong())
         val inWeek = days.filter { it.entries > 0 && !it.date.isBefore(monday) && !it.date.isAfter(monday.plusDays(6)) && !it.date.isAfter(today) }
         val eaten = inWeek.sumOf { it.kcal }
         return WeekBalance(
             loggedDays = inWeek.size,
             eatenKcal = eaten.roundToInt(),
-            actualDeficitKcal = inWeek.sumOf { tdee - it.kcal }.roundToInt(),
+            actualDeficitKcal = inWeek.sumOf { (if (it.date == today) todayBurnKcal else tdee) - it.kcal }.roundToInt(),
             plannedDeficitKcal = plannedDailyDeficit(tdee, budgetKcal) * inWeek.size,
             weeklyBudgetKcal = budgetKcal * 7,
             incompleteDays = inWeek.count { budgetKcal > 0 && it.kcal < budgetKcal * INCOMPLETE_SHARE },

@@ -22,6 +22,7 @@ import pk.nivala.core.domain.food.Accuracy
 import pk.nivala.core.domain.food.sum
 import pk.nivala.core.domain.nutrition.DailyPlan
 import pk.nivala.core.domain.nutrition.NutritionQuality
+import pk.nivala.core.domain.nutrition.EnergyBalance
 import pk.nivala.core.domain.profile.ProfileDataSource
 import pk.nivala.core.domain.settings.SettingsDataSource
 import pk.nivala.core.presentation.Format
@@ -78,6 +79,9 @@ class TodayViewModel(
                         goalFat = targets?.fatG ?: 0,
                         goalFiber = targets?.let { t -> NutritionQuality.fibreGoalG(t.kcal) } ?: 0,
                         maintenanceKcal = targets?.tdee ?: 0,
+                        burnedKcal = targets?.let { t ->
+                            if (d == LocalDate.now()) EnergyBalance.burnedSoFar(t.tdee, LocalTime.now()) else t.tdee
+                        } ?: 0,
                         eaten = total,
                         meals = Meal.entries.map { meal ->
                             val items = log.filter { e -> e.meal == meal }

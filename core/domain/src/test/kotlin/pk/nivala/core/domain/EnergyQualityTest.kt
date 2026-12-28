@@ -43,6 +43,7 @@ class EnergyQualityTest {
     fun `planned and actual deficit are separate`() {
         assertThat(EnergyBalance.plannedDailyDeficit(2425, 1600)).isEqualTo(825)
         assertThat(EnergyBalance.actualDeficit(2425, 1900.0)).isEqualTo(525)
+        assertThat(EnergyBalance.burnedSoFar(2400, java.time.LocalTime.NOON)).isEqualTo(1200)
     }
 
     @Test
