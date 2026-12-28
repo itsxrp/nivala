@@ -258,10 +258,26 @@ private fun Per100Card(food: Food) {
         NutrientLine(stringResource(R.string.macro_protein), "${Format.grams(n.proteinG)} g")
         NutrientLine(stringResource(R.string.macro_carbs), "${Format.grams(n.carbsG)} g")
         n.sugarG?.let { NutrientLine(stringResource(R.string.detail_sugar), "${Format.grams(it)} g", indent = true) }
+        n.addedSugarG?.let { NutrientLine(stringResource(R.string.detail_added_sugar), "${Format.grams(it)} g", indent = true) }
         n.fiberG?.let { NutrientLine(stringResource(R.string.macro_fiber), "${Format.grams(it)} g", indent = true) }
         NutrientLine(stringResource(R.string.macro_fat), "${Format.grams(n.fatG)} g")
         n.saturatedFatG?.let { NutrientLine(stringResource(R.string.detail_sat_fat), "${Format.grams(it)} g", indent = true) }
         n.sodiumMg?.let { NutrientLine(stringResource(R.string.detail_sodium), "${Format.kcal(it)} mg") }
+        n.cholesterolMg?.let { NutrientLine(stringResource(R.string.detail_cholesterol), "${Format.kcal(it)} mg") }
+        val micros = listOfNotNull(
+            n.calciumMg?.let { stringResource(R.string.detail_calcium) to "${Format.kcal(it)} mg" },
+            n.ironMg?.let { stringResource(R.string.detail_iron) to "${Format.grams(it)} mg" },
+            n.potassiumMg?.let { stringResource(R.string.detail_potassium) to "${Format.kcal(it)} mg" },
+            n.magnesiumMg?.let { stringResource(R.string.detail_magnesium) to "${Format.kcal(it)} mg" },
+            n.vitaminDMcg?.let { stringResource(R.string.detail_vitamin_d) to "${Format.grams(it)} µg" },
+            n.vitaminB12Mcg?.let { stringResource(R.string.detail_vitamin_b12) to "${Format.grams(it)} µg" },
+        )
+        if (micros.isNotEmpty()) {
+            Spacer(Modifier.height(Space.md))
+            Text(stringResource(R.string.detail_minerals), style = MaterialTheme.typography.titleSmall)
+            Spacer(Modifier.height(Space.xs))
+            micros.forEach { (label, value) -> NutrientLine(label, value) }
+        }
     }
 }
 

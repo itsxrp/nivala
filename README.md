@@ -31,16 +31,20 @@ Every number shows where it came from.
 ### 🏠 Today
 | | |
 |---|---|
-| **Calorie gauge** | Eaten, goal, left, daily burn and deficit. Protein, carbs, fat and fibre bars underneath; *View more* adds sugar, saturated fat, sodium and calories by meal. |
+| **Calorie gauge** | Eaten, goal, left, daily burn, the *planned* deficit and the *actual* deficit so far, shown apart. Protein, carbs, fat and fibre bars underneath; *View more* adds sugar, saturated fat, sodium and calories by meal. |
 | **Week strip** | Jump between days; a calendar for older ones; your logging streak. |
 | **Four meals** | Breakfast, lunch, evening snack and dinner, each with a sensible share of the budget and *same as yesterday*. |
 | **Edit anything you logged** | Change the meal or the amount (every number rescales), or correct the calories and macros by hand. |
 | **Water** | +Glass and +Bottle, reminders every 1–3 hours that stop once you hit your goal. |
+| **Nutrition quality** | Fibre, added sugar, saturated fat and sodium against WHO limits, protein per kg, and two scores: one for the calorie goal, one for food quality. |
+| **This week** | The week's actual energy balance over logged days next to what the plan expected. Your daily budget stays fixed: a big day is never carried into the next. |
 
 ### 🍛 Foods that match how we cook
 - **1,400+ foods**, searchable in English or Roman Urdu (*anda, chawal, murgh*), words in any order.
 - **Roti by atta:** chakki / desi atta, fine atta from flour mills, or maida.
 - **Chai by sugar:** no sugar, 1, 2 or 3 teaspoons, doodh patti or half-half.
+- **Isphagol water:** psyllium husk by the 5 ml spoon.
+- **Minerals and vitamins:** calcium, iron, potassium, magnesium, vitamin D, B12 and cholesterol for USDA foods and home recipes; added sugar for every recipe.
 - **Ghee and oil by brand:** Dalda, Habib, Kashmir, Sufi, Meezan, Eva, Tullo, Seasons, Soya Supreme and more: banaspati, cooking oil, canola, sunflower and desi ghee, in teaspoons and tablespoons.
 - **Oil level** on every home dish (less, normal, extra). Oil changes a dish more than anything else.
 - **Nutrition flags:** high protein, high sugar, high fat, high salt, low calorie.
@@ -109,11 +113,13 @@ Nivala stands on the work of others. They are listed here once, instead of throu
 - [USDA FoodData Central](https://fdc.nal.usda.gov): lab-analysed nutrition for ingredients, single foods, and every home recipe (public domain).
 - [Open Food Facts](https://world.openfoodfacts.org) contributors: pack labels of Pakistani products and barcode lookups ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/); product data stays under the ODbL).
 - [nutrihygiene.com](https://nutrihygiene.com/blog/pakistani-food-calories-list), [nutrafy.pk](https://nutrafy.pk/food-calories) and [ghiza.pk](https://ghiza.pk): Pakistani calorie lists used only to cross-check our numbers ([report 1](docs/research/crosscheck-nutrihygiene.md), [report 2](docs/research/crosscheck-nutrafy-ghiza.md)).
+- [Matvaretabellen](https://www.matvaretabellen.no/en/psyllium-husk/), the Norwegian Food Composition Table (values from the Swedish Food Agency): isphagol (psyllium husk).
 
 **Science**
 - Mifflin-St Jeor (1990) and Katch-McArdle resting-burn formulas.
 - US Institute of Medicine: fibre goal of 14 g per 1,000 kcal.
 - UK Food Standards Agency: front-of-pack thresholds for the sugar, fat and salt flags.
+- WHO and the Dietary Guidelines for Americans 2020–2025: added sugar and saturated fat under 10% of energy, sodium under 2,000 mg.
 
 **Apps we learned from**
 - [Fud AI](https://github.com/apoorvdarshan/fud-ai) (MIT): inspiration for the look and feel and for this README. No code or artwork copied.

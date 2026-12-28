@@ -39,6 +39,14 @@ data class Per100Dto(
     val sugar: Double? = null,
     @SerialName("sodium_mg") val sodiumMg: Double? = null,
     @SerialName("sat_fat") val satFat: Double? = null,
+    @SerialName("added_sugar") val addedSugar: Double? = null,
+    @SerialName("calcium_mg") val calciumMg: Double? = null,
+    @SerialName("iron_mg") val ironMg: Double? = null,
+    @SerialName("potassium_mg") val potassiumMg: Double? = null,
+    @SerialName("magnesium_mg") val magnesiumMg: Double? = null,
+    @SerialName("vit_d_mcg") val vitaminDMcg: Double? = null,
+    @SerialName("b12_mcg") val vitaminB12Mcg: Double? = null,
+    @SerialName("cholesterol_mg") val cholesterolMg: Double? = null,
 )
 
 @Serializable

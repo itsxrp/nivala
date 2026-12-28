@@ -51,7 +51,9 @@ class CatalogueTest {
             // or outside carbs (EU-style labels). A food passes if it matches either.
             val fibreInCarbs = n.protein * 4 + (n.carbs - fiber) * 4 + fiber * 2 + n.fat * 9
             val plain = n.protein * 4 + n.carbs * 4 + n.fat * 9
-            off(fibreInCarbs) && off(plain)
+            // EU energy rule: fibre listed outside carbs and counted at 2 kcal/g (isphagol is 78% fibre).
+            val fibreOutside = plain + (n.fiber ?: 0.0) * 2
+            off(fibreInCarbs) && off(plain) && off(fibreOutside)
         }.map { it.id }
         assertThat(bad).isEmpty()
     }

@@ -410,7 +410,7 @@ class FoodEditorViewModel(
             }
         } else {
             val factor = if (s.basis == LabelBasis.PER_SERVING) 100.0 / s.servings.first().grams.toDouble() else 1.0
-            per100 = Nutrients(
+            val label = Nutrients(
                 kcal = s.kcal.toDouble(),
                 proteinG = s.protein.toDouble(),
                 carbsG = s.carbs.toDouble(),
@@ -420,6 +420,16 @@ class FoodEditorViewModel(
                 sodiumMg = s.sodium.toDoubleOrNull(),
                 saturatedFatG = s.satFat.toDoubleOrNull(),
             ) * factor
+            // The label form has no micronutrient fields: an edited food keeps the values of its source.
+            val o = original?.per100g
+            per100 = if (o == null) label else {
+                label.copy(
+                    addedSugarG = o.addedSugarG?.let { a -> label.sugarG?.let { minOf(a, it) } ?: a },
+                    calciumMg = o.calciumMg, ironMg = o.ironMg, potassiumMg = o.potassiumMg,
+                    magnesiumMg = o.magnesiumMg, vitaminDMcg = o.vitaminDMcg, vitaminB12Mcg = o.vitaminB12Mcg,
+                    cholesterolMg = o.cholesterolMg,
+                )
+            }
             recipe = null
         }
         val old = original

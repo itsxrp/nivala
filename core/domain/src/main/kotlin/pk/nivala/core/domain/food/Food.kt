@@ -16,7 +16,8 @@ enum class Accuracy {
 }
 
 /** COMMUNITY: shared by app users from pack labels, energy-checked when the catalogue was built. */
-enum class FoodSource { USDA, RECIPE, OFF, CUSTOM, COMMUNITY }
+/** TABLE: a national food composition table other than USDA (e.g. isphagol). */
+enum class FoodSource { USDA, RECIPE, OFF, CUSTOM, COMMUNITY, TABLE }
 
 data class Serving(val label: String, val grams: Double)
 

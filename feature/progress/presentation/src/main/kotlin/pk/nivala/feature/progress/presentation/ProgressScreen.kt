@@ -103,7 +103,9 @@ private fun WeightCard(state: ProgressState) {
             color = MaterialTheme.colorScheme.onSurfaceVariant)
         state.weeksToGoal?.let {
             Spacer(Modifier.height(Space.sm))
-            Text(stringResource(R.string.progress_eta, it, Format.kg(state.goalKg ?: 0.0)), style = MaterialTheme.typography.bodyMedium)
+            val date = java.time.LocalDate.now().plusWeeks(it.toLong())
+                .format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", java.util.Locale.US))
+            Text(stringResource(R.string.progress_eta, it, Format.kg(state.goalKg ?: 0.0), date), style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

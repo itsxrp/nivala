@@ -3,7 +3,11 @@ package pk.nivala.feature.today.presentation
 import androidx.compose.runtime.Stable
 import pk.nivala.core.domain.diary.Meal
 import pk.nivala.core.domain.food.Accuracy
+import pk.nivala.core.domain.diary.DayIntake
 import pk.nivala.core.domain.food.Nutrients
+import pk.nivala.core.domain.nutrition.EnergyBalance
+import pk.nivala.core.domain.nutrition.QualityReport
+import pk.nivala.core.domain.nutrition.WeekBalance
 import java.time.LocalDate
 
 data class EntryUi(
@@ -87,7 +91,22 @@ data class TodayState(
     val streakDays: Int = 0,
     val remindersOn: Boolean = false,
     val reminderEveryMinutes: Int = 120,
+    /** Fibre, added sugar, saturated fat, sodium and water for the day, with the quality score. */
+    val quality: QualityReport? = null,
+    /** How close the day is to the calorie budget, 0..100. */
+    val calorieScore: Int? = null,
+    /** Days logged in the week holding [date], for the weekly energy balance. */
+    val weekIntake: List<DayIntake> = emptyList(),
 ) {
+    /** Estimated burn minus the fixed budget: what the plan aims for each day. */
+    val plannedDeficitKcal: Int get() = EnergyBalance.plannedDailyDeficit(maintenanceKcal, goalKcal)
+
+    /** Estimated burn minus what was actually eaten this day (so far, if it is today). */
+    val actualDeficitKcal: Int get() = EnergyBalance.actualDeficit(maintenanceKcal, eaten.kcal)
+
+    val weekBalance: WeekBalance? get() =
+        if (maintenanceKcal <= 0) null else EnergyBalance.week(maintenanceKcal, goalKcal, weekIntake, date, LocalDate.now())
+
     val proteinLeftG: Int get() = (goalProtein - eaten.proteinG).toInt().coerceAtLeast(0)
     val remainingKcal: Int get() = goalKcal - eaten.kcal.toInt()
 }

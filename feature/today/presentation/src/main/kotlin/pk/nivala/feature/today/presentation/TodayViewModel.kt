@@ -21,6 +21,7 @@ import pk.nivala.core.domain.diary.Meal
 import pk.nivala.core.domain.food.Accuracy
 import pk.nivala.core.domain.food.sum
 import pk.nivala.core.domain.nutrition.DailyPlan
+import pk.nivala.core.domain.nutrition.NutritionQuality
 import pk.nivala.core.domain.profile.ProfileDataSource
 import pk.nivala.core.domain.settings.SettingsDataSource
 import pk.nivala.core.presentation.Format
@@ -75,7 +76,7 @@ class TodayViewModel(
                         goalProtein = targets?.proteinG ?: 0,
                         goalCarbs = targets?.carbsG ?: 0,
                         goalFat = targets?.fatG ?: 0,
-                        goalFiber = targets?.let { t -> (t.kcal * 14 / 1000).coerceIn(25, 38) } ?: 0,
+                        goalFiber = targets?.let { t -> NutritionQuality.fibreGoalG(t.kcal) } ?: 0,
                         maintenanceKcal = targets?.tdee ?: 0,
                         eaten = total,
                         meals = Meal.entries.map { meal ->
@@ -97,6 +98,16 @@ class TodayViewModel(
                         latestWeightKg = latest?.kg,
                         weighedToday = weights.any { w -> w.date == LocalDate.now() },
                         isLoading = false,
+                        quality = targets?.let { t ->
+                            NutritionQuality.assess(
+                                foods = log.map { e -> e.nutrients },
+                                budgetKcal = t.kcal,
+                                waterMl = water,
+                                waterGoalMl = profile?.waterGoalMl ?: 2500,
+                                weightKg = profile?.let { p -> DailyPlan.currentWeightKg(p, weights) },
+                            )
+                        },
+                        calorieScore = targets?.let { t -> NutritionQuality.calorieScore(total.kcal, t.kcal, dayIsOver = d < LocalDate.now()) },
                         streakDays = streak(days.filter { day -> day.entries > 0 }.map { day -> day.date }.toSet(), today),
                     )
                 }
@@ -109,7 +120,10 @@ class TodayViewModel(
                 val logged = days.filter { it.entries > 0 }.map { it.date }.toSet()
                 val now = LocalDate.now()
                 _state.update {
-                    it.copy(week = (0L..6L).map { i -> monday.plusDays(i) }.map { d -> DayUi(d, d in logged, d > now) })
+                    it.copy(
+                        week = (0L..6L).map { i -> monday.plusDays(i) }.map { d -> DayUi(d, d in logged, d > now) },
+                        weekIntake = days,
+                    )
                 }
             }
             .launchIn(viewModelScope)

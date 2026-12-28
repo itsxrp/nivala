@@ -37,6 +37,14 @@ internal fun CatalogueFoodDto.toFoodEntity(): FoodEntity = FoodEntity(
     sugar = per100.sugar,
     sodiumMg = per100.sodiumMg,
     satFat = per100.satFat,
+    addedSugar = per100.addedSugar,
+    calciumMg = per100.calciumMg,
+    ironMg = per100.ironMg,
+    potassiumMg = per100.potassiumMg,
+    magnesiumMg = per100.magnesiumMg,
+    vitaminDMcg = per100.vitaminDMcg,
+    vitaminB12Mcg = per100.vitaminB12Mcg,
+    cholesterolMg = per100.cholesterolMg,
     servings = servings.joinToString(ITEM) { "${it.label.clean()}$FIELD${it.g}" },
     recipe = recipe?.joinToString(ITEM) {
         listOf(it.key, it.name.clean(), it.gPer100, it.kcalPer100, if (it.fatSource) 1 else 0).joinToString(FIELD)
@@ -59,7 +67,10 @@ fun FoodEntity.toFood(): Food = Food(
     source = runCatching { FoodSource.valueOf(source) }.getOrDefault(FoodSource.CUSTOM),
     accuracy = runCatching { Accuracy.valueOf(accuracy) }.getOrDefault(Accuracy.USER),
     reference = reference,
-    per100g = Nutrients(kcal, protein, carbs, fat, fiber, sugar, sodiumMg, satFat),
+    per100g = Nutrients(
+        kcal, protein, carbs, fat, fiber, sugar, sodiumMg, satFat,
+        addedSugar, calciumMg, ironMg, potassiumMg, magnesiumMg, vitaminDMcg, vitaminB12Mcg, cholesterolMg,
+    ),
     servings = servings.split(ITEM).filter { it.isNotBlank() }.mapNotNull {
         val parts = it.split(FIELD)
         val g = parts.getOrNull(1)?.toDoubleOrNull() ?: return@mapNotNull null
@@ -92,6 +103,14 @@ fun Food.toFoodEntity(isBundled: Boolean = false): FoodEntity = FoodEntity(
     sugar = per100g.sugarG,
     sodiumMg = per100g.sodiumMg,
     satFat = per100g.saturatedFatG,
+    addedSugar = per100g.addedSugarG,
+    calciumMg = per100g.calciumMg,
+    ironMg = per100g.ironMg,
+    potassiumMg = per100g.potassiumMg,
+    magnesiumMg = per100g.magnesiumMg,
+    vitaminDMcg = per100g.vitaminDMcg,
+    vitaminB12Mcg = per100g.vitaminB12Mcg,
+    cholesterolMg = per100g.cholesterolMg,
     servings = servings.joinToString(ITEM) { "${it.label.clean()}$FIELD${it.grams}" },
     recipe = recipe?.joinToString(ITEM) {
         listOf(it.key, it.name.clean(), it.gramsPer100, it.kcalPer100, if (it.isFatSource) 1 else 0).joinToString(FIELD)

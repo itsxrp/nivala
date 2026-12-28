@@ -2,6 +2,21 @@
 
 This file lists every release, newest first. Version numbers follow [Semantic Versioning](https://semver.org). For the full history, see the [commit log](https://github.com/itsxrp/nivala/commits/main).
 
+## [Unreleased]
+
+### Added
+- **Nutrition quality** on Today: fibre, added sugar, saturated fat and sodium against WHO limits (added sugar and saturated fat under 10% of your budget, sodium under 2,000 mg), and protein per kg of body weight. A note shows when some logged foods do not list a nutrient, so the total is a minimum.
+- **Two scores:** a calorie-goal score and a nutrition-quality score (fibre, water, added sugar, saturated fat, sodium; 20 points each).
+- **Planned vs actual deficit:** Today shows the planned deficit (estimated burn minus your fixed budget) and the actual deficit so far (burn minus what you ate) as separate numbers.
+- **This week's energy balance:** actual deficit over the days you logged, what the plan expected for those days, the fat it stands for, and the weekly budget for reference. The daily budget never changes because of it.
+- **Isphagol water:** psyllium husk by the 5 ml spoon (about 3 g, 2.3 g fibre), from the Norwegian Food Composition Table.
+- **More nutrients per food:** added sugar, calcium, iron, potassium, magnesium, vitamin D, vitamin B12 and cholesterol for USDA foods and home recipes, shown on each food's page.
+- **Goal date:** Progress now shows the month you reach your goal weight at your current trend.
+
+### Changed
+- Added sugar in recipes counts sugar, gur, honey and jam in full, and the sugar in bread, ketchup, ice cream and chocolate as mostly added. USDA has no added-sugar column, so this follows the FDA definition.
+- Calories always come from the stated energy of a food, never re-added from macros, so fibre and sugars are not counted twice.
+
 ## [1.1.0] - 2026-12-27
 
 ### Added

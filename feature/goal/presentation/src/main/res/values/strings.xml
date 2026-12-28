@@ -146,6 +146,10 @@
     <string name="credit_usda_use">Lab-analysed nutrition for ingredients and single foods, and the base of every home recipe. Public domain.</string>
     <string name="credit_off">Open Food Facts</string>
     <string name="credit_off_use">Pack labels of Pakistani products, and barcode lookups. Open Database License (ODbL).</string>
+    <string name="credit_matvare">Matvaretabellen (Norwegian Food Composition Table)</string>
+    <string name="credit_matvare_use">Isphagol (psyllium husk), with values from the Swedish Food Agency database.</string>
+    <string name="credit_who">WHO and Dietary Guidelines for Americans</string>
+    <string name="credit_who_use">Limits in Nutrition quality: added sugar and saturated fat under 10% of energy, sodium under 2,000 mg.</string>
     <string name="credit_fsa">UK Food Standards Agency</string>
     <string name="credit_fsa_use">Thresholds for the high sugar, fat and salt flags.</string>
     <string name="credit_formulas">Mifflin-St Jeor and Katch-McArdle</string>

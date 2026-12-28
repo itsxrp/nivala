@@ -18,7 +18,19 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 NUTRIENTS = {  # USDA nutrient_id -> field
     "1008": "kcal", "1003": "protein", "1004": "fat", "1005": "carbs",
     "1079": "fiber", "2000": "sugar", "1093": "sodium_mg", "1258": "sat_fat",
+    # micronutrients (null when the source did not analyse them)
+    "1087": "calcium_mg", "1089": "iron_mg", "1092": "potassium_mg", "1090": "magnesium_mg",
+    "1114": "vit_d_mcg", "1178": "b12_mcg", "1253": "cholesterol_mg",
 }
+MACROS = ("kcal", "protein", "fat", "carbs", "fiber", "sugar", "sodium_mg", "sat_fat")
+MICROS = ("calcium_mg", "iron_mg", "potassium_mg", "magnesium_mg", "vit_d_mcg", "b12_mcg", "cholesterol_mg")
+ALL_FIELDS = MACROS + ("added_sugar",) + MICROS
+# Share of an ingredient's total sugar that is added sugar. USDA SR Legacy has no added-sugar column, so
+# this follows the FDA definition: sugar, gur, honey and jam count in full; in processed foods the sugar is
+# mostly added. Whole foods (fruit, milk, vegetables) count as 0: their sugar is intrinsic.
+ADDED_SUGAR_SHARE = {"sugar": 1.0, "brown_sugar": 1.0, "honey": 1.0, "jam": 0.9, "ketchup": 0.8,
+                     "dark_chocolate": 1.0, "ice_cream": 0.7, "bread_white": 1.0, "bread_brown": 1.0, "bun": 1.0,
+                     "peanut_butter": 0.6, "mayo": 1.0}
 FAT_SOURCES = {"oil", "ghee", "butter", "mayo"}
 # Open Food Facts category tag -> Nivala category
 OFF_CATS = [
@@ -125,7 +137,15 @@ def usda_per100(fid, foods, nut):
     for k in ("kcal", "protein", "fat", "carbs"):
         if k not in n:
             sys.exit(f"USDA {fid} ({foods[fid]}) missing {k}")
-    return {k: n.get(k, 0.0) for k in NUTRIENTS.values()}
+    out = {k: n.get(k, 0.0) for k in MACROS}
+    out.update({k: n.get(k) for k in MICROS})
+    return out
+
+
+def with_added_sugar(per100, key):
+    per100 = dict(per100)
+    per100["added_sugar"] = (per100.get("sugar") or 0.0) * ADDED_SUGAR_SHARE.get(key, 0.0)
+    return per100
 
 
 # --------------------------------------------------------------------- build
@@ -135,7 +155,7 @@ def build(args):
     for row in csv.DictReader(open(f"{HERE}/ingredients.csv", encoding="utf-8")):
         ingredients[row["key"]] = {"fdc": row["fdc_id"], "name": row["name"],
                                    "usda_desc": foods.get(row["fdc_id"]),
-                                   "per100": usda_per100(row["fdc_id"], foods, nut)}
+                                   "per100": with_added_sugar(usda_per100(row["fdc_id"], foods, nut), row["key"])}
     out = []
     problems = []
 
@@ -144,7 +164,7 @@ def build(args):
         ref = row["ingredient"]
         if ref.startswith("@"):
             fid = ref[1:]
-            per100, desc = usda_per100(fid, foods, nut), foods[fid]
+            per100, desc = with_added_sugar(usda_per100(fid, foods, nut), ""), foods[fid]
         else:
             ing = ingredients[ref]
             fid, per100, desc = ing["fdc"], ing["per100"], ing["usda_desc"]
@@ -177,17 +197,34 @@ def build(args):
                     "per100": {k: r1(v) for k, v in ing["per100"].items()},
                     "servings": [{"label": "100 g", "g": 100.0}], "recipe": None})
 
+    # Isphagol (psyllium husk), from a national food composition table: USDA SR Legacy has no entry.
+    # Energy is above protein*4 + carbs*4 + fat*9 because 78 g of soluble fibre gives about 2 kcal/g,
+    # so the Atwater check does not apply. A 5 ml spoon of whole husk weighs about 3 g; water adds nothing.
+    isphagol = {"kcal": 206, "protein": 1.2, "fat": 0.5, "carbs": 10.0, "fiber": 78.0, "sugar": 0.0,
+                "added_sugar": 0.0, "sodium_mg": 74, "sat_fat": 0.0, "calcium_mg": 184, "iron_mg": 8.6,
+                "potassium_mg": 965, "magnesium_mg": 24, "vit_d_mcg": 0.0, "b12_mcg": 0.0, "cholesterol_mg": 0.0}
+    out.append({"id": "t_isphagol_water", "name": "Water with Isphagol (psyllium husk)", "urdu": "اسپغول والا پانی",
+                "brand": None, "barcode": None, "category": "drinks", "source": "TABLE", "accuracy": "LAB",
+                "ref": "Matvaretabellen 05.465 Psyllium husk (Norwegian Food Composition Table, values from the "
+                       "Swedish Food Agency database). Grams are the husk only: a glass of water adds nothing. "
+                       "A 5 ml spoon of whole husk is about 3 g; weigh yours once if you want it exact.",
+                "per100": isphagol,
+                "servings": [{"label": "1 spoon (5 ml) in water", "g": 3.0},
+                             {"label": "2 spoons (10 ml) in water", "g": 6.0},
+                             {"label": "1 tbsp (15 ml) in water", "g": 9.0}],
+                "recipe": None})
+
     # recipes
     dishes = json.load(open(f"{HERE}/dishes.json", encoding="utf-8"))["dishes"]
     for d in dishes:
-        tot = {k: 0.0 for k in NUTRIENTS.values()}
+        tot = {k: 0.0 for k in ALL_FIELDS}
         recipe = []
         for ing_key, grams in d["ingredients"].items():
             if ing_key not in ingredients:
                 sys.exit(f"dish {d['key']}: unknown ingredient {ing_key}")
             p = ingredients[ing_key]["per100"]
             for k in tot:
-                tot[k] += p[k] * grams / 100
+                tot[k] += (p.get(k) or 0.0) * grams / 100
             recipe.append({"key": ing_key, "name": ingredients[ing_key]["name"],
                            "g_per100": r1(grams / d["cooked_g"] * 100),
                            "kcal_per100": r1(p["kcal"] * grams / d["cooked_g"]),
@@ -232,7 +269,18 @@ def build(args):
             n = {"kcal": g("energy-kcal_100g"), "protein": g("proteins_100g"), "carbs": g("carbohydrates_100g"),
                  "fat": g("fat_100g"), "fiber": g("fiber_100g") or 0.0, "sugar": g("sugars_100g"),
                  "sodium_mg": (g("sodium_100g") * 1000 if g("sodium_100g") is not None and g("sodium_100g") < 40 else None),
-                 "sat_fat": g("saturated-fat_100g")}
+                 "sat_fat": g("saturated-fat_100g"), "added_sugar": g("added-sugars_100g")}
+
+            def scaled(k, factor, cap):  # OFF stores every nutrient in grams per 100 g
+                v = g(k)
+                return v * factor if v is not None and 0 <= v * factor <= cap else None
+            n.update({"calcium_mg": scaled("calcium_100g", 1000, 3000), "iron_mg": scaled("iron_100g", 1000, 100),
+                      "potassium_mg": scaled("potassium_100g", 1000, 5000),
+                      "magnesium_mg": scaled("magnesium_100g", 1000, 1500),
+                      "vit_d_mcg": scaled("vitamin-d_100g", 1e6, 100), "b12_mcg": scaled("vitamin-b12_100g", 1e6, 100),
+                      "cholesterol_mg": scaled("cholesterol_100g", 1000, 3000)})
+            if n["added_sugar"] is not None and (n["sugar"] is None or n["added_sugar"] > n["sugar"] + 0.5):
+                n["added_sugar"] = None
             if n["kcal"] is None and g("energy-kj_100g") is not None:
                 n["kcal"] = g("energy-kj_100g") / 4.184
             if None in (n["kcal"], n["protein"], n["carbs"], n["fat"]):
@@ -297,7 +345,9 @@ def build(args):
     fdc_kept = 0
     fdc_names = {"Energy": "kcal", "Protein": "protein", "Total lipid (fat)": "fat", "Carbohydrate, by difference": "carbs",
                  "Fiber, total dietary": "fiber", "Sugars, total including NLEA": "sugar", "Sodium, Na": "sodium_mg",
-                 "Fatty acids, total saturated": "sat_fat"}
+                 "Fatty acids, total saturated": "sat_fat", "Sugars, added": "added_sugar", "Calcium, Ca": "calcium_mg",
+                 "Iron, Fe": "iron_mg", "Potassium, K": "potassium_mg", "Magnesium, Mg": "magnesium_mg",
+                 "Vitamin D (D2 + D3)": "vit_d_mcg", "Vitamin B-12": "b12_mcg", "Cholesterol": "cholesterol_mg"}
     pk_owners = re.compile(r"shan food|national foods|mehran|ahmed foods|shezan|english biscuit|continental biscuits|"
                            r"ismail industries|hilal foods|mitchell|tapal", re.I)
     have_codes = {f.get("barcode") for f in out if f.get("barcode")}
@@ -308,10 +358,12 @@ def build(args):
                 continue
             if code in have_codes:  # Open Food Facts already has it
                 continue
-            n = {"kcal": None, "protein": None, "carbs": None, "fat": None, "fiber": 0.0, "sugar": None, "sodium_mg": None, "sat_fat": None}
+            n = {k: None for k in ALL_FIELDS}
+            n["fiber"] = 0.0
             for nu in x.get("foodNutrients", []):
                 k = fdc_names.get(nu.get("nutrientName"))
-                if k and not (k == "kcal" and nu.get("unitName") != "KCAL"):
+                if k and not (k == "kcal" and nu.get("unitName") != "KCAL") and \
+                        not (k == "vit_d_mcg" and nu.get("unitName") not in ("UG", "µg")):
                     n[k] = float(nu.get("value"))
             if None in (n["kcal"], n["protein"], n["carbs"], n["fat"]) or n["kcal"] > 900 or not energy_ok(n):
                 continue
@@ -346,7 +398,7 @@ def build(args):
         if doc.get("format") != "nivala-foods":
             continue
         for c in doc.get("foods", []):
-            p = {k: c["per100"].get(k) for k in ("kcal", "protein", "fat", "carbs", "fiber", "sugar", "sodium_mg", "sat_fat")}
+            p = {k: c["per100"].get(k) for k in ALL_FIELDS}
             if c.get("edited_from"):
                 base = have_ids.get(c["edited_from"])
                 if base:
@@ -393,6 +445,7 @@ def build(args):
 
     doc = {"version": datetime.datetime.now().strftime("%Y%m%d%H%M"),  # changes on every build, so phones reload
            "sources": ["USDA FoodData Central SR Legacy 2018-04 (public domain)",
+                       "Matvaretabellen, Norwegian Food Composition Table (isphagol)",
                        "Open Food Facts (ODbL), products sold in Pakistan, with a Pakistani barcode, or from Pakistani brands",
                        "USDA FoodData Central Branded Foods (public domain), Pakistani products"],
            "foods": out}

@@ -13,9 +13,9 @@ import pk.nivala.core.database.entity.WeightEntity
 
 @Database(
     entities = [FoodEntity::class, LogEntryEntity::class, WeightEntity::class, WaterEntity::class, MetaEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class NivalaDatabase : RoomDatabase() {
     abstract val foodDao: FoodDao

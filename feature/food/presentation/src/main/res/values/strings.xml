@@ -171,4 +171,13 @@
     <string name="detail_edit_recipe">Edit recipe</string>
     <string name="detail_pack_ingredients">Ingredients</string>
     <string name="search_scan_label">Scan a pack</string>
+    <string name="detail_added_sugar">of which added sugar</string>
+    <string name="detail_cholesterol">Cholesterol</string>
+    <string name="detail_minerals">Minerals and vitamins</string>
+    <string name="detail_calcium">Calcium</string>
+    <string name="detail_iron">Iron</string>
+    <string name="detail_potassium">Potassium</string>
+    <string name="detail_magnesium">Magnesium</string>
+    <string name="detail_vitamin_d">Vitamin D</string>
+    <string name="detail_vitamin_b12">Vitamin B12</string>
 </resources>

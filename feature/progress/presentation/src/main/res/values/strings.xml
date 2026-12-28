@@ -9,7 +9,7 @@
     <string name="progress_per_week">per week</string>
     <string name="progress_weight_a11y">Weight chart from %1$s kg to a trend of %2$s kg</string>
     <string name="progress_weight_legend">Dots are weigh-ins. The line is your smoothed trend, which ignores day-to-day water swings. Dashed: goal.</string>
-    <string name="progress_eta">At your current trend you reach %2$s kg in about %1$d weeks.</string>
+    <string name="progress_eta">At your current trend you reach %2$s kg in about %1$d weeks, around %3$s. This follows your weight trend, not the plan.</string>
     <string name="progress_calories">Calories, last 14 days</string>
     <string name="progress_avg">Average %1$s kcal on %2$d logged days</string>
     <string name="progress_calories_empty">Log meals to see your days here.</string>

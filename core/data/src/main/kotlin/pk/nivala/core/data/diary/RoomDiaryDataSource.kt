@@ -65,7 +65,10 @@ fun LogEntryEntity.toLogEntry() = LogEntry(
     grams = grams,
     portionLabel = portionLabel,
     fatLevel = runCatching { FatLevel.valueOf(fatLevel) }.getOrDefault(FatLevel.NORMAL),
-    nutrients = Nutrients(kcal, protein, carbs, fat, fiber, sugar, sodiumMg, satFat),
+    nutrients = Nutrients(
+        kcal, protein, carbs, fat, fiber, sugar, sodiumMg, satFat,
+        addedSugar, calciumMg, ironMg, potassiumMg, magnesiumMg, vitaminDMcg, vitaminB12Mcg, cholesterolMg,
+    ),
     accuracy = runCatching { Accuracy.valueOf(accuracy) }.getOrDefault(Accuracy.USER),
     loggedAtMillis = loggedAt,
 )
@@ -87,6 +90,14 @@ fun LogEntry.toEntity() = LogEntryEntity(
     sugar = nutrients.sugarG,
     sodiumMg = nutrients.sodiumMg,
     satFat = nutrients.saturatedFatG,
+    addedSugar = nutrients.addedSugarG,
+    calciumMg = nutrients.calciumMg,
+    ironMg = nutrients.ironMg,
+    potassiumMg = nutrients.potassiumMg,
+    magnesiumMg = nutrients.magnesiumMg,
+    vitaminDMcg = nutrients.vitaminDMcg,
+    vitaminB12Mcg = nutrients.vitaminB12Mcg,
+    cholesterolMg = nutrients.cholesterolMg,
     accuracy = accuracy.name,
     loggedAt = loggedAtMillis,
 )

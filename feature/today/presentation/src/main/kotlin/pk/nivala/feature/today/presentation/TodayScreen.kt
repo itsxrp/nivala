@@ -35,6 +35,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.TrendingDown
 import androidx.compose.material.icons.automirrored.rounded.TrendingUp
@@ -52,6 +53,8 @@ import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.WaterDrop
+import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
@@ -114,6 +117,8 @@ import pk.nivala.core.domain.diary.Meal
 import pk.nivala.core.domain.food.Accuracy
 import pk.nivala.core.domain.food.Nutrients
 import pk.nivala.core.presentation.Format
+import pk.nivala.core.domain.nutrition.QualityReport
+import pk.nivala.core.domain.nutrition.WeekBalance
 import pk.nivala.core.presentation.ObserveAsEvents
 import java.time.DayOfWeek
 import java.time.Instant
@@ -177,6 +182,12 @@ fun TodayScreen(
             item(key = "week") { WeekStrip(state, onAction, Modifier.padding(horizontal = Space.md)) }
             item(key = "calories") { CalorieCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "water") { WaterCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
+            state.quality?.takeIf { it.hasFood }?.let { q ->
+                item(key = "quality") { QualityCard(q, state.calorieScore, state.isToday, Modifier.padding(horizontal = Space.gutter)) }
+            }
+            state.weekBalance?.takeIf { it.loggedDays > 0 }?.let { w ->
+                item(key = "week_balance") { WeekBalanceCard(w, Modifier.padding(horizontal = Space.gutter)) }
+            }
             items(state.meals, key = { it.meal.name }) { meal ->
                 MealSection(meal, state.isToday, state.showUrdu, onAction, Modifier.padding(horizontal = Space.gutter))
             }
@@ -322,12 +333,26 @@ private fun CalorieCard(state: TodayState, onAction: (TodayAction) -> Unit, modi
                 }
             }
             Spacer(Modifier.width(Space.md))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.lg)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.md)) {
                 if (state.maintenanceKcal > 0) {
                     SideStat("≈", null, scheme.primary, Format.kcal(state.maintenanceKcal), stringResource(R.string.today_maintenance))
-                    val gap = state.goalKcal - state.maintenanceKcal
-                    if (gap < 0) SideStat(null, Icons.AutoMirrored.Rounded.TrendingDown, scheme.primary, Format.kcal(-gap), stringResource(R.string.today_deficit))
-                    else if (gap > 0) SideStat(null, Icons.AutoMirrored.Rounded.TrendingUp, MacroColors.Fiber, Format.kcal(gap), stringResource(R.string.today_surplus))
+                    // Planned: fixed by the plan. Actual: burn minus what was eaten. Never carried to another day.
+                    val planned = state.plannedDeficitKcal
+                    if (planned > 0) SideStat(null, Icons.AutoMirrored.Rounded.TrendingDown, scheme.primary, Format.kcal(planned), stringResource(R.string.today_planned_deficit))
+                    else if (planned < 0) SideStat(null, Icons.AutoMirrored.Rounded.TrendingUp, MacroColors.Fiber, Format.kcal(-planned), stringResource(R.string.today_planned_surplus))
+                    if (state.eaten.kcal > 0) {
+                        val actual = state.actualDeficitKcal
+                        SideStat(
+                            "Δ", null, if (actual >= 0) MacroColors.Fiber else scheme.error, Format.kcal(abs(actual)),
+                            stringResource(
+                                when {
+                                    actual >= 0 && state.isToday -> R.string.today_actual_deficit_so_far
+                                    actual >= 0 -> R.string.today_actual_deficit
+                                    else -> R.string.today_actual_surplus
+                                },
+                            ),
+                        )
+                    }
                 }
             }
         }
@@ -366,6 +391,157 @@ private fun CalorieCard(state: TodayState, onAction: (TodayAction) -> Unit, modi
         }
         AnimatedVisibility(state.showDetails, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             Details(state)
+        }
+    }
+}
+
+/** Nutrition quality: what the calories were made of, scored apart from the calorie number. */
+@Composable
+private fun QualityCard(q: QualityReport, calorieScore: Int?, isToday: Boolean, modifier: Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    NivalaCard(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(Icons.Rounded.Spa, MacroColors.Fiber, size = 44.dp)
+            Spacer(Modifier.width(Space.md))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.today_quality), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                Text(
+                    stringResource(if (isToday) R.string.today_quality_sub_today else R.string.today_quality_sub),
+                    style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.height(Space.md))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
+            ScoreTile(calorieScore, stringResource(R.string.today_score_calories), Modifier.weight(1f))
+            ScoreTile(q.score, stringResource(R.string.today_score_quality), Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(Space.lg))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.xl)) {
+            val fibreLeft = q.fibre.target - q.fibre.value
+            MacroMeter(
+                label = stringResource(R.string.macro_fiber),
+                value = "${Format.grams(q.fibre.value)} g",
+                detail = if (fibreLeft > 0) stringResource(R.string.today_quality_to_go, Format.grams(fibreLeft))
+                else stringResource(R.string.today_quality_goal_met),
+                fraction = q.fibre.progress.toFloat(), color = MacroColors.Fiber, modifier = Modifier.weight(1f),
+            )
+            LimitMeter(R.string.today_added_sugar, q.addedSugar.value, q.addedSugar.limit, "g", q.addedSugar.percentOfKcal,
+                q.addedSugar.isOver, MacroColors.Carbs, Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(Space.lg))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.xl)) {
+            LimitMeter(R.string.today_sat_fat, q.saturatedFat.value, q.saturatedFat.limit, "g", q.saturatedFat.percentOfKcal,
+                q.saturatedFat.isOver, MacroColors.Fat, Modifier.weight(1f))
+            LimitMeter(R.string.today_sodium, q.sodium.value, q.sodium.limit, "mg", null,
+                q.sodium.isOver, AccentColors.Streak, Modifier.weight(1f))
+        }
+        q.proteinPerKg?.let {
+            Spacer(Modifier.height(Space.md))
+            Text(
+                stringResource(R.string.today_protein_per_kg, String.format(Locale.US, "%.1f", it)),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        Spacer(Modifier.height(Space.sm))
+        Text(stringResource(R.string.today_quality_how), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+        if (q.isPartial) {
+            Row(Modifier.padding(top = Space.sm)) {
+                Icon(Icons.Rounded.Info, contentDescription = null, tint = MealColors.Breakfast, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(Space.sm))
+                Text(stringResource(R.string.today_quality_partial), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScoreTile(score: Int?, label: String, modifier: Modifier) {
+    val color = when {
+        score == null -> MaterialTheme.colorScheme.onSurfaceVariant
+        score >= 80 -> MacroColors.Fiber
+        score >= 50 -> MacroColors.Carbs
+        else -> MaterialTheme.colorScheme.error
+    }
+    Column(
+        modifier
+            .background(color.copy(alpha = 0.12f), RoundedCornerShape(16.dp))
+            .padding(horizontal = Space.md, vertical = Space.sm)
+            .semantics(mergeDescendants = true) {},
+    ) {
+        Text(score?.toString() ?: "–", style = MaterialTheme.typography.headlineSmall, color = color, fontWeight = FontWeight.Bold)
+        Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun LimitMeter(label: Int, value: Double, limit: Double, unit: String, percent: Double?, isOver: Boolean, color: Color, modifier: Modifier) {
+    val number = if (unit == "mg") Format.kcal(value) else Format.grams(value)
+    val max = if (unit == "mg") Format.kcal(limit) else Format.grams(limit)
+    MacroMeter(
+        label = stringResource(label),
+        value = "$number $unit",
+        detail = if (percent != null) stringResource(R.string.today_limit_pct, max, unit, percent.roundToInt())
+        else stringResource(R.string.today_limit, max, unit),
+        fraction = (value / limit).toFloat(),
+        color = if (isOver) MaterialTheme.colorScheme.error else color,
+        modifier = modifier,
+    )
+}
+
+/** C: the week's estimated energy balance over logged days. The daily budget is never changed by it. */
+@Composable
+private fun WeekBalanceCard(w: WeekBalance, modifier: Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    val deficit = w.actualDeficitKcal >= 0
+    NivalaCard(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(Icons.Rounded.DateRange, scheme.primary, size = 44.dp)
+            Spacer(Modifier.width(Space.md))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.today_week_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                Text(
+                    pluralStringResource(R.plurals.today_week_days, w.loggedDays, w.loggedDays),
+                    style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.height(Space.md))
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.xl)) {
+            Column(Modifier.weight(1f)) {
+                Text(Format.kcal(abs(w.actualDeficitKcal)), style = MaterialTheme.typography.titleLarge,
+                    color = if (deficit) MacroColors.Fiber else scheme.error)
+                Text(stringResource(if (deficit) R.string.today_week_actual_deficit else R.string.today_week_actual_surplus),
+                    style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+            }
+            Column(Modifier.weight(1f)) {
+                Text(Format.kcal(w.plannedDeficitKcal), style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.today_week_planned), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+            }
+        }
+        Spacer(Modifier.height(Space.sm))
+        Text(
+            stringResource(R.string.today_week_kg, String.format(Locale.US, "%.2f", abs(w.estimatedKg)),
+                stringResource(if (deficit) R.string.today_week_lost else R.string.today_week_gained)),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Spacer(Modifier.height(Space.sm))
+        HorizontalDivider(color = scheme.outlineVariant)
+        Spacer(Modifier.height(Space.sm))
+        DetailLine(stringResource(R.string.today_week_budget), Format.kcal(w.weeklyBudgetKcal))
+        DetailLine(
+            stringResource(if (w.weeklyBudgetLeftKcal >= 0) R.string.today_week_budget_left else R.string.today_week_budget_over),
+            Format.kcal(abs(w.weeklyBudgetLeftKcal)),
+        )
+        Text(stringResource(R.string.today_week_fixed), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = Space.xs))
+        if (w.incompleteDays > 0) {
+            Row(Modifier.padding(top = Space.sm)) {
+                Icon(Icons.Rounded.Info, contentDescription = null, tint = MealColors.Breakfast, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(Space.sm))
+                Text(pluralStringResource(R.plurals.today_week_incomplete, w.incompleteDays, w.incompleteDays),
+                    style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+            }
         }
     }
 }

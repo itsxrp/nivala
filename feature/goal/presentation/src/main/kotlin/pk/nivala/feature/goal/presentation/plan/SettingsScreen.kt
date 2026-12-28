@@ -163,7 +163,9 @@ private data class Credit(val name: Int, val use: Int, val url: String)
 private val credits = listOf(
     Credit(R.string.credit_usda, R.string.credit_usda_use, "https://fdc.nal.usda.gov"),
     Credit(R.string.credit_off, R.string.credit_off_use, "https://world.openfoodfacts.org"),
+    Credit(R.string.credit_matvare, R.string.credit_matvare_use, "https://www.matvaretabellen.no/en/psyllium-husk/"),
     Credit(R.string.credit_fsa, R.string.credit_fsa_use, "https://www.food.gov.uk"),
+    Credit(R.string.credit_who, R.string.credit_who_use, "https://www.who.int/news-room/fact-sheets/detail/healthy-diet"),
     Credit(R.string.credit_formulas, R.string.credit_formulas_use, "https://pubmed.ncbi.nlm.nih.gov/2305711/"),
     Credit(R.string.credit_mlkit, R.string.credit_mlkit_use, "https://developers.google.com/ml-kit"),
     Credit(R.string.credit_fudai, R.string.credit_fudai_use, "https://github.com/apoorvdarshan/fud-ai"),
