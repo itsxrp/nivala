@@ -919,6 +919,60 @@
    ]
   },
   {
+   "key": "omelette_plain",
+   "name": "Omelette (plain, eggs and a little oil)",
+   "urdu": "سادہ آملیٹ",
+   "cat": "nashta",
+   "cooked_g": 100,
+   "ingredients": {
+    "egg": 100,
+    "oil": 5
+   },
+   "servings": [
+    {
+     "label": "1-egg omelette",
+     "g": 50
+    },
+    {
+     "label": "2-egg omelette",
+     "g": 100
+    },
+    {
+     "label": "3-egg omelette",
+     "g": 150
+    }
+   ],
+   "_note": "2 eggs (100 g) cooked in 1 tsp oil."
+  },
+  {
+   "key": "omelette_onion",
+   "name": "Omelette with a little onion (pyaz)",
+   "urdu": "پیاز والا آملیٹ",
+   "cat": "nashta",
+   "cooked_g": 110,
+   "ingredients": {
+    "egg": 100,
+    "oil": 5,
+    "onion": 10,
+    "green_chili": 2
+   },
+   "servings": [
+    {
+     "label": "1-egg omelette",
+     "g": 55
+    },
+    {
+     "label": "2-egg omelette",
+     "g": 110
+    },
+    {
+     "label": "3-egg omelette",
+     "g": 165
+    }
+   ],
+   "_note": "2 eggs, 1 tsp oil, 1 tbsp chopped onion and a little green chilli."
+  },
+  {
    "key": "fried_egg",
    "name": "Fried Egg (desi style)",
    "urdu": "فرائی انڈا",

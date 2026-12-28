@@ -8,17 +8,30 @@ import pk.nivala.core.domain.util.DataError
 import pk.nivala.core.domain.util.EmptyResult
 import pk.nivala.core.domain.util.Result
 import java.time.LocalDate
+import java.time.LocalTime
 
 enum class Meal {
     BREAKFAST, LUNCH, SNACK, DINNER;
 
     companion object {
         /** A sensible default for "log now", by the hour of the day. */
-        fun forHour(hour: Int): Meal = when (hour) {
-            in 4..10 -> BREAKFAST
-            in 11..15 -> LUNCH
-            in 16..18 -> SNACK
-            else -> DINNER
+        fun forHour(hour: Int): Meal = forTime(LocalTime.of(hour.coerceIn(0, 23), 0))
+
+        /**
+         * The meal someone in Pakistan is most likely eating at [time]: breakfast until noon, lunch until 4 pm,
+         * the evening snack (chai) until 7:30 pm, then dinner, which also covers late nights and sehri hours.
+         * A late breakfast wins until 1 pm when no breakfast is logged yet that day.
+         */
+        fun forTime(time: LocalTime, loggedToday: Set<Meal> = emptySet()): Meal {
+            val m = time.hour * 60 + time.minute
+            val byClock = when {
+                m < 4 * 60 -> DINNER
+                m < 12 * 60 -> BREAKFAST
+                m < 16 * 60 -> LUNCH
+                m < 19 * 60 + 30 -> SNACK
+                else -> DINNER
+            }
+            return if (byClock == LUNCH && m < 13 * 60 && BREAKFAST !in loggedToday) BREAKFAST else byClock
         }
     }
 }

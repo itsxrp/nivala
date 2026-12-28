@@ -8,7 +8,7 @@ import java.time.LocalTime
 data class LogTarget(val meal: Meal, val date: LocalDate) {
     companion object {
         fun from(meal: String?, date: String?) = LogTarget(
-            meal = meal?.let { runCatching { Meal.valueOf(it) }.getOrNull() } ?: Meal.forHour(LocalTime.now().hour),
+            meal = meal?.let { runCatching { Meal.valueOf(it) }.getOrNull() } ?: Meal.forTime(LocalTime.now()),
             date = date?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: LocalDate.now(),
         )
     }

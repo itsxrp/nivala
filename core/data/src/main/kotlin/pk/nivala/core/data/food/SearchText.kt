@@ -6,7 +6,7 @@ package pk.nivala.core.data.food
  */
 internal object SearchAliases {
     private val aliases = mapOf(
-        "egg" to "anda anday", "rice" to "chawal", "potato" to "aloo alu", "milk" to "doodh dudh",
+        "egg" to "anda anday", "omelette" to "omelet omelete omlet omlette amlet amlate anda", "rice" to "chawal", "potato" to "aloo alu", "milk" to "doodh dudh",
         "chicken" to "murgh murghi", "goat" to "mutton bakra gosht", "mutton" to "bakra gosht",
         "beef" to "bara gosht gaye", "lentil" to "daal dal", "chickpea" to "chana chanay cholay",
         "yogurt" to "dahi", "yoghurt" to "dahi", "spinach" to "palak saag", "okra" to "bhindi",

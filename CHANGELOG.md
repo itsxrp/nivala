@@ -13,6 +13,8 @@ This file lists every release, newest first. Version numbers follow [Semantic Ve
 - **More nutrients per food:** added sugar, calcium, iron, potassium, magnesium, vitamin D, vitamin B12 and cholesterol for USDA foods and home recipes, shown on each food's page.
 - **Goal date:** Progress now shows the month you reach your goal weight at your current trend.
 - **What you ate** (Progress): this week, last week, the last 7 or 30 days, or any days you choose. Totals and daily averages against your budget, the estimated energy balance, a bar per day, the protein/carbs/fat split, fibre, sugar, added sugar, saturated fat and sodium against their limits, *What stood out*, and the foods each one came from (with how often you logged them and their share).
+- **Omelette:** plain (eggs and 1 tsp oil) and with a little onion, as 1-, 2- or 3-egg servings. Search also finds *omelet, omelete, omlet, amlet*.
+- **Smarter meal pick:** the + button picks the meal by the time, using Pakistani mealtimes: breakfast until noon (and until 1 pm if you haven't logged breakfast yet), lunch until 4 pm, evening snack until 7:30 pm, then dinner.
 
 ### Fixed
 - **Pack scanning in the release app:** every photo failed with "Couldn't read that photo" because the code shrinker removed parts of the text recognizer. Scanning works again.

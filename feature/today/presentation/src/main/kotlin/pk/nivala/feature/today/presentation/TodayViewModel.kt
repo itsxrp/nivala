@@ -157,10 +157,10 @@ class TodayViewModel(
             TodayAction.OnCalendarDismiss -> _state.update { it.copy(isDatePickerOpen = false) }
             TodayAction.OnToggleDetails -> _state.update { it.copy(showDetails = !it.showDetails) }
             TodayAction.OnFabAddClick -> viewModelScope.launch {
-                _events.send(TodayEvent.OpenFoodSearch(Meal.forHour(LocalTime.now().hour), date.value))
+                _events.send(TodayEvent.OpenFoodSearch(suggestedMeal(), date.value))
             }
             TodayAction.OnFabScanClick -> viewModelScope.launch {
-                _events.send(TodayEvent.OpenScanLabel(Meal.forHour(LocalTime.now().hour), date.value))
+                _events.send(TodayEvent.OpenScanLabel(suggestedMeal(), date.value))
             }
             is TodayAction.OnAddFoodClick -> viewModelScope.launch {
                 _events.send(TodayEvent.OpenFoodSearch(action.meal, date.value))
@@ -296,6 +296,10 @@ class TodayViewModel(
         _state.update { it.copy(isWeightDialogOpen = false) }
         viewModelScope.launch { body.setWeight(WeightEntry(LocalDate.now(), kg)) }
     }
+
+    /** The meal for "log now": by the clock, and by what is already logged today. */
+    private fun suggestedMeal(): Meal =
+        Meal.forTime(LocalTime.now(), if (date.value == LocalDate.now()) entries.map { it.meal }.toSet() else emptySet())
 
     private fun mealShare(meal: Meal): Double = when (meal) {
         Meal.BREAKFAST -> 0.25
