@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import pk.nivala.core.designsystem.components.NivalaCard
@@ -63,12 +64,12 @@ fun PortionGuideScreen(onBack: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(Space.lg),
         ) {
             Text(stringResource(R.string.guide_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            GuideCard(R.string.guide_roti, { Rotis(it) }, listOf(R.string.guide_roti_1, R.string.guide_roti_2, R.string.guide_roti_3, R.string.guide_roti_4))
-            GuideCard(R.string.guide_katori, { Katori(it) }, listOf(R.string.guide_katori_1, R.string.guide_katori_2, R.string.guide_katori_3))
-            GuideCard(R.string.guide_plate, { Plate(it) }, listOf(R.string.guide_plate_1, R.string.guide_plate_2, R.string.guide_plate_3))
-            GuideCard(R.string.guide_drinks, { Drinks(it) }, listOf(R.string.guide_drinks_1, R.string.guide_drinks_2, R.string.guide_drinks_3))
-            GuideCard(R.string.guide_spoons, { Spoons(it) }, listOf(R.string.guide_spoons_1, R.string.guide_spoons_2, R.string.guide_spoons_3, R.string.guide_spoons_4))
-            GuideCard(R.string.guide_hand, { Hand(it) }, listOf(R.string.guide_hand_1, R.string.guide_hand_2, R.string.guide_hand_3))
+            GuideCard(R.string.guide_roti, { Rotis(it) }, listOf(R.string.guide_cap_roti_s, R.string.guide_cap_roti_m, R.string.guide_cap_roti_l), listOf(R.string.guide_roti_1, R.string.guide_roti_2, R.string.guide_roti_3, R.string.guide_roti_4))
+            GuideCard(R.string.guide_katori, { Katori(it) }, listOf(R.string.guide_cap_katori), listOf(R.string.guide_katori_1, R.string.guide_katori_2, R.string.guide_katori_3))
+            GuideCard(R.string.guide_plate, { Plate(it) }, listOf(R.string.guide_cap_plate, R.string.guide_cap_cup_rice), listOf(R.string.guide_plate_1, R.string.guide_plate_2, R.string.guide_plate_3))
+            GuideCard(R.string.guide_drinks, { Drinks(it) }, listOf(R.string.guide_cap_cup, R.string.guide_cap_glass), listOf(R.string.guide_drinks_1, R.string.guide_drinks_2, R.string.guide_drinks_3))
+            GuideCard(R.string.guide_spoons, { Spoons(it) }, listOf(R.string.guide_cap_spoon, R.string.guide_cap_tbsp), listOf(R.string.guide_spoons_1, R.string.guide_spoons_2, R.string.guide_spoons_3, R.string.guide_spoons_4))
+            GuideCard(R.string.guide_hand, { Hand(it) }, listOf(R.string.guide_cap_palm, R.string.guide_cap_handful, R.string.guide_cap_fist), listOf(R.string.guide_hand_1, R.string.guide_hand_2, R.string.guide_hand_3))
             NivalaCard(Modifier.fillMaxWidth(), tint = MacroColors.Fiber) {
                 Text(stringResource(R.string.guide_scale), style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(Space.xs))
@@ -79,7 +80,12 @@ fun PortionGuideScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun GuideCard(@StringRes title: Int, art: DrawScope.(Colors) -> Unit, @StringRes lines: List<Int>) {
+private fun GuideCard(
+    @StringRes title: Int,
+    art: DrawScope.(Colors) -> Unit,
+    @StringRes captions: List<Int>,
+    @StringRes lines: List<Int>,
+) {
     val colors = Colors(
         ink = MaterialTheme.colorScheme.onSurface,
         soft = MaterialTheme.colorScheme.surfaceVariant,
@@ -92,6 +98,18 @@ private fun GuideCard(@StringRes title: Int, art: DrawScope.(Colors) -> Unit, @S
         Spacer(Modifier.height(Space.md))
         // Drawings are decorative: every size is also written out below them.
         Canvas(Modifier.fillMaxWidth().height(110.dp)) { art(colors) }
+        Spacer(Modifier.height(Space.sm))
+        // Labels under each drawing, left to right, in the order the drawing shows them.
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            captions.forEach { caption ->
+                Text(
+                    stringResource(caption),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
         Spacer(Modifier.height(Space.md))
         lines.forEach { line ->
             Row(Modifier.padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
@@ -158,6 +176,7 @@ private fun DrawScope.Plate(c: Colors) {
     val cupW = r * 0.7f
     val cupLeft = center.x + r + 20.dp.toPx()
     drawRoundRect(c.soft, Offset(cupLeft, size.height * 0.35f), Size(cupW, size.height * 0.55f), CornerRadius(12f))
+    drawRoundRect(Color.White.copy(alpha = 0.9f), Offset(cupLeft + 6f, size.height * 0.42f), Size(cupW - 12f, size.height * 0.45f), CornerRadius(8f))
     drawRoundRect(c.ink, Offset(cupLeft, size.height * 0.35f), Size(cupW, size.height * 0.55f), CornerRadius(12f), style = stroke)
 }
 

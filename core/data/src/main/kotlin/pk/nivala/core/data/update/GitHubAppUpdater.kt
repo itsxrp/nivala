@@ -105,7 +105,7 @@ class GitHubAppUpdater(
             else -> Unit
         }
         val now = System.currentTimeMillis()
-        if (!manual && now - prefs.getLong(KEY_LAST_CHECK, 0) < DAY_MS) return
+        if (!manual && now - prefs.getLong(KEY_LAST_CHECK, 0) < CHECK_EVERY_MS) return
         job?.cancel()
         job = scope.launch {
             _state.value = UpdateState.Checking
@@ -115,7 +115,8 @@ class GitHubAppUpdater(
                     header(HttpHeaders.Accept, "application/vnd.github+json")
                 }
             }
-            prefs.edit { putLong(KEY_LAST_CHECK, now) }
+            // Only a check that reached GitHub counts: after a failure (offline, server error) the next start tries again.
+            if (result is Result.Success) prefs.edit { putLong(KEY_LAST_CHECK, now) }
             when (result) {
                 is Result.Error -> {
                     _state.value = UpdateState.Failed(result.error.toUpdateError())
@@ -130,11 +131,11 @@ class GitHubAppUpdater(
                         }
                         existingApk(release) != null -> {
                             _state.value = UpdateState.Ready(release)
-                            _showPrompt.value = manual || prefs.getString(KEY_SKIPPED, null) != release.version.toString()
+                            _showPrompt.value = manual || !snoozed(release, now)
                         }
                         else -> {
                             _state.value = UpdateState.Available(release)
-                            _showPrompt.value = manual || prefs.getString(KEY_SKIPPED, null) != release.version.toString()
+                            _showPrompt.value = manual || !snoozed(release, now)
                         }
                     }
                 }
@@ -248,12 +249,19 @@ class GitHubAppUpdater(
     override fun dismiss() {
         _showPrompt.value = false
         when (val s = _state.value) {
-            is UpdateState.Available -> prefs.edit { putString(KEY_SKIPPED, s.release.version.toString()) }
+            is UpdateState.Available -> prefs.edit {
+                putString(KEY_SKIPPED, s.release.version.toString())
+                putLong(KEY_SKIPPED_AT, System.currentTimeMillis())
+            }
             is UpdateState.Failed -> _state.value = s.release?.let { UpdateState.Available(it) } ?: UpdateState.Idle
             UpdateState.UpToDate -> _state.value = UpdateState.Idle
             else -> Unit
         }
     }
+
+    /** "Later" hides this version's popup for [SNOOZE_MS]; then it shows again, once per check. */
+    private fun snoozed(release: AppRelease, now: Long): Boolean =
+        prefs.getString(KEY_SKIPPED, null) == release.version.toString() && now - prefs.getLong(KEY_SKIPPED_AT, 0) < SNOOZE_MS
 
     private fun existingApk(release: AppRelease): File? =
         File(folder, "nivala-${release.version}.apk").takeIf { it.isFile && it.length() > 0 && (release.sizeBytes <= 0 || it.length() == release.sizeBytes) }
@@ -289,9 +297,13 @@ class GitHubAppUpdater(
 
     companion object {
         const val REPOSITORY = "itsxrp/nivala"
-        private const val KEY_LAST_CHECK = "last_check"
+        // New key: the old one could hold the time of a failed check from when the repository was private.
+        private const val KEY_LAST_CHECK = "last_successful_check"
         private const val KEY_SKIPPED = "skipped_version"
-        private const val DAY_MS = 24L * 60 * 60 * 1000
+        private const val KEY_SKIPPED_AT = "skipped_at"
+        private const val HOUR_MS = 60L * 60 * 1000
+        private const val CHECK_EVERY_MS = 6 * HOUR_MS
+        private const val SNOOZE_MS = 72 * HOUR_MS
     }
 }
 

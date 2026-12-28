@@ -17,11 +17,15 @@ This file lists every release, newest first. Version numbers follow [Semantic Ve
 - **Smarter meal pick:** the + button picks the meal by the time, using Pakistani mealtimes: breakfast until noon (and until 1 pm if you haven't logged breakfast yet), lunch until 4 pm, evening snack until 7:30 pm, then dinner.
 - **Saved meals:** tap the bookmark on a meal in Today to save it (for example chai, 2 roti and an omelette) under a name. It appears under *My meals* in Add food: tap it to see what's in it, then log it all at once to any meal. You can delete saved meals there too.
 - **Portion guide:** what a roti (small, medium, large), a katori, a plate of rice, a cup and a glass, a spoon and a tablespoon, and hand portions mean in grams and calories. Open it from Add food or from *What's a portion?* on any food.
+- **Feedback:** *Report a bug*, *Request a feature* and *Email us* in Settings open your email app with a ready template (app and Android version included). Nothing is sent until you press send.
+- **Notifications permission** is asked once after set-up, so water reminders can show.
 
 ### Fixed
 - **Pack scanning in the release app:** every photo failed with "Couldn't read that photo" because the code shrinker removed parts of the text recognizer. Scanning works again.
 - **Labels like Fibo:** servings in teaspoons or tablespoons, sachet net weight, "Eq: 3g Dietary Fiber" (declared fibre, not the dextrin weight), fibre ingredients such as wheat dextrin and psyllium, "NIL" read as 0, and comma decimals.
 - **Actual deficit so far** now counts only what you have burned up to now, not the whole day's burn.
+- **Update check:** a failed check (offline, or before the repository was public) no longer blocks the next one for a day. The app checks when it opens or comes back to the front, at most every 6 hours, and *Later* hides a version for 3 days instead of for good.
+- The quality note showed "10%%" instead of "10%".
 
 ### Changed
 - Added sugar in recipes counts sugar, gur, honey and jam in full, and the sugar in bread, ketchup, ice cream and chocolate as mostly added. USDA has no added-sugar column, so this follows the FDA definition.

@@ -218,4 +218,17 @@
     <string name="guide_hand_3">A closed fist: about 1 cup.</string>
     <string name="guide_scale">Weigh it once</string>
     <string name="guide_scale_body">A kitchen scale costs little. Weigh your usual roti, katori and plate once, and you will know your own portions from then on.</string>
+    <string name="guide_cap_roti_s">Small\n15 cm</string>
+    <string name="guide_cap_roti_m">Medium\n18 cm · 55 g</string>
+    <string name="guide_cap_roti_l">Large\n23 cm · 90 g</string>
+    <string name="guide_cap_katori">Fill line for 1 katori (150 g)</string>
+    <string name="guide_cap_plate">1 plate\n250–300 g</string>
+    <string name="guide_cap_cup_rice">1 cup\n160 g</string>
+    <string name="guide_cap_cup">Cup\n200 ml</string>
+    <string name="guide_cap_glass">Glass\n250 ml</string>
+    <string name="guide_cap_spoon">1 spoon\n5 ml</string>
+    <string name="guide_cap_tbsp">1 tablespoon\n15 ml</string>
+    <string name="guide_cap_palm">Palm\n100 g meat</string>
+    <string name="guide_cap_handful">Handful\n28 g nuts</string>
+    <string name="guide_cap_fist">Fist\n1 cup</string>
 </resources>

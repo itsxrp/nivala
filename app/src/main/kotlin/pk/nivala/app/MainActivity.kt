@@ -1,10 +1,16 @@
 package pk.nivala.app
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import androidx.compose.runtime.getValue
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -28,9 +34,23 @@ class MainActivity : ComponentActivity() {
                 if (state.isReady) {
                     NivalaApp(startWithOnboarding = !state.hasProfile, showUrdu = state.showUrdu)
                     UpdateRoot()
+                    // Once set-up is done, ask once for notifications (water reminders need them).
+                    if (state.hasProfile) LaunchedEffect(Unit) { askForNotificationsOnce() }
                 }
             }
         }
+    }
+
+    private val notificationPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    /** Android 13+ needs permission to show notifications. Asked once; after that it lives in Settings. */
+    private fun askForNotificationsOnce() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return
+        val prefs = getSharedPreferences("permissions", MODE_PRIVATE)
+        if (prefs.getBoolean(KEY_ASKED_NOTIFICATIONS, false)) return
+        prefs.edit { putBoolean(KEY_ASKED_NOTIFICATIONS, true) }
+        notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
     }
 
     /**
@@ -49,5 +69,9 @@ class MainActivity : ComponentActivity() {
             it.preferredDisplayModeId = fastest.modeId
             it.preferredRefreshRate = fastest.refreshRate
         }
+    }
+
+    private companion object {
+        const val KEY_ASKED_NOTIFICATIONS = "asked_notifications"
     }
 }

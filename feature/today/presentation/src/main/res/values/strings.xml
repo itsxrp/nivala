@@ -103,7 +103,7 @@
     <string name="today_limit">max %1$s %2$s</string>
     <string name="today_limit_pct">max %1$s %2$s · %3$d%% of kcal</string>
     <string name="today_protein_per_kg">Protein: %1$s g per kg of body weight (1.2 to 1.6 helps keep muscle while losing).</string>
-    <string name="today_quality_how">Quality score: fibre, water, and staying under added sugar, saturated fat and sodium, 20 points each. Limits: added sugar and saturated fat under 10%% of your budget each, sodium under 2,000 mg (WHO).</string>
+    <string name="today_quality_how" formatted="false">Quality score: fibre, water, and staying under added sugar, saturated fat and sodium, 20 points each. Limits: added sugar and saturated fat under 10% of your budget each, sodium under 2,000 mg (WHO).</string>
     <string name="today_quality_partial">Some foods you logged do not list every nutrient (packs often skip added sugar or fibre), so these totals are a minimum.</string>
     <string name="today_week_title">This week\'s energy balance</string>
     <plurals name="today_week_days">

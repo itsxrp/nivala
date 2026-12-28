@@ -71,6 +71,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.viewmodel.koinViewModel
 import pk.nivala.app.R
@@ -83,6 +84,11 @@ import java.util.Locale
 @Composable
 fun UpdateRoot(viewModel: UpdateViewModel = koinViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Checks on every return to the app; the updater itself limits real requests to one every 6 hours.
+    LifecycleStartEffect(viewModel) {
+        viewModel.onAction(UpdateAction.OnAppStart)
+        onStopOrDispose { }
+    }
     if (state.visible) UpdateSheet(state, viewModel::onAction)
 }
 

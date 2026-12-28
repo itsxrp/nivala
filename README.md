@@ -38,6 +38,8 @@ Every number shows where it came from.
 | **Water** | +Glass and +Bottle, reminders every 1–3 hours that stop once you hit your goal. |
 | **Nutrition quality** | Fibre, added sugar, saturated fat and sodium against WHO limits, protein per kg, and two scores: one for the calorie goal, one for food quality. |
 | **This week** | The week's actual energy balance over logged days next to what the plan expected. Your daily budget stays fixed: a big day is never carried into the next. |
+| **Saved meals** | Save a usual meal (say chai, 2 roti and an omelette) and log it again in one tap from *My meals*. |
+| **Smart meal pick** | The + button picks breakfast, lunch, snack or dinner by Pakistani mealtimes. |
 
 ### 🍛 Foods that match how we cook
 - **1,400+ foods**, searchable in English or Roman Urdu (*anda, chawal, murgh*), words in any order.
@@ -48,6 +50,7 @@ Every number shows where it came from.
 - **Ghee and oil by brand:** Dalda, Habib, Kashmir, Sufi, Meezan, Eva, Tullo, Seasons, Soya Supreme and more: banaspati, cooking oil, canola, sunflower and desi ghee, in teaspoons and tablespoons.
 - **Oil level** on every home dish (less, normal, extra). Oil changes a dish more than anything else.
 - **Nutrition flags:** high protein, high sugar, high fat, high salt, low calorie.
+- **Portion guide:** what a roti, katori, plate, cup, spoon and hand portion mean in grams and calories, with drawings.
 
 ### 📸 Add a food in seconds
 - **Barcode scan**; unknown codes are looked up on Open Food Facts.
@@ -58,12 +61,15 @@ Every number shows where it came from.
 ### 📈 Progress and plan
 - **Weight trend** smoothed over several days, so water swings don't look like fat.
 - **Real daily burn** estimated from what you ate and how your weight moved.
+- **What you ate:** this week, last week, 7 or 30 days, or any dates. Daily averages, a bar per day, macros, fibre, sugar, saturated fat and sodium against limits, and the foods behind each.
+- **Goal date:** the month you reach your goal weight at your current trend.
 - **A budget that shows its working:** resting burn × activity − deficit, with safe floors and a 1%-a-week cap.
 
 ### 📱 Everywhere on your phone
 - **Home-screen widgets:** calories left today, and water with a one-tap glass button.
 - **Smooth at your screen's full refresh rate** (120 Hz where available).
-- **Updates inside the app:** see what's new, download with a progress bar, install. Your diary is kept.
+- **Updates inside the app:** a popup when a new version is out, with what's new, a download progress bar and install. Your diary is kept.
+- **Feedback from the app:** report a bug or request a feature from Settings; it opens your email app with a ready template.
 
 ---
 

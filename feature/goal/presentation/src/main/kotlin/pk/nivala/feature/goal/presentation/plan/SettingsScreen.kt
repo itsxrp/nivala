@@ -1,5 +1,9 @@
 package pk.nivala.feature.goal.presentation.plan
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.os.Build
+import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -26,7 +30,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Email
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.NewReleases
@@ -45,7 +52,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.core.net.toUri
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -61,6 +70,9 @@ import pk.nivala.core.designsystem.theme.Space
 import pk.nivala.feature.goal.presentation.R
 
 private const val REPO = "https://github.com/itsxrp/nivala"
+
+/** Where bug reports and feature requests go. They are sent from the user's own email app. */
+private const val FEEDBACK_EMAIL = "mnauman8@outlook.com"
 
 @Composable
 fun SettingsScreen(
@@ -89,6 +101,7 @@ fun SettingsScreen(
             }
             item(key = "settings") { SettingsCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "data") { DataCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
+            item(key = "feedback") { FeedbackCard(state, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "about") { AboutCard(state, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "credits") { CreditsCard(Modifier.padding(horizontal = Space.gutter)) }
             item(key = "note") {
@@ -153,6 +166,61 @@ private fun AboutCard(state: PlanState, modifier: Modifier) {
                 title = stringResource(R.string.about_source),
                 subtitle = stringResource(R.string.about_source_body),
                 onClick = { uri.openUri(REPO) },
+            )
+        }
+    }
+}
+
+/**
+ * Opens the user's email app with the address, a subject and a short template filled in. Nothing is
+ * sent until they press send; the app version and Android version are included to help with bugs.
+ */
+@Composable
+private fun FeedbackCard(state: PlanState, modifier: Modifier) {
+    val context = LocalContext.current
+    val scheme = MaterialTheme.colorScheme
+    val device = stringResource(R.string.feedback_device, state.appVersion, Build.VERSION.RELEASE, Build.MODEL)
+    val noApp = stringResource(R.string.feedback_no_app, FEEDBACK_EMAIL)
+    fun compose(subject: String, body: String) {
+        val intent = Intent(Intent.ACTION_SENDTO, "mailto:".toUri())
+            .putExtra(Intent.EXTRA_EMAIL, arrayOf(FEEDBACK_EMAIL))
+            .putExtra(Intent.EXTRA_SUBJECT, subject)
+            .putExtra(Intent.EXTRA_TEXT, body + "\n\n" + device)
+        try {
+            context.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(context, noApp, Toast.LENGTH_LONG).show()
+        }
+    }
+    val bugSubject = stringResource(R.string.feedback_bug_subject, state.appVersion)
+    val bugBody = stringResource(R.string.feedback_bug_template)
+    val ideaSubject = stringResource(R.string.feedback_idea_subject)
+    val ideaBody = stringResource(R.string.feedback_idea_template)
+    Column(modifier) {
+        GroupTitle(stringResource(R.string.feedback_title))
+        NivalaCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = Space.xs)) {
+            SettingsRow(
+                icon = Icons.Rounded.BugReport,
+                color = MacroColors.Protein,
+                title = stringResource(R.string.feedback_bug),
+                subtitle = stringResource(R.string.feedback_bug_body),
+                onClick = { compose(bugSubject, bugBody) },
+            )
+            HorizontalDivider(Modifier.padding(start = 68.dp), color = scheme.outlineVariant)
+            SettingsRow(
+                icon = Icons.Rounded.Lightbulb,
+                color = MealColors.Breakfast,
+                title = stringResource(R.string.feedback_idea),
+                subtitle = stringResource(R.string.feedback_idea_body),
+                onClick = { compose(ideaSubject, ideaBody) },
+            )
+            HorizontalDivider(Modifier.padding(start = 68.dp), color = scheme.outlineVariant)
+            SettingsRow(
+                icon = Icons.Rounded.Email,
+                color = MealColors.Dinner,
+                title = stringResource(R.string.feedback_other),
+                subtitle = FEEDBACK_EMAIL,
+                onClick = { compose(context.getString(R.string.feedback_other_subject), "") },
             )
         }
     }

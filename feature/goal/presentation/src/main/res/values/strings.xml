@@ -164,4 +164,17 @@
     <string name="credit_fonts_use">Fonts, under the SIL Open Font License.</string>
     <string name="credit_android">Android Jetpack, Kotlin, Ktor and Koin</string>
     <string name="credit_android_use">The open-source libraries the app is built with.</string>
+    <string name="feedback_title">Feedback</string>
+    <string name="feedback_bug">Report a bug</string>
+    <string name="feedback_bug_body">Something wrong or a wrong calorie value? Tell us.</string>
+    <string name="feedback_idea">Request a feature</string>
+    <string name="feedback_idea_body">A food that\'s missing, or something you wish Nivala did.</string>
+    <string name="feedback_other">Email us</string>
+    <string name="feedback_bug_subject">Nivala %1$s: bug report</string>
+    <string name="feedback_idea_subject">Nivala: feature request</string>
+    <string name="feedback_other_subject">Nivala feedback</string>
+    <string name="feedback_bug_template">What happened:\n\n\nWhat you expected:\n\n\nSteps to make it happen again:\n1. \n</string>
+    <string name="feedback_idea_template">What would you like Nivala to do?\n\n\nHow would it help you?\n</string>
+    <string name="feedback_device">Nivala %1$s · Android %2$s · %3$s</string>
+    <string name="feedback_no_app">No email app found. Write to %1$s</string>
 </resources>

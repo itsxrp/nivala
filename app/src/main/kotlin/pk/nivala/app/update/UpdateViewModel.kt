@@ -22,6 +22,9 @@ sealed interface UpdateAction {
     data object OnInstall : UpdateAction
     data object OnLater : UpdateAction
     data object OnRetry : UpdateAction
+
+    /** The app came to the foreground: check again if the last check is old enough. */
+    data object OnAppStart : UpdateAction
 }
 
 class UpdateViewModel(private val updater: AppUpdater) : ViewModel() {
@@ -37,10 +40,6 @@ class UpdateViewModel(private val updater: AppUpdater) : ViewModel() {
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UpdateUiState(current = updater.currentVersion.toString()))
 
-    init {
-        updater.check(manual = false)
-    }
-
     fun onAction(action: UpdateAction) {
         when (action) {
             UpdateAction.OnDownload -> updater.download()
@@ -48,6 +47,7 @@ class UpdateViewModel(private val updater: AppUpdater) : ViewModel() {
             UpdateAction.OnInstall -> needsPermission.value = updater.install() == InstallResult.NEEDS_PERMISSION
             UpdateAction.OnLater -> updater.dismiss()
             UpdateAction.OnRetry -> updater.check(manual = true)
+            UpdateAction.OnAppStart -> updater.check(manual = false)
         }
     }
 }
