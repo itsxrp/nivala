@@ -2,7 +2,7 @@
 
 This file lists every release, newest first. Version numbers follow [Semantic Versioning](https://semver.org). For the full history, see the [commit log](https://github.com/itsxrp/nivala/commits/main).
 
-## [Unreleased]
+## [1.2.0] - 2026-12-28
 
 ### Added
 - **Nutrition quality** on Today: fibre, added sugar, saturated fat and sodium against WHO limits (added sugar and saturated fat under 10% of your budget, sodium under 2,000 mg), and protein per kg of body weight. A note shows when some logged foods do not list a nutrient, so the total is a minimum.
@@ -137,6 +137,7 @@ The first full release.
 - **Food data pipeline** (`tools/foodbuild`): USDA SR Legacy, Pakistani recipes calculated from USDA ingredients, and Open Food Facts Pakistan.
 - **Design system and research notes** (Calorify teardown, reference apps).
 
+[1.2.0]: https://github.com/itsxrp/nivala/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/itsxrp/nivala/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/itsxrp/nivala/compare/v0.3.0...v1.0.0
 [0.3.0]: https://github.com/itsxrp/nivala/compare/v0.2.0...v0.3.0

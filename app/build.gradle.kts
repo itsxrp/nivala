@@ -8,8 +8,8 @@ android {
     namespace = "pk.nivala.app"
     defaultConfig {
         applicationId = "pk.nivala.app"
-        versionCode = 5
-        versionName = "1.1.0"
+        versionCode = 6
+        versionName = "1.2.0"
     }
     buildTypes {
         release {
