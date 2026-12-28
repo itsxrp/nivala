@@ -1,6 +1,8 @@
 <div align="center">
 
-# 🫓 Nivala · نوالہ
+<img src="docs/brand/nivala-logo-256.png" width="128" alt="Nivala logo: a plate with a bite taken out">
+
+# Nivala · نوالہ
 
 ### The calorie tracker that knows Pakistani food
 
@@ -8,7 +10,7 @@ Roti, salan, biryani, chai and street food, plus the biscuits, nimco and ghee on
 Every number shows where it came from.
 
 [![Android](https://img.shields.io/badge/Android-8.0%2B-34C77B?style=for-the-badge&logo=android&logoColor=white)](https://github.com/itsxrp/nivala/releases/latest)
-[![Version](https://img.shields.io/badge/version-1.1.0-FF4D6D?style=for-the-badge)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.0-FF4D6D?style=for-the-badge)](CHANGELOG.md)
 [![Kotlin](https://img.shields.io/badge/Kotlin-Compose-9B87F5?style=for-the-badge&logo=kotlin&logoColor=white)](#)
 [![Offline](https://img.shields.io/badge/offline-first-F5A524?style=for-the-badge)](#-private-by-design)
 
