@@ -59,6 +59,7 @@ import pk.nivala.feature.food.presentation.FoodEditorRoute
 import pk.nivala.feature.food.presentation.FoodDetailRoute
 import pk.nivala.feature.food.presentation.FoodNavigator
 import pk.nivala.feature.food.presentation.FoodSearchRoute
+import pk.nivala.feature.food.presentation.PortionGuideRoute
 import pk.nivala.feature.food.presentation.QuickAddRoute
 import pk.nivala.feature.food.presentation.foodGraph
 import pk.nivala.feature.goal.presentation.GoalSetupRoute
@@ -210,6 +211,7 @@ private fun NavHostController.switchTab(route: Any) {
 private class AppFoodNavigator(private val nav: NavHostController) : FoodNavigator {
     override fun openDetail(foodId: String, meal: String, date: String) = nav.navigate(FoodDetailRoute(foodId, meal, date))
     override fun openQuickAdd(meal: String, date: String) = nav.navigate(QuickAddRoute(meal, date))
+    override fun openPortionGuide() = nav.navigate(PortionGuideRoute)
     override fun openCustomFood(barcode: String?, name: String?, meal: String, date: String) =
         nav.navigate(FoodEditorRoute(barcode = barcode, name = name, meal = meal, date = date))
 

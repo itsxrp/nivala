@@ -1,5 +1,11 @@
 package pk.nivala.feature.food.presentation.search
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import pk.nivala.core.designsystem.components.FoodTile
@@ -31,6 +37,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.PostAdd
+import androidx.compose.material.icons.rounded.Straighten
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AssistChip
@@ -89,6 +96,8 @@ fun FoodSearchRoot(
     onOpenCustomFood: (String?, String?, String, String) -> Unit,
     onOpenScanLabel: (String, String) -> Unit,
     onBack: () -> Unit,
+    onLogged: () -> Unit,
+    onOpenPortionGuide: () -> Unit,
     viewModel: FoodSearchViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -111,6 +120,8 @@ fun FoodSearchRoot(
                 if (result == SnackbarResult.ActionPerformed) viewModel.onAction(FoodSearchAction.OnCreateFromBarcode(event.barcode))
             }
             FoodSearchEvent.Back -> onBack()
+            FoodSearchEvent.OpenPortionGuide -> onOpenPortionGuide()
+            FoodSearchEvent.Logged -> onLogged()
             is FoodSearchEvent.ShowMessage -> scope.launch { snackbar.showSnackbar(event.text.asString(context)) }
             FoodSearchEvent.LaunchScanner -> {
                 // Google code scanner: no camera permission needed, the image never leaves the phone.
@@ -229,6 +240,25 @@ fun FoodSearchScreen(
                             leadingIcon = { Icon(Icons.Rounded.PostAdd, contentDescription = null) },
                             modifier = Modifier.heightIn(min = 48.dp),
                         )
+                        AssistChip(
+                            onClick = { onAction(FoodSearchAction.OnPortionGuideClick) },
+                            label = { Text(stringResource(R.string.search_portion_guide), maxLines = 1) },
+                            leadingIcon = { Icon(Icons.Rounded.Straighten, contentDescription = null) },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
+                    }
+                }
+                if (state.query.isBlank() && state.category == null && state.savedMeals.isNotEmpty()) {
+                    item(key = "my-meals") {
+                        ListHeader(stringResource(R.string.search_my_meals))
+                        LazyRow(
+                            contentPadding = PaddingValues(horizontal = Space.gutter),
+                            horizontalArrangement = Arrangement.spacedBy(Space.sm),
+                        ) {
+                            items(state.savedMeals, key = { "m_" + it.id }) { m ->
+                                SavedMealCard(m) { onAction(FoodSearchAction.OnSavedMealClick(m.id)) }
+                            }
+                        }
                     }
                 }
                 if (state.query.isBlank() && state.category == null && state.recent.isNotEmpty()) {
@@ -266,8 +296,65 @@ fun FoodSearchScreen(
                 }
             }
         }
+        state.openMeal?.let { SavedMealDialog(it, state.meal, onAction) }
         SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter).padding(start = Space.lg, end = Space.lg, bottom = if (state.showBack) Space.lg else Space.navClearance))
     }
+}
+
+@Composable
+private fun SavedMealCard(meal: SavedMealUi, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.width(200.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        shape = MaterialTheme.shapes.large,
+    ) {
+        Column(Modifier.padding(Space.md)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Bookmark, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                Spacer(Modifier.width(Space.xs))
+                Text(meal.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            }
+            Spacer(Modifier.height(Space.xs))
+            Text(meal.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.heightIn(min = 32.dp))
+            Spacer(Modifier.height(Space.xs))
+            Text(stringResource(R.string.search_meal_kcal, Format.kcal(meal.kcal)), style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+@Composable
+private fun SavedMealDialog(meal: SavedMealUi, target: Meal, onAction: (FoodSearchAction) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onAction(FoodSearchAction.OnSavedMealDismiss) },
+        title = { Text(meal.name) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
+                meal.items.forEach { (label, kcal) ->
+                    Row {
+                        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                        Text(stringResource(R.string.search_meal_kcal, Format.kcal(kcal)), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
+                HorizontalDivider(Modifier.padding(vertical = Space.xs))
+                Row {
+                    Text(stringResource(R.string.search_meal_total), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.search_meal_kcal, Format.kcal(meal.kcal)), style = MaterialTheme.typography.titleSmall)
+                }
+                TextButton(onClick = { onAction(FoodSearchAction.OnDeleteSavedMeal) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.search_meal_delete), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onAction(FoodSearchAction.OnLogSavedMeal) }) {
+                Text(stringResource(R.string.search_meal_log, stringResource(mealLabel(target))))
+            }
+        },
+        dismissButton = { TextButton(onClick = { onAction(FoodSearchAction.OnSavedMealDismiss) }) { Text(stringResource(R.string.search_meal_cancel)) } },
+    )
 }
 
 @Composable

@@ -180,4 +180,42 @@
     <string name="detail_magnesium">Magnesium</string>
     <string name="detail_vitamin_d">Vitamin D</string>
     <string name="detail_vitamin_b12">Vitamin B12</string>
+    <string name="search_my_meals">My meals</string>
+    <string name="search_meal_kcal">%1$s kcal</string>
+    <string name="search_meal_total">Total</string>
+    <string name="search_meal_log">Log to %1$s</string>
+    <string name="search_meal_delete">Delete this saved meal</string>
+    <string name="search_meal_cancel">Cancel</string>
+    <string name="search_portion_guide">Portion guide</string>
+    <string name="detail_portion_guide">What\'s a portion?</string>
+    <string name="guide_title">Portion guide</string>
+    <string name="guide_intro">What each portion in Nivala means, so a roti or a katori is the same amount every time you log it.</string>
+    <string name="guide_roti">Roti, paratha and naan</string>
+    <string name="guide_roti_1">Medium roti: about 18 cm (7 inches) across, 55 g, about 136 kcal for chakki atta.</string>
+    <string name="guide_roti_2">Small roti: about 15 cm, roughly 0.7 of a medium one.</string>
+    <string name="guide_roti_3">Large tandoori roti: about 23 cm, 90 g.</string>
+    <string name="guide_roti_4">Paratha: about 95 g. Naan: about 120 g.</string>
+    <string name="guide_katori">Katori (bowl)</string>
+    <string name="guide_katori_1">1 katori of salan or daal = 150 g: a 200 ml katori about three quarters full.</string>
+    <string name="guide_katori_2">Filled to the brim it holds about 200 g, so log 1.3 katori.</string>
+    <string name="guide_katori_3">Pick the salan with the oil level you see: oil on top adds a lot.</string>
+    <string name="guide_plate">Plate of rice</string>
+    <string name="guide_plate_1">1 plate of rice or biryani = 250 to 300 g, about 2 cups of cooked rice.</string>
+    <string name="guide_plate_2">1 cup of cooked rice = 160 g.</string>
+    <string name="guide_plate_3">A heaped plate at a wedding can be twice that.</string>
+    <string name="guide_drinks">Cup and glass</string>
+    <string name="guide_drinks_1">1 cup of chai = 200 ml.</string>
+    <string name="guide_drinks_2">1 glass = 250 ml. A tall glass is about 300 ml.</string>
+    <string name="guide_drinks_3">Log sugar in chai separately, by the spoon.</string>
+    <string name="guide_spoons">Spoons</string>
+    <string name="guide_spoons_1">1 spoon = 5 ml (a teaspoon). 1 tablespoon = 15 ml = 3 spoons.</string>
+    <string name="guide_spoons_2">1 spoon of oil or ghee = about 4.5 g = 40 kcal.</string>
+    <string name="guide_spoons_3">1 spoon of sugar = about 4.2 g = 16 kcal.</string>
+    <string name="guide_spoons_4">Level spoons, not heaped: a heaped spoon can be twice as much.</string>
+    <string name="guide_hand">Using your hand</string>
+    <string name="guide_hand_1">Palm (no fingers), as thick as your palm: about 100 g of chicken, mutton or fish.</string>
+    <string name="guide_hand_2">A small handful of nuts: about 28 g.</string>
+    <string name="guide_hand_3">A closed fist: about 1 cup.</string>
+    <string name="guide_scale">Weigh it once</string>
+    <string name="guide_scale_body">A kitchen scale costs little. Weigh your usual roti, katori and plate once, and you will know your own portions from then on.</string>
 </resources>

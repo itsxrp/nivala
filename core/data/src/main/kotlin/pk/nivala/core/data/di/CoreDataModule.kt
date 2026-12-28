@@ -8,6 +8,8 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import pk.nivala.core.data.body.RoomBodyDataSource
 import pk.nivala.core.data.diary.RoomDiaryDataSource
+import pk.nivala.core.data.diary.RoomSavedMealDataSource
+import pk.nivala.core.domain.diary.SavedMealDataSource
 import pk.nivala.core.data.food.BundledCatalogue
 import pk.nivala.core.data.food.KtorOpenFoodFactsDataSource
 import pk.nivala.core.data.food.OfflineFirstFoodRepository
@@ -34,12 +36,14 @@ val coreDataModule = module {
     }
     single { get<NivalaDatabase>().foodDao }
     single { get<NivalaDatabase>().diaryDao }
+    single { get<NivalaDatabase>().savedMealDao }
     single { HttpClientFactory.create(OkHttp.create()) }
 
     single { BundledCatalogue(androidContext(), get()) }
     single { KtorOpenFoodFactsDataSource(get()) }
     single<FoodRepository> { OfflineFirstFoodRepository(get(), get(), get()) }
     single<DiaryDataSource> { RoomDiaryDataSource(get()) }
+    single<SavedMealDataSource> { RoomSavedMealDataSource(get()) }
     single<BodyDataSource> { RoomBodyDataSource(get()) }
     single<ProfileDataSource> { DataStoreProfileDataSource(androidContext().profileStore) }
     single<SettingsDataSource> { DataStoreSettingsDataSource(androidContext().settingsStore) }

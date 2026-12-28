@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import pk.nivala.feature.food.presentation.editor.FoodEditorRoot
+import pk.nivala.feature.food.presentation.guide.PortionGuideScreen
 import pk.nivala.feature.food.presentation.editor.FoodEditorViewModel
 import pk.nivala.feature.food.presentation.detail.FoodDetailRoot
 import pk.nivala.feature.food.presentation.detail.FoodDetailViewModel
@@ -38,12 +39,17 @@ data class FoodEditorRoute(
     val scan: Boolean = false,
 )
 
+/** What a roti, katori or spoon means in grams. */
+@Serializable
+data object PortionGuideRoute
+
 interface FoodNavigator {
     fun openDetail(foodId: String, meal: String, date: String)
     fun openQuickAdd(meal: String, date: String)
     fun openCustomFood(barcode: String?, name: String?, meal: String, date: String)
     fun openScanLabel(meal: String, date: String)
     fun openEditor(foodId: String, meal: String?, date: String?)
+    fun openPortionGuide()
 
     /** A food was saved: show it, ready to log, in place of the editor (and of the old detail, after an edit). */
     fun foodSaved(foodId: String, meal: String?, date: String?, wasEdit: Boolean)
@@ -61,13 +67,18 @@ fun NavGraphBuilder.foodGraph(navigator: FoodNavigator) {
             onOpenCustomFood = navigator::openCustomFood,
             onOpenScanLabel = navigator::openScanLabel,
             onBack = navigator::back,
+            onLogged = navigator::logged,
+            onOpenPortionGuide = navigator::openPortionGuide,
         )
     }
     composable<FoodDetailRoute> {
-        FoodDetailRoot(onLogged = navigator::logged, onBack = navigator::back, onEdit = navigator::openEditor)
+        FoodDetailRoot(onLogged = navigator::logged, onBack = navigator::back, onEdit = navigator::openEditor, onOpenPortionGuide = navigator::openPortionGuide)
     }
     composable<QuickAddRoute> {
         QuickAddRoot(onLogged = navigator::logged, onBack = navigator::back)
+    }
+    composable<PortionGuideRoute> {
+        PortionGuideScreen(onBack = navigator::back)
     }
     composable<FoodEditorRoute> {
         FoodEditorRoot(onSaved = navigator::foodSaved, onBack = navigator::back)

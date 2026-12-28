@@ -66,6 +66,14 @@
     <string name="today_edit_carbs">Carbs g</string>
     <string name="today_edit_fat">Fat g</string>
     <string name="today_edited">Updated %1$s</string>
+    <string name="today_save_meal">Save %1$s as one of your meals</string>
+    <string name="today_save_meal_title">Save as a meal</string>
+    <string name="today_save_meal_name">Name</string>
+    <string name="today_meal_saved">Saved “%1$s”. Find it under My meals when you add food.</string>
+    <plurals name="today_save_meal_body">
+        <item quantity="one">%1$d food, %2$s kcal. Log it again later in one tap, from My meals in Add food.</item>
+        <item quantity="other">%1$d foods, %2$s kcal. Log them all again later in one tap, from My meals in Add food.</item>
+    </plurals>
     <string name="today_removed">Removed %1$s</string>
     <string name="today_undo">Undo</string>
     <string name="today_repeat_yesterday">Same as yesterday · %1$s kcal</string>

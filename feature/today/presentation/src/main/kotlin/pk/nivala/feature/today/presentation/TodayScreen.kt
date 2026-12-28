@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.WbTwilight
 import androidx.compose.material3.AlertDialog
@@ -157,6 +158,10 @@ fun TodayRoot(
                 snackbar.currentSnackbarData?.dismiss()
                 snackbar.showSnackbar(context.getString(R.string.today_edited, event.name))
             }
+            is TodayEvent.ShowMealSaved -> scope.launch {
+                snackbar.currentSnackbarData?.dismiss()
+                snackbar.showSnackbar(context.getString(R.string.today_meal_saved, event.name))
+            }
             is TodayEvent.ShowCopied -> scope.launch {
                 snackbar.currentSnackbarData?.dismiss()
                 snackbar.showSnackbar(context.resources.getQuantityString(R.plurals.today_copied, event.count, event.count))
@@ -202,6 +207,7 @@ fun TodayScreen(
     state.selectedEntry?.let { EntryDialog(it, onAction) }
     state.editingEntry?.let { EditEntryDialog(it, onAction) }
     if (state.isWeightDialogOpen) WeightDialog(state, onAction)
+    state.savingMeal?.let { SaveMealDialog(it, onAction) }
     if (state.isDatePickerOpen) DateDialog(state.date, onAction)
 }
 
@@ -684,6 +690,11 @@ private fun MealSection(meal: MealUi, isToday: Boolean, showUrdu: Boolean, onAct
                     )
                 }
             }
+            if (meal.entries.isNotEmpty()) {
+                IconButton(onClick = { onAction(TodayAction.OnSaveMealClick(meal.meal)) }) {
+                    Icon(Icons.Rounded.BookmarkAdd, stringResource(R.string.today_save_meal, name), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
             IconButton(onClick = { onAction(TodayAction.OnAddFoodClick(meal.meal)) }) {
                 Icon(Icons.Rounded.Add, stringResource(R.string.today_add_to, name), tint = MaterialTheme.colorScheme.primary)
             }
@@ -960,6 +971,36 @@ private fun NumberField(value: String, label: Int, onChange: (String) -> Unit, m
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
         modifier = modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun SaveMealDialog(form: SaveMealUi, onAction: (TodayAction) -> Unit) {
+    AlertDialog(
+        onDismissRequest = { onAction(TodayAction.OnSaveMealDismiss) },
+        icon = { Icon(Icons.Rounded.BookmarkAdd, contentDescription = null) },
+        title = { Text(stringResource(R.string.today_save_meal_title)) },
+        text = {
+            Column {
+                Text(
+                    pluralStringResource(R.plurals.today_save_meal_body, form.itemCount, form.itemCount, Format.kcal(form.kcal)),
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Spacer(Modifier.height(Space.md))
+                OutlinedTextField(
+                    value = form.name,
+                    onValueChange = { onAction(TodayAction.OnSaveMealNameChange(it)) },
+                    label = { Text(stringResource(R.string.today_save_meal_name)) },
+                    singleLine = true,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onAction(TodayAction.OnSaveMealConfirm) }, enabled = form.name.isNotBlank()) {
+                Text(stringResource(R.string.today_save))
+            }
+        },
+        dismissButton = { TextButton(onClick = { onAction(TodayAction.OnSaveMealDismiss) }) { Text(stringResource(R.string.today_cancel)) } },
     )
 }
 

@@ -83,6 +83,7 @@ fun FoodDetailRoot(
     onLogged: () -> Unit,
     onBack: () -> Unit,
     onEdit: (foodId: String, meal: String?, date: String?) -> Unit,
+    onOpenPortionGuide: () -> Unit,
     viewModel: FoodDetailViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -90,6 +91,7 @@ fun FoodDetailRoot(
         when (event) {
             FoodDetailEvent.Logged -> onLogged()
             FoodDetailEvent.Back -> onBack()
+            FoodDetailEvent.OpenPortionGuide -> onOpenPortionGuide()
             is FoodDetailEvent.OpenEditor -> onEdit(event.foodId, event.meal, event.date)
         }
     }
@@ -145,8 +147,12 @@ fun FoodDetailScreen(state: FoodDetailState, onAction: (FoodDetailAction) -> Uni
             }
             PortionSummary(state.portion, state.grams)
             NivalaCard(Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.detail_portion), style = MaterialTheme.typography.titleSmall)
-                Spacer(Modifier.height(Space.sm))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.detail_portion), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    TextButton(onClick = { onAction(FoodDetailAction.OnPortionGuideClick) }) {
+                        Text(stringResource(R.string.detail_portion_guide))
+                    }
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     food.servings.forEachIndexed { i, serving ->
                         FilterChip(

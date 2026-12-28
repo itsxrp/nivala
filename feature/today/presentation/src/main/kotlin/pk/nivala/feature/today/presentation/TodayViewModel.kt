@@ -18,6 +18,8 @@ import pk.nivala.core.domain.body.WeightEntry
 import pk.nivala.core.domain.diary.DiaryDataSource
 import pk.nivala.core.domain.diary.LogEntry
 import pk.nivala.core.domain.diary.Meal
+import pk.nivala.core.domain.diary.SavedMeal
+import pk.nivala.core.domain.diary.SavedMealDataSource
 import pk.nivala.core.domain.food.Accuracy
 import pk.nivala.core.domain.food.sum
 import pk.nivala.core.domain.nutrition.DailyPlan
@@ -44,6 +46,7 @@ class TodayViewModel(
     private val body: BodyDataSource,
     profiles: ProfileDataSource,
     settings: SettingsDataSource,
+    private val savedMeals: SavedMealDataSource,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(TodayState())
@@ -188,6 +191,15 @@ class TodayViewModel(
             }
             TodayAction.OnSaveWeight -> saveWeight()
             TodayAction.OnWeightDismiss -> _state.update { it.copy(isWeightDialogOpen = false) }
+            is TodayAction.OnSaveMealClick -> {
+                val items = entries.filter { it.meal == action.meal }
+                if (items.isNotEmpty()) _state.update {
+                    it.copy(savingMeal = SaveMealUi(action.meal, defaultMealName(action.meal), items.size, items.sumOf { e -> e.nutrients.kcal }.roundToInt()))
+                }
+            }
+            is TodayAction.OnSaveMealNameChange -> _state.update { s -> s.copy(savingMeal = s.savingMeal?.copy(name = action.name.take(40))) }
+            TodayAction.OnSaveMealConfirm -> saveMeal()
+            TodayAction.OnSaveMealDismiss -> _state.update { it.copy(savingMeal = null) }
         }
     }
 
@@ -295,6 +307,25 @@ class TodayViewModel(
         val kg = _state.value.weightInput.toDoubleOrNull()?.takeIf { it in 30.0..300.0 } ?: return
         _state.update { it.copy(isWeightDialogOpen = false) }
         viewModelScope.launch { body.setWeight(WeightEntry(LocalDate.now(), kg)) }
+    }
+
+    private fun defaultMealName(meal: Meal): String = when (meal) {
+        Meal.BREAKFAST -> "My breakfast"
+        Meal.LUNCH -> "My lunch"
+        Meal.SNACK -> "My evening snack"
+        Meal.DINNER -> "My dinner"
+    }
+
+    private fun saveMeal() {
+        val form = _state.value.savingMeal ?: return
+        val name = form.name.trim().ifEmpty { defaultMealName(form.meal) }
+        val items = entries.filter { it.meal == form.meal }
+        _state.update { it.copy(savingMeal = null) }
+        if (items.isEmpty()) return
+        viewModelScope.launch {
+            savedMeals.save(SavedMeal.from(name, items, System.currentTimeMillis()))
+            _events.send(TodayEvent.ShowMealSaved(name))
+        }
     }
 
     /** The meal for "log now": by the clock, and by what is already logged today. */

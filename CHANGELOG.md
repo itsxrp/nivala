@@ -15,6 +15,8 @@ This file lists every release, newest first. Version numbers follow [Semantic Ve
 - **What you ate** (Progress): this week, last week, the last 7 or 30 days, or any days you choose. Totals and daily averages against your budget, the estimated energy balance, a bar per day, the protein/carbs/fat split, fibre, sugar, added sugar, saturated fat and sodium against their limits, *What stood out*, and the foods each one came from (with how often you logged them and their share).
 - **Omelette:** plain (eggs and 1 tsp oil) and with a little onion, as 1-, 2- or 3-egg servings. Search also finds *omelet, omelete, omlet, amlet*.
 - **Smarter meal pick:** the + button picks the meal by the time, using Pakistani mealtimes: breakfast until noon (and until 1 pm if you haven't logged breakfast yet), lunch until 4 pm, evening snack until 7:30 pm, then dinner.
+- **Saved meals:** tap the bookmark on a meal in Today to save it (for example chai, 2 roti and an omelette) under a name. It appears under *My meals* in Add food: tap it to see what's in it, then log it all at once to any meal. You can delete saved meals there too.
+- **Portion guide:** what a roti (small, medium, large), a katori, a plate of rice, a cup and a glass, a spoon and a tablespoon, and hand portions mean in grams and calories. Open it from Add food or from *What's a portion?* on any food.
 
 ### Fixed
 - **Pack scanning in the release app:** every photo failed with "Couldn't read that photo" because the code shrinker removed parts of the text recognizer. Scanning works again.

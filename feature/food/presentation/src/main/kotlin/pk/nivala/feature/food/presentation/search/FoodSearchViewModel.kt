@@ -21,6 +21,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import pk.nivala.core.domain.diary.DiaryDataSource
 import pk.nivala.core.domain.diary.Meal
+import pk.nivala.core.domain.diary.SavedMeal
+import pk.nivala.core.domain.diary.SavedMealDataSource
+import kotlin.math.roundToInt
 import pk.nivala.core.domain.food.FoodRepository
 import pk.nivala.core.domain.settings.SettingsDataSource
 import pk.nivala.core.domain.util.Result
@@ -34,6 +37,16 @@ import pk.nivala.feature.food.presentation.toFoodRowUi
 
 data class CategoryUi(val key: String, val count: Int)
 
+/** A saved set meal, as the "My meals" row shows it. */
+data class SavedMealUi(
+    val id: Long,
+    val name: String,
+    val kcal: Int,
+    /** "Chai · Roti × 2 · Omelette" */
+    val summary: String,
+    val items: List<Pair<String, Int>>,
+)
+
 @Stable
 data class FoodSearchState(
     val query: String = "",
@@ -46,6 +59,9 @@ data class FoodSearchState(
     val isLookingUp: Boolean = false,
     val isLoading: Boolean = true,
     val showUrdu: Boolean = false,
+    val savedMeals: List<SavedMealUi> = emptyList(),
+    /** The saved meal whose "log it?" dialog is open. */
+    val openMeal: SavedMealUi? = null,
 )
 
 sealed interface FoodSearchAction {
@@ -57,10 +73,15 @@ sealed interface FoodSearchAction {
     data class OnBarcodeScanned(val code: String) : FoodSearchAction
     data object OnScanUnavailable : FoodSearchAction
     data object OnQuickAddClick : FoodSearchAction
+    data object OnPortionGuideClick : FoodSearchAction
     data object OnCreateFoodClick : FoodSearchAction
     data object OnScanLabelClick : FoodSearchAction
     data class OnCreateFromBarcode(val barcode: String) : FoodSearchAction
     data object OnBackClick : FoodSearchAction
+    data class OnSavedMealClick(val id: Long) : FoodSearchAction
+    data object OnLogSavedMeal : FoodSearchAction
+    data object OnDeleteSavedMeal : FoodSearchAction
+    data object OnSavedMealDismiss : FoodSearchAction
 }
 
 sealed interface FoodSearchEvent {
@@ -73,15 +94,20 @@ sealed interface FoodSearchEvent {
     data object LaunchScanner : FoodSearchEvent
     data class ShowMessage(val text: UiText) : FoodSearchEvent
     data object Back : FoodSearchEvent
+    data object OpenPortionGuide : FoodSearchEvent
+    data object Logged : FoodSearchEvent
 }
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class FoodSearchViewModel(
     savedStateHandle: SavedStateHandle,
     private val foods: FoodRepository,
-    diary: DiaryDataSource,
+    private val diary: DiaryDataSource,
     settings: SettingsDataSource,
+    private val savedMealSource: SavedMealDataSource,
 ) : ViewModel() {
+
+    private var savedMeals: List<SavedMeal> = emptyList()
 
     private val route = savedStateHandle.toRoute<FoodSearchRoute>()
     private var target = LogTarget.from(route.meal, route.date)
@@ -108,6 +134,12 @@ class FoodSearchViewModel(
             .launchIn(viewModelScope)
         settings.observeSettings()
             .onEach { s -> _state.update { it.copy(showUrdu = s.showUrdu) } }
+            .launchIn(viewModelScope)
+        savedMealSource.observeAll()
+            .onEach { list ->
+                savedMeals = list
+                _state.update { it.copy(savedMeals = list.map { m -> m.toUi() }) }
+            }
             .launchIn(viewModelScope)
         diary.observeRecentFoodIds(8)
             .map { ids -> ids.mapNotNull { foods.getFood(it) } }
@@ -145,6 +177,22 @@ class FoodSearchViewModel(
                 send(FoodSearchEvent.OpenCustomFood(action.barcode, null, target.meal.name, target.date.toString()))
             FoodSearchAction.OnScanLabelClick -> send(FoodSearchEvent.OpenScanLabel(target.meal.name, target.date.toString()))
             FoodSearchAction.OnBackClick -> send(FoodSearchEvent.Back)
+            FoodSearchAction.OnPortionGuideClick -> send(FoodSearchEvent.OpenPortionGuide)
+            is FoodSearchAction.OnSavedMealClick -> _state.update { s -> s.copy(openMeal = s.savedMeals.firstOrNull { it.id == action.id }) }
+            FoodSearchAction.OnSavedMealDismiss -> _state.update { it.copy(openMeal = null) }
+            FoodSearchAction.OnDeleteSavedMeal -> {
+                val id = _state.value.openMeal?.id ?: return
+                _state.update { it.copy(openMeal = null) }
+                viewModelScope.launch { savedMealSource.delete(id) }
+            }
+            FoodSearchAction.OnLogSavedMeal -> {
+                val meal = savedMeals.firstOrNull { it.id == _state.value.openMeal?.id } ?: return
+                _state.update { it.copy(openMeal = null) }
+                viewModelScope.launch {
+                    meal.toEntries(target.date, target.meal, System.currentTimeMillis()).forEach { diary.add(it) }
+                    _events.send(FoodSearchEvent.Logged)
+                }
+            }
         }
     }
 
@@ -165,6 +213,17 @@ class FoodSearchViewModel(
             }
             _state.update { it.copy(isLookingUp = false) }
         }
+    }
+
+    private fun SavedMeal.toUi(): SavedMealUi {
+        val grouped = items.groupBy { it.name }.map { (name, list) -> name to list.size }
+        return SavedMealUi(
+            id = id,
+            name = name,
+            kcal = nutrients.kcal.roundToInt(),
+            summary = grouped.joinToString(" · ") { (n, c) -> if (c > 1) "$n × $c" else n },
+            items = items.map { it.name + " · " + it.portionLabel to it.nutrients.kcal.roundToInt() },
+        )
     }
 
     private fun send(event: FoodSearchEvent) {

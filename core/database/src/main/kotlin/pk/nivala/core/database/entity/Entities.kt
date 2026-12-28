@@ -1,7 +1,10 @@
 package pk.nivala.core.database.entity
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Relation
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
@@ -94,3 +97,48 @@ data class MetaEntity(@PrimaryKey val key: String, val value: String)
 data class DayIntakeRow(val date: String, val kcal: Double, val entries: Int)
 
 data class CategoryCountRow(val category: String, val count: Int)
+
+@Entity(tableName = "saved_meals")
+data class SavedMealEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val createdAt: Long,
+)
+
+@Entity(
+    tableName = "saved_meal_items",
+    foreignKeys = [ForeignKey(entity = SavedMealEntity::class, parentColumns = ["id"], childColumns = ["mealId"], onDelete = ForeignKey.CASCADE)],
+    indices = [Index("mealId")],
+)
+data class SavedMealItemEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val mealId: Long,
+    val position: Int,
+    val foodId: String?,
+    val name: String,
+    val grams: Double?,
+    val portionLabel: String,
+    val fatLevel: String,
+    val kcal: Double,
+    val protein: Double,
+    val carbs: Double,
+    val fat: Double,
+    val fiber: Double?,
+    val sugar: Double?,
+    val sodiumMg: Double?,
+    val satFat: Double?,
+    val addedSugar: Double?,
+    val calciumMg: Double?,
+    val ironMg: Double?,
+    val potassiumMg: Double?,
+    val magnesiumMg: Double?,
+    val vitaminDMcg: Double?,
+    val vitaminB12Mcg: Double?,
+    val cholesterolMg: Double?,
+    val accuracy: String,
+)
+
+data class SavedMealWithItems(
+    @Embedded val meal: SavedMealEntity,
+    @Relation(parentColumn = "id", entityColumn = "mealId") val items: List<SavedMealItemEntity>,
+)

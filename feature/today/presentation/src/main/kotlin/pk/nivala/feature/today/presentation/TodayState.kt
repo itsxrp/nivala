@@ -40,6 +40,9 @@ data class EntryEditUi(
     val isValid: Boolean get() = (kcal.toDoubleOrNull() ?: -1.0) >= 0 && (grams == null || (grams.toDoubleOrNull() ?: 0.0) > 0)
 }
 
+/** The "save this meal" dialog: the meal's foods under a name the user picks. */
+data class SaveMealUi(val meal: Meal, val name: String, val itemCount: Int, val kcal: Int)
+
 /** One day in the week strip. */
 data class DayUi(val date: LocalDate, val hasLog: Boolean, val isFuture: Boolean)
 
@@ -99,6 +102,7 @@ data class TodayState(
     val weekIntake: List<DayIntake> = emptyList(),
     /** Estimated burn up to now when [date] is today; the whole day's burn otherwise. */
     val burnedKcal: Int = 0,
+    val savingMeal: SaveMealUi? = null,
 ) {
     /** Estimated burn minus the fixed budget: what the plan aims for each day. */
     val plannedDeficitKcal: Int get() = EnergyBalance.plannedDailyDeficit(maintenanceKcal, goalKcal)
@@ -144,6 +148,10 @@ sealed interface TodayAction {
     data class OnWeightInputChange(val value: String) : TodayAction
     data object OnSaveWeight : TodayAction
     data object OnWeightDismiss : TodayAction
+    data class OnSaveMealClick(val meal: Meal) : TodayAction
+    data class OnSaveMealNameChange(val name: String) : TodayAction
+    data object OnSaveMealConfirm : TodayAction
+    data object OnSaveMealDismiss : TodayAction
 }
 
 sealed interface TodayEvent {
@@ -152,4 +160,5 @@ sealed interface TodayEvent {
     data class ShowUndo(val name: String) : TodayEvent
     data class ShowCopied(val count: Int) : TodayEvent
     data class ShowEdited(val name: String) : TodayEvent
+    data class ShowMealSaved(val name: String) : TodayEvent
 }
