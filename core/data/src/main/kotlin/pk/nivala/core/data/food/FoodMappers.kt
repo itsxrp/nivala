@@ -14,7 +14,7 @@ private const val FIELD = "|"
 internal fun rankOf(id: String, source: String): Int = when {
     source == "CUSTOM" -> 0
     source == "RECIPE" -> 0
-    id.startsWith("g_") -> 1
+    id.startsWith("g_") || id.startsWith("b_") -> 1 // generic foods and chain menu items
     source == "OFF" || source == "COMMUNITY" -> 2
     else -> 3 // raw ingredients
 }

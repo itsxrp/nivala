@@ -51,7 +51,16 @@ chicken_breast,chicken_breast_cooked,Chicken Breast (grilled / boiled),چکن ب
 tuna,tuna_canned,Tuna (canned in water),ٹونا,salan,1/2 can|80;1 can|165
 ice_cream_scoop,ice_cream,Ice Cream (vanilla),آئس کریم,meetha,1 scoop|66;1 cup|132
 dark_choc,dark_chocolate,Dark Chocolate 70-85%,ڈارک چاکلیٹ,meetha,1 square|10;1/4 bar|25
-chicken_broast,chicken_fried_batter,Chicken Broast (fried chicken),چکن بروسٹ,bbq,1 piece (leg or thigh)|120;1 piece (breast)|160;quarter (2 pieces)|280
+chicken_broast,chicken_fried_batter,Chicken Broast (fried chicken),چکن بروسٹ,fast_food,1 piece (leg or thigh)|120;1 piece (breast)|160;quarter (2 pieces)|280
 green_tea_cup,green_tea,Green Tea (sabz chai) no sugar,سبز چائے,drinks,1 cup|200
 black_coffee,coffee_brewed,Black Coffee (no sugar),بلیک کافی,drinks,1 cup|240
 cornflakes_dry,cornflakes,Cornflakes (dry),کارن فلیکس,nashta,1 bowl|30;1 cup|28
+ff_fries,@170698,French Fries (fast food),,fast_food,Small|71;Medium|117;Large|154
+ff_nuggets,@170718,Chicken Nuggets (fast food),,fast_food,4 pieces|64;6 pieces|96;9 pieces|144
+ff_onion_rings,@170697,Onion Rings (fast food),,fast_food,6 rings|39;Regular|117
+ff_chicken_tenders,@173321,Chicken Tenders / Strips (fast food),,fast_food,1 strip|30;3 strips|90;5 strips|150
+ff_fried_chicken_breast,@170756,Fried Chicken Breast piece (fast food),,fast_food,1 breast piece|203
+ff_fried_chicken_drumstick,@170757,Fried Chicken Drumstick (fast food),,fast_food,1 drumstick|75
+ff_fried_chicken_thigh,@170359,Fried Chicken Thigh (fast food),,fast_food,1 thigh|136
+ff_fried_chicken_wing,@170360,Fried Chicken Wing (fast food),,fast_food,1 wing|58;6 wings|348
+ff_cheese_pizza,@170317,Cheese Pizza slice,,fast_food,1 slice (small pizza)|70;1 slice (large pizza)|110

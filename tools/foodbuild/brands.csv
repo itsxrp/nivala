@@ -1,0 +1,46 @@
+key,fdc,brand,name,servings
+mcd_big_mac,170720,McDonald's,McDonald's Big Mac,1 burger|219
+mcd_cheeseburger,170320,McDonald's,McDonald's Cheeseburger,1 burger|119
+mcd_hamburger,170717,McDonald's,McDonald's Hamburger,1 burger|95
+mcd_double_cheeseburger,172065,McDonald's,McDonald's Double Cheeseburger,1 burger|155
+mcd_quarter_pounder,170321,McDonald's,McDonald's Quarter Pounder,1 burger|171
+mcd_quarter_pounder_cheese,170719,McDonald's,McDonald's Quarter Pounder with Cheese,1 burger|199
+mcd_mcchicken,173305,McDonald's,McDonald's McChicken,1 burger|131
+mcd_nuggets,173297,McDonald's,McDonald's Chicken McNuggets,4 pieces|64;6 pieces|95;10 pieces|159
+mcd_filet_o_fish,170319,McDonald's,McDonald's Filet-O-Fish,1 burger|134
+mcd_fries,170721,McDonald's,McDonald's French Fries,Small|71;Medium|117;Large|154
+mcd_hash_brown,173298,McDonald's,McDonald's Hash Brown,1 hash brown|53
+mcd_mcflurry_oreo,173304,McDonald's,McDonald's McFlurry Oreo,Regular|337
+mcd_hot_fudge_sundae,173302,McDonald's,McDonald's Hot Fudge Sundae,1 sundae|179
+mcd_egg_mcmuffin,173307,McDonald's,McDonald's Egg McMuffin,1 muffin|126
+kfc_original_breast,170744,KFC,KFC Original Recipe Chicken Breast,1 breast piece|212
+kfc_original_drumstick,170745,KFC,KFC Original Recipe Drumstick,1 drumstick|75
+kfc_original_thigh,170346,KFC,KFC Original Recipe Thigh,1 thigh|135
+kfc_original_wing,170347,KFC,KFC Original Recipe Wing,1 wing|60
+kfc_crispy_breast,170348,KFC,KFC Extra Crispy (Hot & Crispy) Breast,1 breast piece|212
+kfc_crispy_drumstick,170349,KFC,KFC Extra Crispy (Hot & Crispy) Drumstick,1 drumstick|81
+kfc_crispy_thigh,170746,KFC,KFC Extra Crispy (Hot & Crispy) Thigh,1 thigh|152
+kfc_crispy_wing,170747,KFC,KFC Extra Crispy (Hot & Crispy) Wing,1 wing|68
+kfc_strips,170341,KFC,KFC Crispy Strips,1 strip|47;3 strips|141
+kfc_popcorn,170737,KFC,KFC Popcorn Chicken,10 pieces|56;Regular box|112
+kfc_coleslaw,170340,KFC,KFC Coleslaw,1 regular cup|112
+pizzahut_cheese_pan_12,172041,Pizza Hut,Pizza Hut Cheese Pizza Pan 12 inch,1 slice|100;Whole pizza|728
+pizzahut_cheese_handtossed_12,172040,Pizza Hut,Pizza Hut Cheese Pizza Hand-Tossed 12 inch,1 slice|96;Whole pizza|738
+pizzahut_pepperoni_12,173279,Pizza Hut,Pizza Hut Pepperoni Pizza Hand-Tossed 12 inch,1 slice|96;Whole pizza|744
+pizzahut_super_supreme_12,173281,Pizza Hut,Pizza Hut Super Supreme Pizza Pan 12 inch,1 slice|127;Whole pizza|1107
+pizzahut_cheese_pan_14,173291,Pizza Hut,Pizza Hut Cheese Pizza Pan 14 inch,1 slice|112;Whole pizza|897
+pizzahut_stuffed_crust_14,170774,Pizza Hut,Pizza Hut Cheese Pizza Stuffed Crust 14 inch,1 slice|117;Whole pizza|937
+dominos_cheese_14,173282,Domino's,Domino's Cheese Pizza Hand-Tossed 14 inch,1 slice|108;Whole pizza|865
+dominos_pepperoni_14,172044,Domino's,Domino's Pepperoni Pizza Hand-Tossed 14 inch,1 slice|113;Whole pizza|907
+dominos_extravaganzza_14,172046,Domino's,Domino's ExtravaganZZa Pizza 14 inch,1 slice|151;Whole pizza|1224
+bk_fries,170327,Burger King,Burger King French Fries,Small|74;Medium|117;Large|160
+bk_hamburger,170328,Burger King,Burger King Hamburger,1 burger|99
+bk_cheeseburger,170329,Burger King,Burger King Cheeseburger,1 burger|133
+bk_chicken_sandwich,170331,Burger King,Burger King Original Chicken Sandwich,1 sandwich|199
+bk_fish_sandwich,170330,Burger King,Burger King Fish Sandwich,1 sandwich|220
+subway_club,170307,Subway,Subway Club Sub (white bread),6 inch|207;Footlong|413
+subway_chicken,170314,Subway,Subway Oven Roasted Chicken Sub (white bread),6 inch|198;Footlong|396
+subway_tuna,170316,Subway,Subway Tuna Sub (white bread),6 inch|237;Footlong|474
+subway_steak_cheese,170310,Subway,Subway Steak & Cheese Sub (white bread),6 inch|201;Footlong|401
+popeyes_strips,170338,Popeyes,Popeyes Spicy Chicken Strips,1 strip|53;3 strips|159
+popeyes_breast,170353,Popeyes,Popeyes Mild Chicken Breast,1 breast piece|194

@@ -2025,7 +2025,7 @@
    "key": "chicken_shawarma",
    "name": "Chicken Shawarma",
    "urdu": "چکن شوارما",
-   "cat": "snacks",
+   "cat": "fast_food",
    "cooked_g": 225,
    "ingredients": {
     "pita": 70,
@@ -2723,7 +2723,7 @@
    "key": "zinger_burger",
    "name": "Zinger Burger",
    "urdu": "زنگر برگر",
-   "cat": "snacks",
+   "cat": "fast_food",
    "cooked_g": 205,
    "ingredients": {
     "bun": 70,
@@ -2743,7 +2743,7 @@
    "key": "chicken_paratha_roll",
    "name": "Chicken Paratha Roll",
    "urdu": "چکن پراٹھا رول",
-   "cat": "snacks",
+   "cat": "fast_food",
    "cooked_g": 205,
    "ingredients": {
     "atta": 60,
@@ -2766,7 +2766,7 @@
    "key": "club_sandwich",
    "name": "Club Sandwich",
    "urdu": "کلب سینڈوچ",
-   "cat": "snacks",
+   "cat": "fast_food",
    "cooked_g": 255,
    "ingredients": {
     "bread_white": 75,
@@ -3112,6 +3112,208 @@
     {
      "label": "1 bowl",
      "g": 295
+    }
+   ]
+  },
+  {
+   "key": "chicken_samosa",
+   "name": "Chicken Samosa",
+   "urdu": "چکن سموسہ",
+   "cat": "snacks",
+   "cooked_g": 75,
+   "ingredients": {
+    "maida": 25,
+    "chicken": 30,
+    "onion": 10,
+    "oil": 12
+   },
+   "servings": [
+    {
+     "label": "1 samosa",
+     "g": 75
+    }
+   ],
+   "_note": "Fried: counts only the oil the samosa keeps."
+  },
+  {
+   "key": "anda_shami_burger",
+   "name": "Anda Shami Burger (egg and shami kabab)",
+   "urdu": "انڈا شامی برگر",
+   "cat": "fast_food",
+   "cooked_g": 195,
+   "ingredients": {
+    "bun": 70,
+    "beef_lean": 25,
+    "chana_dry": 8,
+    "egg": 50,
+    "oil": 8,
+    "onion": 10,
+    "cabbage": 15,
+    "ketchup": 10
+   },
+   "servings": [
+    {
+     "label": "1 burger",
+     "g": 195
+    }
+   ],
+   "_note": "Street-style bun with a shami kabab, a fried egg, cabbage, onion and ketchup."
+  },
+  {
+   "key": "bun_kabab",
+   "name": "Bun Kabab (shami, no egg)",
+   "urdu": "بن کباب",
+   "cat": "fast_food",
+   "cooked_g": 150,
+   "ingredients": {
+    "bun": 70,
+    "beef_lean": 25,
+    "chana_dry": 8,
+    "oil": 6,
+    "onion": 10,
+    "cabbage": 15,
+    "ketchup": 10
+   },
+   "servings": [
+    {
+     "label": "1 bun kabab",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "key": "egg_burger",
+   "name": "Anda Burger (egg burger)",
+   "urdu": "انڈا برگر",
+   "cat": "fast_food",
+   "cooked_g": 165,
+   "ingredients": {
+    "bun": 70,
+    "egg": 50,
+    "oil": 5,
+    "mayo": 10,
+    "ketchup": 10,
+    "cabbage": 15,
+    "cucumber": 10
+   },
+   "servings": [
+    {
+     "label": "1 burger",
+     "g": 165
+    }
+   ],
+   "_note": "Bun with a fried egg, mayo, ketchup, cabbage and cucumber."
+  },
+  {
+   "key": "beef_burger",
+   "name": "Beef Burger",
+   "urdu": "بیف برگر",
+   "cat": "fast_food",
+   "cooked_g": 190,
+   "ingredients": {
+    "bun": 70,
+    "qeema_beef": 100,
+    "mayo": 10,
+    "lettuce": 15,
+    "tomato": 15,
+    "onion": 10
+   },
+   "servings": [
+    {
+     "label": "1 burger",
+     "g": 190
+    }
+   ],
+   "_note": "100 g raw mince patty, which cooks down to about 70 g."
+  },
+  {
+   "key": "beef_cheese_burger",
+   "name": "Beef Cheese Burger",
+   "urdu": "چیز برگر",
+   "cat": "fast_food",
+   "cooked_g": 210,
+   "ingredients": {
+    "bun": 70,
+    "qeema_beef": 100,
+    "cheese_slice": 20,
+    "mayo": 10,
+    "lettuce": 15,
+    "tomato": 15,
+    "onion": 10
+   },
+   "servings": [
+    {
+     "label": "1 burger",
+     "g": 210
+    }
+   ]
+  },
+  {
+   "key": "chicken_patty_burger",
+   "name": "Chicken Patty Burger",
+   "urdu": "چکن برگر",
+   "cat": "fast_food",
+   "cooked_g": 180,
+   "ingredients": {
+    "bun": 70,
+    "chicken_patty": 80,
+    "mayo": 15,
+    "lettuce": 15
+   },
+   "servings": [
+    {
+     "label": "1 burger",
+     "g": 180
+    }
+   ],
+   "_note": "Breaded chicken patty, mayo and lettuce."
+  },
+  {
+   "key": "chicken_tikka_pizza",
+   "name": "Chicken Tikka / Fajita Pizza",
+   "urdu": "چکن پیزا",
+   "cat": "fast_food",
+   "cooked_g": 615,
+   "ingredients": {
+    "maida": 200,
+    "oil": 15,
+    "mozzarella": 120,
+    "chicken": 120,
+    "capsicum": 30,
+    "onion": 30,
+    "tomato": 60
+   },
+   "servings": [
+    {
+     "label": "1 slice (medium pizza)",
+     "g": 77
+    },
+    {
+     "label": "1 slice (large pizza)",
+     "g": 110
+    },
+    {
+     "label": "Medium pizza (8 slices)",
+     "g": 615
+    }
+   ]
+  },
+  {
+   "key": "chicken_hot_dog",
+   "name": "Chicken Hot Dog",
+   "urdu": "ہاٹ ڈاگ",
+   "cat": "fast_food",
+   "cooked_g": 130,
+   "ingredients": {
+    "bun": 60,
+    "chicken_frank": 50,
+    "ketchup": 10,
+    "mayo": 10
+   },
+   "servings": [
+    {
+     "label": "1 hot dog",
+     "g": 130
     }
    ]
   }

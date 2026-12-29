@@ -73,6 +73,7 @@ fun categoryLabel(key: String): Int? = when (key) {
     "sabzi" -> R.string.cat_sabzi
     "salan" -> R.string.cat_salan
     "bbq" -> R.string.cat_bbq
+    "fast_food" -> R.string.cat_fast_food
     "snacks" -> R.string.cat_snacks
     "meetha" -> R.string.cat_meetha
     "drinks" -> R.string.cat_drinks

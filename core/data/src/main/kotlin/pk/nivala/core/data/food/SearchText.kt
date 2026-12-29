@@ -33,6 +33,10 @@ internal object SearchAliases {
         "nimbu pani" to "lemonade shikanji sikanjvi", "firni" to "phirni", "falooda" to "faluda", "jalfrezi" to "jalfarezi",
         "manchurian" to "manchoorian", "papri" to "papdi", "kachori" to "kachauri", "yakhni" to "akhni",
         "biryani" to "biriyani briyani", "pulao" to "pulaw palao", "grilled" to "bbq", "fried fish" to "fish fry machli fry",
+        "burger" to "burgar fast food", "pizza" to "piza fast food", "fries" to "french fries finger chips",
+        "nugget" to "nuggets", "hot dog" to "hotdog", "samosa" to "samosay samose", "patty" to "pattie",
+        "mcdonald" to "mcdonalds macdonalds mcd", "kfc" to "kentucky", "pizza hut" to "pizzahut",
+        "domino" to "dominos", "burger king" to "bk", "subway" to "sub sandwich", "shami" to "shami kabab",
     )
 
     fun searchText(name: String, brand: String?, urdu: String?, category: String): String {

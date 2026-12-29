@@ -172,9 +172,28 @@ def build(args):
         servings = [{"label": s.split("|")[0], "g": float(s.split("|")[1])} for s in row["servings"].split(";")]
         if not energy_ok(per100, 0.2):
             problems.append(f"generic {row['key']}: energy {per100['kcal']} vs atwater {atwater(per100):.0f}")
-        out.append({"id": f"g_{row['key']}", "name": row["name"], "urdu": row["urdu"], "brand": None,
+        out.append({"id": f"g_{row['key']}", "name": row["name"], "urdu": row["urdu"] or None, "brand": None,
                     "barcode": None, "category": row["cat"], "source": "USDA", "accuracy": "LAB",
                     "ref": f"USDA FDC {fid}: {desc}", "per100": {k: r1(v) for k, v in per100.items()},
+                    "servings": servings, "recipe": None})
+
+    # fast-food chain menu items: USDA SR Legacy lab analyses of the US menu. Pakistani outlets use
+    # their own recipes and sizes and publish no nutrition data, so these are the closest measured values.
+    for row in csv.DictReader(open(f"{HERE}/brands.csv", encoding="utf-8")):
+        fid = row["fdc"]
+        per100 = usda_per100(fid, foods, nut)
+        # SR Legacy has no added-sugar field: desserts are nearly all added sugar; in buns, sauces and
+        # coatings about half of the sugar is added.
+        share = 0.85 if any(w in row["key"] for w in ("mcflurry", "sundae")) else 0.5
+        per100["added_sugar"] = (per100.get("sugar") or 0.0) * share
+        servings = [{"label": s.split("|")[0], "g": float(s.split("|")[1])} for s in row["servings"].split(";")]
+        if not energy_ok(per100, 0.2):
+            problems.append(f"brand {row['key']}: energy {per100['kcal']} vs atwater {atwater(per100):.0f}")
+        out.append({"id": f"b_{row['key']}", "name": row["name"], "urdu": None, "brand": row["brand"],
+                    "barcode": None, "category": "fast_food", "source": "USDA", "accuracy": "LAB",
+                    "ref": f"USDA FDC {fid}: {foods[fid]}. Lab analysis of the US menu item; "
+                           "Pakistan outlets may use different recipes and sizes.",
+                    "per100": {k: r1(v) for k, v in per100.items()},
                     "servings": servings, "recipe": None})
 
     # ghee and oil brands sold in Pakistan: each is pure fat, so it takes the USDA lab value of its type

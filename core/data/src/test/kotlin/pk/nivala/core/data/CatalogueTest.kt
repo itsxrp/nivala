@@ -82,6 +82,19 @@ class CatalogueTest {
         assertThat(text("d_chicken_shawarma").contains("shwarma")).isEqualTo(true)
     }
 
+    /** Fast food: "anda burger", brand names and the chains' usual spellings all find something. */
+    @Test
+    fun fastFoodAndChainsAreSearchable() {
+        fun text(id: String) = catalogue.foods.first { it.id == id }.toFoodEntity().searchText
+        assertThat(text("d_egg_burger").contains("anda burger")).isEqualTo(true)
+        assertThat(text("d_anda_shami_burger").contains("fast food")).isEqualTo(true)
+        assertThat(text("b_mcd_big_mac").contains("mcdonalds")).isEqualTo(true)
+        assertThat(text("b_kfc_original_breast").contains("kfc")).isEqualTo(true)
+        assertThat(text("b_pizzahut_pepperoni_12").contains("pizzahut")).isEqualTo(true)
+        val chains = catalogue.foods.filter { it.id.startsWith("b_") }
+        assertThat(chains.all { it.brand != null && it.category == "fast_food" && it.source == "USDA" }).isEqualTo(true)
+    }
+
     @Test
     fun offLabelWithWrongEnergyIsRejected() {
         val ok = OffProductDto(

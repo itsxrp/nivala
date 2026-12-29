@@ -13,8 +13,12 @@ This file lists every release, newest first. Version numbers follow [Semantic Ve
   - **Street food:** papri chaat, gol gappay, aloo tikki, keema samosa, spring roll, kachori.
   - **Mithai:** jalebi, gulab jamun, ras malai, barfi, besan laddu, firni, kulfi, falooda, shahi tukray.
   - **Drinks and breakfast:** nimbu pani, kahwa, green tea, black coffee, coffee with milk, Kashmiri chai, cornflakes, oats with milk, taftan.
+- **Fast food (66 more foods, 1,572 in all), in a new *Fast food* category.**
+  - **Home and street style:** anda shami burger, bun kabab, anda (egg) burger, beef burger, beef cheese burger, chicken patty burger, chicken hot dog, chicken tikka pizza, chicken samosa. Zinger, broast, shawarma, paratha roll and club sandwich move into Fast food.
+  - **Generic:** French fries (small, medium, large), nuggets, onion rings, tenders, fried chicken pieces, cheese pizza slice.
+  - **Chains:** 45 menu items from McDonald's, KFC, Pizza Hut, Domino's, Burger King, Subway and Popeyes, from USDA lab analyses of the US menu. Pakistani outlets publish no nutrition data and may use other recipes and sizes; each food's page says so.
 - Fried dishes count only the oil the food keeps, not the oil left in the pan.
-- Search finds common spellings: machhli, jhinga, shwarma, golgappe, ladoo, qehwa, tori, arbi, karhi and more.
+- Search finds common spellings: mcdonalds, pizzahut, hotdog, burgar, machhli, jhinga, shwarma, golgappe, ladoo, qehwa, tori, arbi, karhi and more.
 
 ## [1.2.0] - 2026-12-28
 
