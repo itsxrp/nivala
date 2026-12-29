@@ -54,6 +54,9 @@ import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.WaterDrop
 import androidx.compose.material.icons.rounded.Spa
+import androidx.compose.material.icons.rounded.ReportProblem
+import pk.nivala.core.domain.nutrition.EatingWarnings
+import pk.nivala.core.domain.nutrition.EatingWarnings.Warning
 import androidx.compose.material.icons.rounded.BookmarkAdd
 import androidx.compose.material.icons.rounded.DateRange
 import androidx.compose.material.icons.rounded.WbTwilight
@@ -187,6 +190,9 @@ fun TodayScreen(
             item(key = "week") { WeekStrip(state, onAction, Modifier.padding(horizontal = Space.md)) }
             item(key = "calories") { CalorieCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
             item(key = "water") { WaterCard(state, onAction, Modifier.padding(horizontal = Space.gutter)) }
+            if (state.warningsOn && state.warnings.isNotEmpty()) {
+                item(key = "warnings") { WarningsCard(state.warnings, state.isToday, Modifier.padding(horizontal = Space.gutter)) }
+            }
             state.quality?.takeIf { it.hasFood }?.let { q ->
                 item(key = "quality") { QualityCard(q, state.calorieScore, state.isToday, Modifier.padding(horizontal = Space.gutter)) }
             }
@@ -400,6 +406,73 @@ private fun CalorieCard(state: TodayState, onAction: (TodayAction) -> Unit, modi
         }
     }
 }
+
+/** "Watch out": a fried, sweet or salty food too often, or a day over a limit. At most four, worst first. */
+@Composable
+private fun WarningsCard(warnings: List<Warning>, isToday: Boolean, modifier: Modifier) {
+    val scheme = MaterialTheme.colorScheme
+    NivalaCard(modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconTile(Icons.Rounded.ReportProblem, AccentColors.Streak, size = 44.dp)
+            Spacer(Modifier.width(Space.md))
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.today_warn_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                Text(
+                    stringResource(if (isToday) R.string.today_warn_sub_today else R.string.today_warn_sub),
+                    style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant,
+                )
+            }
+        }
+        warnings.take(4).forEach { w ->
+            Row(Modifier.padding(top = Space.md), verticalAlignment = Alignment.Top) {
+                Box(
+                    Modifier.padding(top = 7.dp).size(8.dp)
+                        .background(if (w.isToday()) AccentColors.Streak else MacroColors.Carbs, CircleShape),
+                )
+                Spacer(Modifier.width(Space.md))
+                Text(warningText(w), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        Spacer(Modifier.height(Space.md))
+        Text(stringResource(R.string.today_warn_how), style = MaterialTheme.typography.bodySmall, color = scheme.onSurfaceVariant)
+    }
+}
+
+private fun Warning.isToday() = this is Warning.OverLimitToday || this is Warning.RepeatedToday || this is Warning.ManyTreatsToday
+
+@Composable
+private fun warningText(w: Warning): String = when (w) {
+    is Warning.OverLimitToday -> stringResource(
+        when (w.nutrient) {
+            EatingWarnings.Nutrient.ADDED_SUGAR -> R.string.today_warn_over_sugar
+            EatingWarnings.Nutrient.SAT_FAT -> R.string.today_warn_over_sat_fat
+            EatingWarnings.Nutrient.SODIUM -> R.string.today_warn_over_salt
+        },
+        w.percent, w.topFood,
+    )
+    is Warning.RepeatedToday -> stringResource(R.string.today_warn_repeat_today, w.name, w.times, reasonText(w.reason))
+    is Warning.ManyTreatsToday -> stringResource(R.string.today_warn_many_today, w.count, w.names.joinToString(", "))
+    is Warning.RepeatedThisWeek -> stringResource(R.string.today_warn_repeat_week, w.name, w.times, w.days, reasonText(w.reason))
+    is Warning.OverLimitDays -> stringResource(
+        when (w.nutrient) {
+            EatingWarnings.Nutrient.ADDED_SUGAR -> R.string.today_warn_days_sugar
+            EatingWarnings.Nutrient.SAT_FAT -> R.string.today_warn_days_sat_fat
+            EatingWarnings.Nutrient.SODIUM -> R.string.today_warn_days_salt
+        },
+        w.days,
+    )
+    is Warning.ManyTreatsThisWeek -> stringResource(R.string.today_warn_many_week, w.count)
+}
+
+@Composable
+private fun reasonText(r: EatingWarnings.Reason): String = stringResource(
+    when (r) {
+        EatingWarnings.Reason.FRIED -> R.string.today_warn_reason_fried
+        EatingWarnings.Reason.FATTY -> R.string.today_warn_reason_fatty
+        EatingWarnings.Reason.SUGARY -> R.string.today_warn_reason_sugary
+        EatingWarnings.Reason.SALTY -> R.string.today_warn_reason_salty
+    },
+)
 
 /** Nutrition quality: what the calories were made of, scored apart from the calorie number. */
 @Composable

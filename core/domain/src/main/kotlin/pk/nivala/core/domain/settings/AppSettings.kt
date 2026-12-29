@@ -17,6 +17,8 @@ data class AppSettings(
     /** Urdu script next to food and meal names. Off by default. */
     val showUrdu: Boolean = false,
     val waterReminders: WaterReminders = WaterReminders(),
+    /** "Watch out" notes on Today when a fried, sweet or salty food comes up too often. On by default. */
+    val eatingWarnings: Boolean = true,
 )
 
 interface SettingsDataSource {

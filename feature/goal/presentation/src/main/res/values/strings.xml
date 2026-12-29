@@ -102,6 +102,8 @@
     <string name="plan_sources">Food data: USDA FoodData Central (lab analysis, public domain) and Open Food Facts (pack labels, ODbL). Home dishes are recipes built from USDA ingredients.</string>
     <string name="plan_settings_title">Preferences</string>
     <string name="plan_urdu_title">Show Urdu names</string>
+    <string name="plan_warnings_title">Eating warnings</string>
+    <string name="plan_warnings_body">Today warns you when a fried, sweet or salty food comes up too often, today or this week, or a day goes over the sugar, saturated fat or salt limit.</string>
     <string name="plan_urdu_body">Adds Urdu script next to food and meal names. Search finds Roman Urdu either way.</string>
     <string name="plan_reminders_title">Water reminders</string>
     <string name="plan_reminders_body">A notification with a “+1 glass” button, until you reach your water goal.</string>

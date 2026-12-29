@@ -20,6 +20,7 @@ class DataStoreSettingsDataSource(private val store: DataStore<Preferences>) : S
         store.edit { p ->
             val next = change(p.toSettings())
             p[SHOW_URDU] = next.showUrdu
+            p[EATING_WARNINGS] = next.eatingWarnings
             p[WATER_ON] = next.waterReminders.enabled
             p[WATER_EVERY] = next.waterReminders.everyMinutes
             p[WATER_FROM] = next.waterReminders.fromHour
@@ -29,6 +30,7 @@ class DataStoreSettingsDataSource(private val store: DataStore<Preferences>) : S
 
     private fun Preferences.toSettings() = AppSettings(
         showUrdu = this[SHOW_URDU] ?: false,
+        eatingWarnings = this[EATING_WARNINGS] ?: true,
         waterReminders = WaterReminders(
             enabled = this[WATER_ON] ?: false,
             everyMinutes = this[WATER_EVERY] ?: 120,
@@ -39,6 +41,7 @@ class DataStoreSettingsDataSource(private val store: DataStore<Preferences>) : S
 
     private companion object {
         val SHOW_URDU = booleanPreferencesKey("show_urdu")
+        val EATING_WARNINGS = booleanPreferencesKey("eating_warnings")
         val WATER_ON = booleanPreferencesKey("water_reminders")
         val WATER_EVERY = intPreferencesKey("water_every_min")
         val WATER_FROM = intPreferencesKey("water_from_hour")

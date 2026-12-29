@@ -25,6 +25,7 @@ import pk.nivala.core.domain.food.sum
 import pk.nivala.core.domain.nutrition.DailyPlan
 import pk.nivala.core.domain.nutrition.NutritionQuality
 import pk.nivala.core.domain.nutrition.EnergyBalance
+import pk.nivala.core.domain.nutrition.EatingWarnings
 import pk.nivala.core.domain.profile.ProfileDataSource
 import pk.nivala.core.domain.settings.SettingsDataSource
 import pk.nivala.core.presentation.Format
@@ -64,8 +65,10 @@ class TodayViewModel(
         val today = LocalDate.now()
         val intake = diary.observeDailyIntake(today.minusDays(27), today)
         date.flatMapLatest { d ->
-            val day = combine(diary.observeDay(d), diary.observeDay(d.minusDays(1))) { log, previous -> log to previous }
-            combine(day, body.observeWaterMl(d), body.observeWeights(), profiles.observeProfile(), intake) { (log, previous), water, weights, profile, days ->
+            val day = combine(diary.observeDay(d), diary.observeDay(d.minusDays(1)), diary.observeRange(d.minusDays(6), d)) { log, previous, week ->
+                Triple(log, previous, week)
+            }
+            combine(day, body.observeWaterMl(d), body.observeWeights(), profiles.observeProfile(), intake) { (log, previous, week), water, weights, profile, days ->
                 entries = log
                 previousDay = previous
                 val targets = profile?.let { DailyPlan.targets(it, weights, days) }
@@ -114,6 +117,7 @@ class TodayViewModel(
                                 weightKg = profile?.let { p -> DailyPlan.currentWeightKg(p, weights) },
                             )
                         },
+                        warnings = EatingWarnings.of(week, d, targets?.kcal ?: 0),
                         calorieScore = targets?.let { t -> NutritionQuality.calorieScore(total.kcal, t.kcal, dayIsOver = d < LocalDate.now()) },
                         streakDays = streak(days.filter { day -> day.entries > 0 }.map { day -> day.date }.toSet(), today),
                     )
@@ -139,6 +143,7 @@ class TodayViewModel(
                 _state.update {
                     it.copy(
                         showUrdu = s.showUrdu,
+                        warningsOn = s.eatingWarnings,
                         remindersOn = s.waterReminders.enabled,
                         reminderEveryMinutes = s.waterReminders.everyMinutes,
                     )

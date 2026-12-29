@@ -5,6 +5,7 @@ import pk.nivala.core.designsystem.components.SettingsRow
 import androidx.compose.material.icons.rounded.VolunteerActivism
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.ReportProblem
 import android.Manifest
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -393,6 +394,15 @@ internal fun SettingsCard(state: PlanState, onAction: (PlanAction) -> Unit, modi
                 subtitle = stringResource(R.string.plan_urdu_body),
                 modifier = Modifier.toggleable(value = state.showUrdu, role = Role.Switch) { onAction(PlanAction.OnShowUrduChange(it)) },
                 trailing = { Switch(checked = state.showUrdu, onCheckedChange = null) },
+            )
+            HorizontalDivider(Modifier.padding(start = 68.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            SettingsRow(
+                icon = Icons.Rounded.ReportProblem,
+                color = AccentColors.Streak,
+                title = stringResource(R.string.plan_warnings_title),
+                subtitle = stringResource(R.string.plan_warnings_body),
+                modifier = Modifier.toggleable(value = state.eatingWarnings, role = Role.Switch) { onAction(PlanAction.OnEatingWarningsChange(it)) },
+                trailing = { Switch(checked = state.eatingWarnings, onCheckedChange = null) },
             )
             HorizontalDivider(Modifier.padding(start = 68.dp), color = MaterialTheme.colorScheme.outlineVariant)
             SettingsRow(

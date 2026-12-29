@@ -103,6 +103,24 @@
     <string name="today_limit">max %1$s %2$s</string>
     <string name="today_limit_pct">max %1$s %2$s · %3$d%% of kcal</string>
     <string name="today_protein_per_kg">Protein: %1$s g per kg of body weight (1.2 to 1.6 helps keep muscle while losing).</string>
+    <string name="today_warn_title">Watch out</string>
+    <string name="today_warn_sub_today">From today and the last 7 days</string>
+    <string name="today_warn_sub">From this day and the 7 days before it</string>
+    <string name="today_warn_over_sugar">Sugar is at %1$d%% of the day\'s limit. Most of it came from %2$s.</string>
+    <string name="today_warn_over_sat_fat">Saturated fat is at %1$d%% of the day\'s limit. Most of it came from %2$s.</string>
+    <string name="today_warn_over_salt">Salt (sodium) is at %1$d%% of the day\'s limit. Most of it came from %2$s.</string>
+    <string name="today_warn_repeat_today">%1$s: %2$d times today. It is %3$s, so once a day is plenty.</string>
+    <string name="today_warn_many_today">%1$d fried, sweet or salty foods today, such as %2$s.</string>
+    <string name="today_warn_repeat_week">%1$s: %2$d times this week, on %3$d days. It is %4$s; try having it less often.</string>
+    <string name="today_warn_days_sugar">Over the sugar limit on %1$d of the last 7 days.</string>
+    <string name="today_warn_days_sat_fat">Over the saturated fat limit on %1$d of the last 7 days.</string>
+    <string name="today_warn_days_salt">Over the salt (sodium) limit on %1$d of the last 7 days.</string>
+    <string name="today_warn_many_week">%1$d fried, sweet or salty foods in the last 7 days.</string>
+    <string name="today_warn_reason_fried">fried or fast food</string>
+    <string name="today_warn_reason_fatty">high in fat</string>
+    <string name="today_warn_reason_sugary">high in sugar</string>
+    <string name="today_warn_reason_salty">high in salt</string>
+    <string name="today_warn_how">A food counts when it is deep-fried or fast food, or high in fat, sugar or salt by the UK FSA label rules. Daily limits are the WHO ones above. You can turn these off in Settings.</string>
     <string name="today_quality_how" formatted="false">Quality score: fibre, water, and staying under added sugar, saturated fat and sodium, 20 points each. Limits: added sugar and saturated fat under 10% of your budget each, sodium under 2,000 mg (WHO).</string>
     <string name="today_quality_partial">Some foods you logged do not list every nutrient (packs often skip added sugar or fibre), so these totals are a minimum.</string>
     <string name="today_week_title">This week\'s energy balance</string>

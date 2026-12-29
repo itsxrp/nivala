@@ -59,6 +59,7 @@ data class PlanState(
     val waterGoalMl: Int = 2500,
     val isExporting: Boolean = false,
     val showUrdu: Boolean = false,
+    val eatingWarnings: Boolean = true,
     val reminders: WaterReminders = WaterReminders(),
     val appVersion: String = "",
     val update: UpdateState = UpdateState.Idle,
@@ -73,6 +74,7 @@ sealed interface PlanAction {
     data object OnShareFoodsClick : PlanAction
     data class OnShareTargetChosen(val uri: String) : PlanAction
     data class OnShowUrduChange(val enabled: Boolean) : PlanAction
+    data class OnEatingWarningsChange(val enabled: Boolean) : PlanAction
     /** Sent after the notification permission was granted (or is not needed). */
     data class OnRemindersChange(val enabled: Boolean) : PlanAction
     data class OnReminderIntervalChange(val minutes: Int) : PlanAction
@@ -152,7 +154,7 @@ class PlanViewModel(
             }
         }.launchIn(viewModelScope)
         settings.observeSettings()
-            .onEach { s -> _state.update { it.copy(showUrdu = s.showUrdu, reminders = s.waterReminders) } }
+            .onEach { s -> _state.update { it.copy(showUrdu = s.showUrdu, eatingWarnings = s.eatingWarnings, reminders = s.waterReminders) } }
             .launchIn(viewModelScope)
     }
 
@@ -173,6 +175,7 @@ class PlanViewModel(
             }
             is PlanAction.OnShareTargetChosen -> shareFoods(action.uri)
             is PlanAction.OnShowUrduChange -> viewModelScope.launch { settings.update { it.copy(showUrdu = action.enabled) } }
+            is PlanAction.OnEatingWarningsChange -> viewModelScope.launch { settings.update { it.copy(eatingWarnings = action.enabled) } }
             is PlanAction.OnRemindersChange -> reminders { it.copy(enabled = action.enabled) }
             is PlanAction.OnReminderIntervalChange -> reminders { it.copy(everyMinutes = action.minutes) }
             is PlanAction.OnReminderFromChange -> reminders { r ->

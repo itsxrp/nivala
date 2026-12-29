@@ -1,5 +1,6 @@
 package pk.nivala.feature.today.presentation
 
+import pk.nivala.core.domain.nutrition.EatingWarnings
 import androidx.compose.runtime.Stable
 import pk.nivala.core.domain.diary.Meal
 import pk.nivala.core.domain.food.Accuracy
@@ -96,6 +97,9 @@ data class TodayState(
     val reminderEveryMinutes: Int = 120,
     /** Fibre, added sugar, saturated fat, sodium and water for the day, with the quality score. */
     val quality: QualityReport? = null,
+    /** Fried, sweet or salty food too often, today or over the 7 days ending on [date]; worst first. */
+    val warnings: List<EatingWarnings.Warning> = emptyList(),
+    val warningsOn: Boolean = true,
     /** How close the day is to the calorie budget, 0..100. */
     val calorieScore: Int? = null,
     /** Days logged in the week holding [date], for the weekly energy balance. */

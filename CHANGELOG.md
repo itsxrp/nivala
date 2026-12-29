@@ -5,6 +5,7 @@ This file lists every release, newest first. Version numbers follow [Semantic Ve
 ## [Unreleased]
 
 ### Added
+- **Watch out** on Today: warns when the same fried, sweet or salty food comes up twice in a day or 4+ times in a week, when you have 3+ such foods in a day or 10+ in a week, when the day goes over the sugar, saturated fat or salt limit (naming the food that gave the most), or when it does so on 3 of the last 7 days. A food counts when it is deep-fried or fast food, or high by the UK FSA label rules. Turn it off in Settings → *Eating warnings*.
 - **82 more foods (1,506 in all).**
   - **Fish and prawns:** fried fish (Lahori, besan batter), grilled / BBQ fish, masala fish (tawa fry), fried prawns, prawn karahi.
   - **Chicken:** broast, shadi-style roast, handi, jalfrezi, butter chicken, malai boti, chicken boti, shawarma, zinger burger, paratha roll, club sandwich, corn soup, chow mein, Manchurian, fried rice.
