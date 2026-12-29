@@ -74,7 +74,7 @@ class CatalogueTest {
     @Test
     fun commonSpellingsFindNewDishes() {
         fun text(id: String) = catalogue.foods.first { it.id == id }.toFoodEntity().searchText
-        assertThat(text("d_fried_fish_lahori").contains("machhi")).isEqualTo(true)
+        assertThat(text("d_fried_fish_lahori").contains("machhli")).isEqualTo(true)
         assertThat(text("d_grilled_fish").contains("bbq")).isEqualTo(true)
         assertThat(text("d_gol_gappay").contains("golgappe")).isEqualTo(true)
         assertThat(text("d_besan_laddu").contains("ladoo")).isEqualTo(true)

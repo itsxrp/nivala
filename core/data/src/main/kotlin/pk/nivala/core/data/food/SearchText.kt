@@ -15,7 +15,7 @@ internal object SearchAliases {
         "mango" to "aam", "orange" to "malta kinnow", "dates" to "khajoor khajur",
         "almond" to "badam", "onion" to "pyaz piyaz", "tomato" to "tamatar", "peas" to "matar",
         "cucumber" to "kheera", "carrot" to "gajar", "butter" to "makhan", "flour" to "atta",
-        "peanut" to "moongphali mungphali", "fish" to "machli machhi", "guava" to "amrood",
+        "peanut" to "moongphali mungphali", "fish" to "machli machhli machhi macchli machi machhlee", "guava" to "amrood",
         "pomegranate" to "anar", "grapes" to "angoor", "watermelon" to "tarbooz", "melon" to "kharbooza",
         "honey" to "shehad", "cream" to "malai", "cheese" to "paneer", "biscuit" to "biscuit biskut",
         "cookie" to "biscuit", "chips" to "crisps", "water" to "pani", "turnip" to "shaljam",
