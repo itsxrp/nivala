@@ -1712,6 +1712,1408 @@
      "g": 200
     }
    ]
+  },
+  {
+   "key": "fried_fish_lahori",
+   "name": "Fried Fish (Lahori machli, besan batter)",
+   "urdu": "لاہوری فرائی مچھلی",
+   "cat": "bbq",
+   "cooked_g": 980,
+   "ingredients": {
+    "fish": 1000,
+    "besan": 100,
+    "rice_flour": 25,
+    "egg": 50,
+    "lemon_juice": 30,
+    "ginger": 15,
+    "garlic": 15,
+    "oil": 90
+   },
+   "servings": [
+    {
+     "label": "1 piece (medium)",
+     "g": 60
+    },
+    {
+     "label": "100 g",
+     "g": 100
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ],
+   "_note": "Boneless rahu in besan batter, deep fried. Fish loses about a quarter of its weight; about 90 g oil stays in 1 kg of fish (oil left in the pan is not counted). USDA breaded fried catfish is 229 kcal/100 g; rahu is fattier."
+  },
+  {
+   "key": "grilled_fish",
+   "name": "Grilled Fish (BBQ / tandoori machli)",
+   "urdu": "گرلڈ مچھلی",
+   "cat": "bbq",
+   "cooked_g": 760,
+   "ingredients": {
+    "fish": 1000,
+    "dahi": 100,
+    "lemon_juice": 30,
+    "ginger": 15,
+    "garlic": 15,
+    "oil": 25
+   },
+   "servings": [
+    {
+     "label": "1 piece",
+     "g": 100
+    },
+    {
+     "label": "1 fillet",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ],
+   "_note": "Rahu marinated in dahi and spices, grilled or baked, brushed with oil. Loses about 25% water on the grill."
+  },
+  {
+   "key": "masala_fish_tawa",
+   "name": "Masala Fish (tawa fry)",
+   "urdu": "تلی ہوئی مسالہ مچھلی",
+   "cat": "bbq",
+   "cooked_g": 800,
+   "ingredients": {
+    "fish": 1000,
+    "besan": 30,
+    "lemon_juice": 30,
+    "ginger": 10,
+    "garlic": 10,
+    "oil": 50
+   },
+   "servings": [
+    {
+     "label": "1 piece",
+     "g": 80
+    },
+    {
+     "label": "100 g",
+     "g": 100
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ],
+   "_note": "Shallow fried on a tawa with a light masala coat. Counts the 50 g of oil that stays on the fish, not the oil left in the pan."
+  },
+  {
+   "key": "fried_prawns",
+   "name": "Fried Prawns (jhinga, batter)",
+   "urdu": "فرائی جھینگے",
+   "cat": "bbq",
+   "cooked_g": 610,
+   "ingredients": {
+    "shrimp": 500,
+    "maida": 50,
+    "cornstarch": 25,
+    "egg": 50,
+    "garlic": 10,
+    "oil": 70
+   },
+   "servings": [
+    {
+     "label": "5 prawns",
+     "g": 100
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "prawn_karahi",
+   "name": "Prawn Karahi (jhinga karahi)",
+   "urdu": "جھینگا کڑاہی",
+   "cat": "salan",
+   "cooked_g": 1000,
+   "ingredients": {
+    "shrimp": 800,
+    "oil": 70,
+    "tomato": 400,
+    "ginger": 15,
+    "garlic": 15,
+    "green_chili": 10
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "chicken_handi",
+   "name": "Chicken Handi",
+   "urdu": "چکن ہانڈی",
+   "cat": "salan",
+   "cooked_g": 1350,
+   "ingredients": {
+    "chicken": 1000,
+    "oil": 90,
+    "onion": 150,
+    "tomato": 250,
+    "dahi": 150,
+    "cream": 100,
+    "ginger": 20,
+    "garlic": 20,
+    "green_chili": 10
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ],
+   "_note": "Boneless chicken with dahi and cream."
+  },
+  {
+   "key": "chicken_jalfrezi",
+   "name": "Chicken Jalfrezi",
+   "urdu": "چکن جلفریزی",
+   "cat": "salan",
+   "cooked_g": 1300,
+   "ingredients": {
+    "chicken": 800,
+    "oil": 60,
+    "capsicum": 200,
+    "onion": 200,
+    "tomato": 300,
+    "ginger": 15,
+    "garlic": 15,
+    "green_chili": 10
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "butter_chicken",
+   "name": "Butter Chicken",
+   "urdu": "بٹر چکن",
+   "cat": "salan",
+   "cooked_g": 1400,
+   "ingredients": {
+    "chicken": 1000,
+    "dahi": 100,
+    "butter": 60,
+    "cream": 150,
+    "tomato": 500,
+    "oil": 20,
+    "sugar": 10,
+    "ginger": 15,
+    "garlic": 15,
+    "cashews": 30
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "chicken_roast",
+   "name": "Chicken Roast (shadi style)",
+   "urdu": "چکن روسٹ",
+   "cat": "bbq",
+   "cooked_g": 830,
+   "ingredients": {
+    "chicken_roasted_skin": 700,
+    "dahi": 150,
+    "lemon_juice": 20,
+    "ginger": 15,
+    "garlic": 15,
+    "oil": 30
+   },
+   "servings": [
+    {
+     "label": "1 quarter piece",
+     "g": 200
+    },
+    {
+     "label": "1 leg piece",
+     "g": 150
+    },
+    {
+     "label": "100 g",
+     "g": 100
+    }
+   ],
+   "_note": "Starts from USDA roasted chicken with skin (edible part, no bones), so fat that drips out while cooking is not counted. Marinade and 30 g frying oil added."
+  },
+  {
+   "key": "malai_boti",
+   "name": "Malai Boti",
+   "urdu": "ملائی بوٹی",
+   "cat": "bbq",
+   "cooked_g": 800,
+   "ingredients": {
+    "chicken": 1000,
+    "cream": 100,
+    "dahi": 50,
+    "lemon_juice": 20,
+    "ginger": 15,
+    "garlic": 15,
+    "oil": 20
+   },
+   "servings": [
+    {
+     "label": "1 seekh (6 pieces)",
+     "g": 120
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "chicken_boti",
+   "name": "Chicken Boti (boneless tikka)",
+   "urdu": "چکن بوٹی",
+   "cat": "bbq",
+   "cooked_g": 780,
+   "ingredients": {
+    "chicken": 1000,
+    "dahi": 100,
+    "lemon_juice": 20,
+    "ginger": 15,
+    "garlic": 15,
+    "oil": 20
+   },
+   "servings": [
+    {
+     "label": "1 seekh (6 pieces)",
+     "g": 120
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "chicken_shawarma",
+   "name": "Chicken Shawarma",
+   "urdu": "چکن شوارما",
+   "cat": "snacks",
+   "cooked_g": 225,
+   "ingredients": {
+    "pita": 70,
+    "chicken_breast_cooked": 90,
+    "mayo": 20,
+    "cabbage": 20,
+    "cucumber": 10,
+    "tomato": 10,
+    "oil": 5
+   },
+   "servings": [
+    {
+     "label": "1 shawarma",
+     "g": 225
+    }
+   ],
+   "_note": "One roll: pita, grilled chicken, garlic mayo and salad."
+  },
+  {
+   "key": "chicken_corn_soup",
+   "name": "Chicken Corn Soup",
+   "urdu": "چکن کارن سوپ",
+   "cat": "snacks",
+   "cooked_g": 1500,
+   "ingredients": {
+    "chicken": 200,
+    "sweet_corn": 200,
+    "egg": 100,
+    "cornstarch": 40,
+    "soy_sauce": 15
+   },
+   "servings": [
+    {
+     "label": "1 bowl",
+     "g": 250
+    },
+    {
+     "label": "1 small bowl",
+     "g": 180
+    }
+   ]
+  },
+  {
+   "key": "chicken_chow_mein",
+   "name": "Chicken Chow Mein",
+   "urdu": "چکن چاؤمین",
+   "cat": "roti_chawal",
+   "cooked_g": 1420,
+   "ingredients": {
+    "egg_noodles": 250,
+    "chicken": 300,
+    "cabbage": 150,
+    "capsicum": 100,
+    "carrot": 100,
+    "oil": 70,
+    "soy_sauce": 30
+   },
+   "servings": [
+    {
+     "label": "1 plate",
+     "g": 300
+    },
+    {
+     "label": "1 half plate",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "key": "chicken_manchurian",
+   "name": "Chicken Manchurian",
+   "urdu": "چکن منچورین",
+   "cat": "salan",
+   "cooked_g": 1000,
+   "ingredients": {
+    "chicken": 500,
+    "cornstarch": 70,
+    "egg": 50,
+    "oil": 60,
+    "ketchup": 100,
+    "soy_sauce": 30,
+    "chili_sauce": 30,
+    "capsicum": 150,
+    "onion": 100,
+    "sugar": 20
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ],
+   "_note": "Chicken in cornflour batter, fried, in a sweet and sour sauce. Counts 40 g frying oil kept by the chicken and 20 g for the sauce."
+  },
+  {
+   "key": "chicken_fried_rice",
+   "name": "Chicken / Egg Fried Rice",
+   "urdu": "چکن فرائیڈ رائس",
+   "cat": "roti_chawal",
+   "cooked_g": 1850,
+   "ingredients": {
+    "rice_raw": 400,
+    "chicken": 250,
+    "egg": 150,
+    "oil": 90,
+    "carrot": 80,
+    "peas": 80,
+    "onion": 30,
+    "soy_sauce": 20
+   },
+   "servings": [
+    {
+     "label": "1 plate",
+     "g": 300
+    },
+    {
+     "label": "1 cup",
+     "g": 160
+    }
+   ],
+   "_note": "USDA restaurant fried rice (no meat) is 174 kcal/100 g."
+  },
+  {
+   "key": "mutton_karahi",
+   "name": "Mutton Karahi",
+   "urdu": "مٹن کڑاہی",
+   "cat": "salan",
+   "cooked_g": 1050,
+   "ingredients": {
+    "mutton": 1000,
+    "oil": 100,
+    "tomato": 400,
+    "ginger": 25,
+    "garlic": 20,
+    "green_chili": 15
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    },
+    {
+     "label": "1 kg karahi (for 4)",
+     "g": 1050
+    }
+   ]
+  },
+  {
+   "key": "kaleji",
+   "name": "Kaleji (chicken liver masala)",
+   "urdu": "کلیجی",
+   "cat": "salan",
+   "cooked_g": 600,
+   "ingredients": {
+    "chicken_liver": 500,
+    "oil": 50,
+    "onion": 100,
+    "tomato": 150,
+    "ginger": 10,
+    "garlic": 10
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "key": "kofta_curry",
+   "name": "Kofta Curry",
+   "urdu": "کوفتہ سالن",
+   "cat": "salan",
+   "cooked_g": 1300,
+   "ingredients": {
+    "qeema_beef": 600,
+    "besan": 30,
+    "onion": 200,
+    "tomato": 200,
+    "dahi": 100,
+    "oil": 70,
+    "ginger": 10,
+    "garlic": 10
+   },
+   "servings": [
+    {
+     "label": "2 koftas with gravy",
+     "g": 180
+    },
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "mutton_biryani",
+   "name": "Mutton Biryani",
+   "urdu": "مٹن بریانی",
+   "cat": "roti_chawal",
+   "cooked_g": 2600,
+   "ingredients": {
+    "rice_raw": 750,
+    "mutton": 800,
+    "oil": 130,
+    "onion": 250,
+    "tomato": 200,
+    "dahi": 150,
+    "potato": 200,
+    "garlic": 15,
+    "ginger": 15
+   },
+   "servings": [
+    {
+     "label": "1 plate",
+     "g": 300
+    },
+    {
+     "label": "1 half plate",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "key": "yakhni_pulao",
+   "name": "Mutton Yakhni Pulao",
+   "urdu": "مٹن یخنی پلاؤ",
+   "cat": "roti_chawal",
+   "cooked_g": 2300,
+   "ingredients": {
+    "rice_raw": 750,
+    "mutton": 800,
+    "oil": 100,
+    "onion": 200,
+    "dahi": 100,
+    "garlic": 15,
+    "ginger": 15
+   },
+   "servings": [
+    {
+     "label": "1 plate",
+     "g": 300
+    },
+    {
+     "label": "1 half plate",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "key": "daal_gosht",
+   "name": "Daal Gosht (chana daal with mutton)",
+   "urdu": "دال گوشت",
+   "cat": "salan",
+   "cooked_g": 1400,
+   "ingredients": {
+    "mutton": 500,
+    "chana_dry": 200,
+    "oil": 70,
+    "onion": 120,
+    "tomato": 150,
+    "ginger": 10,
+    "garlic": 10
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "karela",
+   "name": "Karela (bitter gourd)",
+   "urdu": "کریلے",
+   "cat": "sabzi",
+   "cooked_g": 500,
+   "ingredients": {
+    "bitter_gourd": 600,
+    "onion": 200,
+    "tomato": 50,
+    "oil": 50
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "key": "arvi",
+   "name": "Arvi (taro)",
+   "urdu": "اروی",
+   "cat": "sabzi",
+   "cooked_g": 600,
+   "ingredients": {
+    "taro": 500,
+    "oil": 40,
+    "onion": 50,
+    "tomato": 80,
+    "garlic": 5
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "key": "turai",
+   "name": "Turai (ridge gourd)",
+   "urdu": "توری",
+   "cat": "sabzi",
+   "cooked_g": 600,
+   "ingredients": {
+    "turai": 700,
+    "oil": 30,
+    "onion": 60,
+    "tomato": 80
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "key": "tinda",
+   "name": "Tinda",
+   "urdu": "ٹینڈے",
+   "cat": "sabzi",
+   "cooked_g": 600,
+   "ingredients": {
+    "lauki": 700,
+    "oil": 30,
+    "onion": 60,
+    "tomato": 80
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 200
+    }
+   ],
+   "_note": "USDA has no tinda; it uses bottle gourd, a close relative with similar values."
+  },
+  {
+   "key": "aloo_shimla_mirch",
+   "name": "Aloo Shimla Mirch (potato and capsicum)",
+   "urdu": "آلو شملہ مرچ",
+   "cat": "sabzi",
+   "cooked_g": 750,
+   "ingredients": {
+    "potato": 400,
+    "capsicum": 300,
+    "oil": 40,
+    "onion": 60,
+    "tomato": 80
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "key": "aloo_baingan",
+   "name": "Aloo Baingan",
+   "urdu": "آلو بینگن",
+   "cat": "sabzi",
+   "cooked_g": 800,
+   "ingredients": {
+    "eggplant": 400,
+    "potato": 300,
+    "oil": 45,
+    "onion": 60,
+    "tomato": 100
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "key": "shaljam",
+   "name": "Shaljam (turnip)",
+   "urdu": "شلجم",
+   "cat": "sabzi",
+   "cooked_g": 650,
+   "ingredients": {
+    "turnip": 700,
+    "oil": 35,
+    "onion": 60,
+    "tomato": 60
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "key": "kadhi_pakora",
+   "name": "Kadhi Pakora",
+   "urdu": "کڑھی پکوڑا",
+   "cat": "dal",
+   "cooked_g": 1400,
+   "ingredients": {
+    "dahi": 500,
+    "besan": 160,
+    "onion": 60,
+    "oil": 70
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ],
+   "_note": "Dahi and besan kadhi with besan pakoras. Counts 20 g oil for the tadka and 50 g kept by the fried pakoras."
+  },
+  {
+   "key": "daal_palak",
+   "name": "Daal Palak",
+   "urdu": "دال پالک",
+   "cat": "dal",
+   "cooked_g": 1100,
+   "ingredients": {
+    "masoor": 200,
+    "spinach": 300,
+    "oil": 35,
+    "onion": 60,
+    "tomato": 60,
+    "garlic": 8
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "lobia",
+   "name": "Lobia (black-eyed beans)",
+   "urdu": "لوبیا",
+   "cat": "dal",
+   "cooked_g": 1000,
+   "ingredients": {
+    "lobia": 220,
+    "oil": 40,
+    "onion": 90,
+    "tomato": 120,
+    "garlic": 8,
+    "ginger": 8
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "daal_makhni",
+   "name": "Daal Makhni",
+   "urdu": "دال مکھنی",
+   "cat": "dal",
+   "cooked_g": 1000,
+   "ingredients": {
+    "mash": 150,
+    "rajma_dry": 50,
+    "butter": 40,
+    "cream": 60,
+    "oil": 10,
+    "onion": 60,
+    "tomato": 150,
+    "garlic": 8,
+    "ginger": 8
+   },
+   "servings": [
+    {
+     "label": "1 katori",
+     "g": 150
+    },
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "papri_chaat",
+   "name": "Papri Chaat",
+   "urdu": "پاپڑی چاٹ",
+   "cat": "snacks",
+   "cooked_g": 250,
+   "ingredients": {
+    "maida": 40,
+    "oil": 12,
+    "chana_dry": 25,
+    "potato": 40,
+    "dahi": 80,
+    "tamarind": 10,
+    "sugar": 15,
+    "onion": 10
+   },
+   "servings": [
+    {
+     "label": "1 plate",
+     "g": 250
+    }
+   ],
+   "_note": "Fried papri with chanay, aloo, dahi and imli chutney."
+  },
+  {
+   "key": "gol_gappay",
+   "name": "Gol Gappay (pani puri)",
+   "urdu": "گول گپے",
+   "cat": "snacks",
+   "cooked_g": 250,
+   "ingredients": {
+    "sooji": 20,
+    "maida": 5,
+    "oil": 8,
+    "chana_dry": 15,
+    "potato": 30,
+    "tamarind": 10,
+    "sugar": 6,
+    "mint": 2
+   },
+   "servings": [
+    {
+     "label": "6 pieces with pani",
+     "g": 250
+    },
+    {
+     "label": "1 piece",
+     "g": 42
+    }
+   ],
+   "_note": "Six puris with chanay, aloo and about 150 ml imli pani."
+  },
+  {
+   "key": "aloo_tikki",
+   "name": "Aloo Tikki",
+   "urdu": "آلو ٹکی",
+   "cat": "snacks",
+   "cooked_g": 500,
+   "ingredients": {
+    "potato": 400,
+    "peas": 50,
+    "bread_crumbs": 30,
+    "cornstarch": 20,
+    "oil": 50,
+    "green_chili": 5
+   },
+   "servings": [
+    {
+     "label": "1 tikki",
+     "g": 50
+    },
+    {
+     "label": "2 tikkis",
+     "g": 100
+    }
+   ]
+  },
+  {
+   "key": "keema_samosa",
+   "name": "Keema Samosa",
+   "urdu": "قیمہ سموسہ",
+   "cat": "snacks",
+   "cooked_g": 75,
+   "ingredients": {
+    "maida": 25,
+    "qeema_beef": 30,
+    "onion": 10,
+    "oil": 12
+   },
+   "servings": [
+    {
+     "label": "1 samosa",
+     "g": 75
+    }
+   ]
+  },
+  {
+   "key": "spring_roll",
+   "name": "Spring Roll (chicken and vegetable)",
+   "urdu": "سپرنگ رول",
+   "cat": "snacks",
+   "cooked_g": 70,
+   "ingredients": {
+    "maida": 15,
+    "chicken": 15,
+    "cabbage": 20,
+    "carrot": 10,
+    "capsicum": 5,
+    "oil": 8
+   },
+   "servings": [
+    {
+     "label": "1 roll",
+     "g": 70
+    }
+   ]
+  },
+  {
+   "key": "kachori",
+   "name": "Kachori (daal)",
+   "urdu": "کچوری",
+   "cat": "snacks",
+   "cooked_g": 60,
+   "ingredients": {
+    "maida": 35,
+    "moong": 10,
+    "oil": 12
+   },
+   "servings": [
+    {
+     "label": "1 kachori",
+     "g": 60
+    }
+   ]
+  },
+  {
+   "key": "zinger_burger",
+   "name": "Zinger Burger",
+   "urdu": "زنگر برگر",
+   "cat": "snacks",
+   "cooked_g": 205,
+   "ingredients": {
+    "bun": 70,
+    "chicken_breast_batter": 100,
+    "mayo": 20,
+    "lettuce": 15
+   },
+   "servings": [
+    {
+     "label": "1 burger",
+     "g": 205
+    }
+   ],
+   "_note": "Bun, a fried chicken breast fillet in batter, mayo and lettuce."
+  },
+  {
+   "key": "chicken_paratha_roll",
+   "name": "Chicken Paratha Roll",
+   "urdu": "چکن پراٹھا رول",
+   "cat": "snacks",
+   "cooked_g": 205,
+   "ingredients": {
+    "atta": 60,
+    "ghee": 12,
+    "chicken": 100,
+    "oil": 5,
+    "mayo": 10,
+    "onion": 15,
+    "mint": 3
+   },
+   "servings": [
+    {
+     "label": "1 roll",
+     "g": 205
+    }
+   ],
+   "_note": "A paratha with chicken tikka, chutney, mayo and onion."
+  },
+  {
+   "key": "club_sandwich",
+   "name": "Club Sandwich",
+   "urdu": "کلب سینڈوچ",
+   "cat": "snacks",
+   "cooked_g": 255,
+   "ingredients": {
+    "bread_white": 75,
+    "chicken_breast_cooked": 60,
+    "egg": 50,
+    "oil": 3,
+    "mayo": 20,
+    "cheddar": 20,
+    "lettuce": 10,
+    "tomato": 20
+   },
+   "servings": [
+    {
+     "label": "1 sandwich (4 pieces)",
+     "g": 255
+    },
+    {
+     "label": "2 pieces",
+     "g": 128
+    }
+   ]
+  },
+  {
+   "key": "jalebi",
+   "name": "Jalebi",
+   "urdu": "جلیبی",
+   "cat": "meetha",
+   "cooked_g": 310,
+   "ingredients": {
+    "maida": 100,
+    "dahi": 20,
+    "oil": 45,
+    "sugar": 130
+   },
+   "servings": [
+    {
+     "label": "1 piece",
+     "g": 30
+    },
+    {
+     "label": "100 g",
+     "g": 100
+    },
+    {
+     "label": "1 pao",
+     "g": 250
+    }
+   ],
+   "_note": "Counts the oil and sugar syrup the jalebi keeps, not what is left in the pan."
+  },
+  {
+   "key": "gulab_jamun",
+   "name": "Gulab Jamun",
+   "urdu": "گلاب جامن",
+   "cat": "meetha",
+   "cooked_g": 480,
+   "ingredients": {
+    "milk_powder": 100,
+    "maida": 25,
+    "ghee": 55,
+    "milk": 40,
+    "sugar": 150
+   },
+   "servings": [
+    {
+     "label": "1 piece",
+     "g": 40
+    },
+    {
+     "label": "2 pieces",
+     "g": 80
+    }
+   ],
+   "_note": "About 12 pieces. Counts 40 g of frying ghee and the syrup the jamuns soak up."
+  },
+  {
+   "key": "rasmalai",
+   "name": "Ras Malai",
+   "urdu": "رس ملائی",
+   "cat": "meetha",
+   "cooked_g": 650,
+   "ingredients": {
+    "paneer": 180,
+    "milk": 500,
+    "sugar": 150,
+    "pistachio": 10,
+    "almonds": 10
+   },
+   "servings": [
+    {
+     "label": "1 piece with milk",
+     "g": 80
+    },
+    {
+     "label": "2 pieces",
+     "g": 160
+    }
+   ]
+  },
+  {
+   "key": "barfi",
+   "name": "Barfi (khoya / milk)",
+   "urdu": "برفی",
+   "cat": "meetha",
+   "cooked_g": 480,
+   "ingredients": {
+    "milk_powder": 250,
+    "milk": 100,
+    "sugar": 150,
+    "ghee": 30,
+    "almonds": 10,
+    "pistachio": 10
+   },
+   "servings": [
+    {
+     "label": "1 piece",
+     "g": 30
+    },
+    {
+     "label": "100 g",
+     "g": 100
+    },
+    {
+     "label": "1 pao",
+     "g": 250
+    }
+   ]
+  },
+  {
+   "key": "besan_laddu",
+   "name": "Besan Laddu",
+   "urdu": "بیسن کے لڈو",
+   "cat": "meetha",
+   "cooked_g": 600,
+   "ingredients": {
+    "besan": 250,
+    "ghee": 150,
+    "sugar": 200,
+    "almonds": 20
+   },
+   "servings": [
+    {
+     "label": "1 laddu",
+     "g": 35
+    },
+    {
+     "label": "100 g",
+     "g": 100
+    }
+   ]
+  },
+  {
+   "key": "firni",
+   "name": "Firni",
+   "urdu": "فرنی",
+   "cat": "meetha",
+   "cooked_g": 1000,
+   "ingredients": {
+    "milk": 1000,
+    "rice_flour": 60,
+    "sugar": 120,
+    "almonds": 15,
+    "pistachio": 10
+   },
+   "servings": [
+    {
+     "label": "1 matka / bowl",
+     "g": 150
+    }
+   ]
+  },
+  {
+   "key": "kulfi",
+   "name": "Kulfi (homemade)",
+   "urdu": "قلفی",
+   "cat": "meetha",
+   "cooked_g": 450,
+   "ingredients": {
+    "milk": 1000,
+    "sugar": 80,
+    "pistachio": 15,
+    "almonds": 15
+   },
+   "servings": [
+    {
+     "label": "1 kulfi",
+     "g": 60
+    },
+    {
+     "label": "1 cup",
+     "g": 100
+    }
+   ],
+   "_note": "1 litre of milk boiled down to about 400 g."
+  },
+  {
+   "key": "falooda",
+   "name": "Falooda",
+   "urdu": "فالودہ",
+   "cat": "meetha",
+   "cooked_g": 350,
+   "ingredients": {
+    "milk": 200,
+    "sugar": 30,
+    "pasta_dry": 15,
+    "ice_cream": 50
+   },
+   "servings": [
+    {
+     "label": "1 glass",
+     "g": 350
+    }
+   ],
+   "_note": "Milk with rose syrup, falooda sev and a scoop of ice cream."
+  },
+  {
+   "key": "shahi_tukray",
+   "name": "Shahi Tukray",
+   "urdu": "شاہی ٹکڑے",
+   "cat": "meetha",
+   "cooked_g": 420,
+   "ingredients": {
+    "bread_white": 120,
+    "ghee": 40,
+    "milk": 500,
+    "sugar": 60,
+    "almonds": 8,
+    "pistachio": 7
+   },
+   "servings": [
+    {
+     "label": "1 piece",
+     "g": 100
+    }
+   ],
+   "_note": "Fried bread in sweet thickened milk (rabri)."
+  },
+  {
+   "key": "nimbu_pani",
+   "name": "Nimbu Pani (lemonade / shikanjabin)",
+   "urdu": "لیموں پانی",
+   "cat": "drinks",
+   "cooked_g": 300,
+   "ingredients": {
+    "lemon_juice": 30,
+    "sugar": 25
+   },
+   "servings": [
+    {
+     "label": "1 glass",
+     "g": 300
+    }
+   ]
+  },
+  {
+   "key": "kahwa",
+   "name": "Kahwa (green tea with sugar)",
+   "urdu": "قہوہ",
+   "cat": "drinks",
+   "cooked_g": 210,
+   "ingredients": {
+    "green_tea": 200,
+    "sugar": 8.4,
+    "almonds": 5
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "g": 210
+    }
+   ]
+  },
+  {
+   "key": "coffee_milk",
+   "name": "Coffee with milk (doodh wali coffee)",
+   "urdu": "دودھ والی کافی",
+   "cat": "drinks",
+   "cooked_g": 200,
+   "ingredients": {
+    "coffee_instant": 2,
+    "milk": 150,
+    "sugar": 8.4
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "g": 200
+    }
+   ],
+   "_note": "Instant coffee, 150 ml milk and 2 tsp sugar."
+  },
+  {
+   "key": "kashmiri_chai",
+   "name": "Kashmiri Chai (pink tea)",
+   "urdu": "کشمیری چائے",
+   "cat": "drinks",
+   "cooked_g": 200,
+   "ingredients": {
+    "milk": 180,
+    "sugar": 10,
+    "pistachio": 5,
+    "almonds": 5
+   },
+   "servings": [
+    {
+     "label": "1 cup",
+     "g": 200
+    }
+   ]
+  },
+  {
+   "key": "taftan",
+   "name": "Taftan",
+   "urdu": "تافتان",
+   "cat": "roti_chawal",
+   "cooked_g": 130,
+   "ingredients": {
+    "maida": 80,
+    "milk": 15,
+    "ghee": 10,
+    "sugar": 5,
+    "egg": 5
+   },
+   "servings": [
+    {
+     "label": "1 taftan",
+     "g": 130
+    }
+   ]
+  },
+  {
+   "key": "oats_milk",
+   "name": "Oats with milk (daliya)",
+   "urdu": "دودھ والا دلیہ",
+   "cat": "nashta",
+   "cooked_g": 295,
+   "ingredients": {
+    "oats": 40,
+    "milk": 200,
+    "sugar": 5
+   },
+   "servings": [
+    {
+     "label": "1 bowl",
+     "g": 295
+    }
+   ]
   }
  ]
 }

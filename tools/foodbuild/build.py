@@ -30,7 +30,8 @@ ALL_FIELDS = MACROS + ("added_sugar",) + MICROS
 # mostly added. Whole foods (fruit, milk, vegetables) count as 0: their sugar is intrinsic.
 ADDED_SUGAR_SHARE = {"sugar": 1.0, "brown_sugar": 1.0, "honey": 1.0, "jam": 0.9, "ketchup": 0.8,
                      "dark_chocolate": 1.0, "ice_cream": 0.7, "bread_white": 1.0, "bread_brown": 1.0, "bun": 1.0,
-                     "peanut_butter": 0.6, "mayo": 1.0}
+                     "peanut_butter": 0.6, "mayo": 1.0,
+                     "condensed_milk": 0.78, "chili_sauce": 0.8}
 FAT_SOURCES = {"oil", "ghee", "butter", "mayo"}
 # Open Food Facts category tag -> Nivala category
 OFF_CATS = [

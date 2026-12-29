@@ -24,6 +24,15 @@ internal object SearchAliases {
         "pistachio" to "pista", "raisin" to "kishmish", "coconut" to "naryal", "corn" to "makai",
         "semolina" to "sooji suji", "vermicelli" to "seviyan", "soft drink" to "cold drink",
         "cola" to "cold drink", "kidney bean" to "lobia rajma", "liver" to "kaleji",
+        "prawn" to "jhinga jheenga shrimp", "shawarma" to "shwarma shawarma", "chow mein" to "chowmein noodles",
+        "gol gappay" to "golgappay golgappe gol gappe pani puri panipuri", "jalebi" to "jalaibi jilebi",
+        "laddu" to "ladoo laddoo ladu", "kahwa" to "qehwa kehwa kawa", "ras malai" to "rasmalai",
+        "barfi" to "barfee burfi", "kaleji" to "kalegi kalaiji", "kofta" to "kofte koftay",
+        "broast" to "fried chicken", "zinger" to "burger fried chicken", "arvi" to "arbi", "turai" to "tori torai",
+        "tinda" to "tinday tinde", "capsicum" to "shimla mirch", "kadhi" to "karhi kari", "kashmiri chai" to "pink tea gulabi chai",
+        "nimbu pani" to "lemonade shikanji sikanjvi", "firni" to "phirni", "falooda" to "faluda", "jalfrezi" to "jalfarezi",
+        "manchurian" to "manchoorian", "papri" to "papdi", "kachori" to "kachauri", "yakhni" to "akhni",
+        "biryani" to "biriyani briyani", "pulao" to "pulaw palao", "grilled" to "bbq", "fried fish" to "fish fry machli fry",
     )
 
     fun searchText(name: String, brand: String?, urdu: String?, category: String): String {

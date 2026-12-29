@@ -2,6 +2,20 @@
 
 This file lists every release, newest first. Version numbers follow [Semantic Versioning](https://semver.org). For the full history, see the [commit log](https://github.com/itsxrp/nivala/commits/main).
 
+## [Unreleased]
+
+### Added
+- **82 more foods (1,506 in all).**
+  - **Fish and prawns:** fried fish (Lahori, besan batter), grilled / BBQ fish, masala fish (tawa fry), fried prawns, prawn karahi.
+  - **Chicken:** broast, shadi-style roast, handi, jalfrezi, butter chicken, malai boti, chicken boti, shawarma, zinger burger, paratha roll, club sandwich, corn soup, chow mein, Manchurian, fried rice.
+  - **Mutton and more:** mutton karahi, mutton biryani, yakhni pulao, daal gosht, kofta curry, kaleji.
+  - **Sabzi and daal:** karela, arvi, turai, tinda, aloo shimla mirch, aloo baingan, shaljam, kadhi pakora, daal palak, lobia, daal makhni.
+  - **Street food:** papri chaat, gol gappay, aloo tikki, keema samosa, spring roll, kachori.
+  - **Mithai:** jalebi, gulab jamun, ras malai, barfi, besan laddu, firni, kulfi, falooda, shahi tukray.
+  - **Drinks and breakfast:** nimbu pani, kahwa, green tea, black coffee, coffee with milk, Kashmiri chai, cornflakes, oats with milk, taftan.
+- Fried dishes count only the oil the food keeps, not the oil left in the pan.
+- Search finds common spellings: machhli, jhinga, shwarma, golgappe, ladoo, qehwa, tori, arbi, karhi and more.
+
 ## [1.2.0] - 2026-12-28
 
 ### Added
