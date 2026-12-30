@@ -6,4 +6,12 @@
     <string name="water_text">%1$d of %2$d glasses today</string>
     <string name="water_add">+1 glass (250 ml)</string>
     <string name="water_added">Added. %1$d of %2$d glasses today</string>
+    <string name="meal_channel">Meal reminders</string>
+    <string name="meal_channel_desc">A nudge to log a meal when nothing is logged for it by its time.</string>
+    <string name="meal_title">Logged your %1$s?</string>
+    <string name="meal_text">Nothing logged for %1$s yet today. Tap to add it.</string>
+    <string name="meal_breakfast">breakfast</string>
+    <string name="meal_lunch">lunch</string>
+    <string name="meal_snack">evening snack</string>
+    <string name="meal_dinner">dinner</string>
 </resources>

@@ -14,14 +14,18 @@ import androidx.core.content.ContextCompat
 
 /** Builds and posts the water reminder. Nothing is posted without the notification permission. */
 internal object WaterNotifications {
-    const val CHANNEL = "water"
+    // "water" was the first channel, at default importance: ColorOS showed it without a pop-up.
+    private const val OLD_CHANNEL = "water"
+    const val CHANNEL = "water_reminders"
     const val ID = 4100
     private const val GLASS_ML = 250
 
     fun createChannel(context: Context) {
-        val channel = NotificationChannel(CHANNEL, context.getString(R.string.water_channel), NotificationManager.IMPORTANCE_DEFAULT)
+        val channel = NotificationChannel(CHANNEL, context.getString(R.string.water_channel), NotificationManager.IMPORTANCE_HIGH)
             .apply { description = context.getString(R.string.water_channel_desc) }
-        context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        val manager = context.getSystemService(NotificationManager::class.java)
+        manager.deleteNotificationChannel(OLD_CHANNEL)
+        manager.createNotificationChannel(channel)
     }
 
     fun canPost(context: Context): Boolean =
@@ -52,6 +56,7 @@ internal object WaterNotifications {
             .setAutoCancel(true)
             .setOnlyAlertOnce(added)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
         if (glasses < goal) builder.addAction(0, context.getString(R.string.water_add), add)
         try {
             NotificationManagerCompat.from(context).notify(ID, builder.build())

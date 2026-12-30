@@ -14,7 +14,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import pk.nivala.app.update.UpdateViewModel
 import pk.nivala.app.widget.WidgetUpdater
-import pk.nivala.core.reminders.WaterReminderScheduler
+import pk.nivala.core.reminders.ReminderScheduler
 import pk.nivala.core.domain.food.FoodRepository
 import pk.nivala.core.domain.profile.ProfileDataSource
 import pk.nivala.core.domain.settings.SettingsDataSource
@@ -49,6 +49,6 @@ class MainViewModel(
 val appModule = module {
     viewModelOf(::MainViewModel)
     viewModelOf(::UpdateViewModel)
-    single { WaterReminderScheduler(androidContext(), get()) }
+    single { ReminderScheduler(androidContext(), get()) }
     single { WidgetUpdater(androidContext(), get(), get(), get()) }
 }

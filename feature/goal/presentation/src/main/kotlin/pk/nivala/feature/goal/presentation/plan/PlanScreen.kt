@@ -5,6 +5,17 @@ import pk.nivala.core.designsystem.components.SettingsRow
 import androidx.compose.material.icons.rounded.VolunteerActivism
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Translate
+import androidx.compose.material.icons.rounded.Restaurant
+import androidx.compose.material.icons.rounded.BatteryAlert
+import androidx.compose.material.icons.rounded.Alarm
+import android.app.AlarmManager
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.compose.foundation.clickable
+import android.content.Intent
+import android.provider.Settings
+import pk.nivala.core.domain.diary.Meal
 import androidx.compose.material.icons.rounded.ReportProblem
 import android.Manifest
 import android.content.pm.PackageManager
@@ -120,12 +131,16 @@ private fun PlanHost(
     val shareLauncher = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri: Uri? ->
         if (uri != null) viewModel.onAction(PlanAction.OnShareTargetChosen(uri.toString()))
     }
+    // The reminder switch that asked for the permission, to turn on once it is granted.
+    val waitingFor = remember { arrayOfNulls<PlanAction>(1) }
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        viewModel.onAction(if (granted) PlanAction.OnRemindersChange(true) else PlanAction.OnNotificationsDenied)
+        viewModel.onAction(if (granted) waitingFor[0] ?: PlanAction.OnRemindersChange(true) else PlanAction.OnNotificationsDenied)
     }
     val onAction: (PlanAction) -> Unit = { action ->
         // Turning reminders on asks for the notification permission first (Android 13+).
-        if (action is PlanAction.OnRemindersChange && action.enabled && Build.VERSION.SDK_INT >= 33 &&
+        val turnsOn = (action is PlanAction.OnRemindersChange && action.enabled) || (action is PlanAction.OnMealRemindersChange && action.enabled)
+        if (turnsOn) waitingFor[0] = action
+        if (turnsOn && Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -438,6 +453,74 @@ internal fun SettingsCard(state: PlanState, onAction: (PlanAction) -> Unit, modi
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
+            HorizontalDivider(Modifier.padding(start = 68.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            val m = state.mealReminders
+            SettingsRow(
+                icon = Icons.Rounded.Restaurant,
+                color = MealColors.Lunch,
+                title = stringResource(R.string.plan_meal_reminders_title),
+                subtitle = stringResource(R.string.plan_meal_reminders_body),
+                modifier = Modifier.toggleable(value = m.enabled, role = Role.Switch) { onAction(PlanAction.OnMealRemindersChange(it)) },
+                trailing = { Switch(checked = m.enabled, onCheckedChange = null) },
+            )
+            if (m.enabled) {
+                Column(Modifier.padding(horizontal = Space.lg, vertical = Space.sm)) {
+                    Meal.entries.forEach { meal ->
+                        val label = stringResource(mealLabel(meal))
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                            Stepper(
+                                value = timeLabel(m.minuteOf(meal)),
+                                onMinus = { onAction(PlanAction.OnMealTimeChange(meal, -30)) },
+                                onPlus = { onAction(PlanAction.OnMealTimeChange(meal, 30)) },
+                                minusIcon = Icons.Rounded.Remove,
+                                plusIcon = Icons.Rounded.Add,
+                                minusLabel = stringResource(R.string.plan_hour_earlier, label),
+                                plusLabel = stringResource(R.string.plan_hour_later, label),
+                            )
+                        }
+                    }
+                }
+            }
+            HorizontalDivider(Modifier.padding(start = 68.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            val context = LocalContext.current
+            if (Build.VERSION.SDK_INT >= 31) {
+                // Read again on every return to this screen: the user may have just allowed it.
+                var exact by remember { mutableStateOf(true) }
+                LifecycleResumeEffect(Unit) {
+                    exact = context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+                    onPauseOrDispose {}
+                }
+                if (!exact) {
+                    SettingsRow(
+                        icon = Icons.Rounded.Alarm,
+                        color = AccentColors.Water,
+                        title = stringResource(R.string.plan_exact_title),
+                        subtitle = stringResource(R.string.plan_exact_body),
+                        modifier = Modifier.clickable {
+                            context.startActivity(
+                                Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", context.packageName, null))
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        },
+                        trailing = {},
+                    )
+                    HorizontalDivider(Modifier.padding(start = 68.dp), color = MaterialTheme.colorScheme.outlineVariant)
+                }
+            }
+            SettingsRow(
+                icon = Icons.Rounded.BatteryAlert,
+                color = AccentColors.Streak,
+                title = stringResource(R.string.plan_battery_title),
+                subtitle = stringResource(R.string.plan_battery_body),
+                modifier = Modifier.clickable {
+                    context.startActivity(
+                        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                },
+                trailing = {},
+            )
         }
     }
 }
@@ -466,6 +549,20 @@ private fun HourRow(label: String, hour: Int, onMinus: () -> Unit, onPlus: () ->
             plusLabel = stringResource(R.string.plan_hour_later, label),
         )
     }
+}
+
+private fun mealLabel(meal: Meal): Int = when (meal) {
+    Meal.BREAKFAST -> R.string.plan_meal_breakfast
+    Meal.LUNCH -> R.string.plan_meal_lunch
+    Meal.SNACK -> R.string.plan_meal_snack
+    Meal.DINNER -> R.string.plan_meal_dinner
+}
+
+private fun timeLabel(minute: Int): String {
+    val h = minute / 60
+    val mm = minute % 60
+    val h12 = if (h % 12 == 0) 12 else h % 12
+    return "$h12:${mm.toString().padStart(2, '0')} ${if (h < 12) "am" else "pm"}"
 }
 
 private fun hourLabel(hour: Int): String = when (val h = hour % 24) {

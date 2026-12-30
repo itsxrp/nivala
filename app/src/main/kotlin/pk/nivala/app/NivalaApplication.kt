@@ -7,7 +7,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import org.koin.android.ext.android.get
 import org.koin.core.context.startKoin
-import pk.nivala.core.reminders.WaterReminderScheduler
+import pk.nivala.core.reminders.ReminderScheduler
 import pk.nivala.app.widget.WidgetUpdater
 import pk.nivala.core.data.di.coreDataModule
 import pk.nivala.feature.food.presentation.foodPresentationModule
@@ -31,8 +31,8 @@ class NivalaApplication : Application() {
                 progressPresentationModule,
             )
         }
-        // Water reminders follow the settings for as long as the process lives; WorkManager keeps them after that.
-        get<WaterReminderScheduler>().start(appScope)
+        // Water and meal reminder alarms follow the settings; RescheduleReceiver sets them again after a reboot.
+        get<ReminderScheduler>().start(appScope)
         get<WidgetUpdater>().start(appScope)
     }
 }

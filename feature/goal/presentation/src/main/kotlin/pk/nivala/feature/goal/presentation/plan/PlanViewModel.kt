@@ -26,6 +26,8 @@ import pk.nivala.core.domain.profile.GoalType
 import pk.nivala.core.domain.profile.ProfileDataSource
 import pk.nivala.core.domain.settings.SettingsDataSource
 import pk.nivala.core.domain.settings.WaterReminders
+import pk.nivala.core.domain.settings.MealReminders
+import pk.nivala.core.domain.diary.Meal
 import pk.nivala.core.domain.util.Result
 import pk.nivala.feature.goal.presentation.R
 import pk.nivala.core.presentation.UiText
@@ -61,6 +63,7 @@ data class PlanState(
     val showUrdu: Boolean = false,
     val eatingWarnings: Boolean = true,
     val reminders: WaterReminders = WaterReminders(),
+    val mealReminders: MealReminders = MealReminders(),
     val appVersion: String = "",
     val update: UpdateState = UpdateState.Idle,
 )
@@ -80,6 +83,8 @@ sealed interface PlanAction {
     data class OnReminderIntervalChange(val minutes: Int) : PlanAction
     data class OnReminderFromChange(val delta: Int) : PlanAction
     data class OnReminderToChange(val delta: Int) : PlanAction
+    data class OnMealRemindersChange(val enabled: Boolean) : PlanAction
+    data class OnMealTimeChange(val meal: Meal, val deltaMinutes: Int) : PlanAction
     data object OnNotificationsDenied : PlanAction
     data object OnCheckUpdatesClick : PlanAction
     data object OnSettingsClick : PlanAction
@@ -154,7 +159,7 @@ class PlanViewModel(
             }
         }.launchIn(viewModelScope)
         settings.observeSettings()
-            .onEach { s -> _state.update { it.copy(showUrdu = s.showUrdu, eatingWarnings = s.eatingWarnings, reminders = s.waterReminders) } }
+            .onEach { s -> _state.update { it.copy(showUrdu = s.showUrdu, eatingWarnings = s.eatingWarnings, reminders = s.waterReminders, mealReminders = s.mealReminders) } }
             .launchIn(viewModelScope)
     }
 
@@ -183,6 +188,12 @@ class PlanViewModel(
             }
             is PlanAction.OnReminderToChange -> reminders { r ->
                 r.copy(toHour = (r.toHour + action.delta).coerceIn(r.fromHour + 1, 24))
+            }
+            is PlanAction.OnMealRemindersChange -> viewModelScope.launch {
+                settings.update { it.copy(mealReminders = it.mealReminders.copy(enabled = action.enabled)) }
+            }
+            is PlanAction.OnMealTimeChange -> viewModelScope.launch {
+                settings.update { s -> s.copy(mealReminders = s.mealReminders.with(action.meal, s.mealReminders.minuteOf(action.meal) + action.deltaMinutes)) }
             }
             PlanAction.OnNotificationsDenied -> send(PlanEvent.ShowMessage(UiText.StringResource(R.string.plan_reminders_denied)))
         }

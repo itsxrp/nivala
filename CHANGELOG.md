@@ -5,6 +5,8 @@ This file lists every release, newest first. Version numbers follow [Semantic Ve
 ## [Unreleased]
 
 ### Added
+- **Meal reminders:** "Logged your lunch?" at each meal's time (10:30 am, 2:30 pm, 6 pm, 9:30 pm; change them in 30-minute steps), only when nothing is logged for that meal yet. On by default.
+- **Reminders on time** (Settings): allow *Alarms & reminders* for reminders at the exact minute, and a shortcut to the battery settings for phones that stop apps in the background.
 - **Watch out** on Today: warns when the same fried, sweet or salty food comes up twice in a day or 4+ times in a week, when you have 3+ such foods in a day or 10+ in a week, when the day goes over the sugar, saturated fat or salt limit (naming the food that gave the most), or when it does so on 3 of the last 7 days. A food counts when it is deep-fried or fast food, or high by the UK FSA label rules. Turn it off in Settings → *Eating warnings*.
 - **82 more foods (1,506 in all).**
   - **Fish and prawns:** fried fish (Lahori, besan batter), grilled / BBQ fish, masala fish (tawa fry), fried prawns, prawn karahi.
@@ -20,6 +22,9 @@ This file lists every release, newest first. Version numbers follow [Semantic Ve
   - **Chains:** 45 menu items from McDonald's, KFC, Pizza Hut, Domino's, Burger King, Subway and Popeyes, from USDA lab analyses of the US menu. Pakistani outlets publish no nutrition data and may use other recipes and sizes; each food's page says so.
 - Fried dishes count only the oil the food keeps, not the oil left in the pan.
 - Search finds common spellings: mcdonalds, pizzahut, hotdog, burgar, machhli, jhinga, shwarma, golgappe, ladoo, qehwa, tori, arbi, karhi and more.
+
+### Fixed
+- **Water reminders never came.** The reminder was a periodic background job that was set again, with a fresh full delay, every time the app started, and ColorOS held it back too. Reminders are now alarms on fixed clock slots (from your start hour, every 1 to 3 hours), set again after a reboot, an app update or a clock change, and shown as a pop-up.
 
 ## [1.2.0] - 2026-12-28
 
