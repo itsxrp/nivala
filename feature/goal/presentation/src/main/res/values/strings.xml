@@ -119,8 +119,8 @@
     <string name="plan_meal_lunch">Lunch</string>
     <string name="plan_meal_snack">Evening snack</string>
     <string name="plan_meal_dinner">Dinner</string>
-    <string name="plan_exact_title">Reminders on time</string>
-    <string name="plan_exact_body">Allow \u201cAlarms &amp; reminders\u201d so reminders come at the exact minute. Without it they can be up to 10 minutes late.</string>
+    <string name="plan_exact_title">Get reminders on the dot</string>
+    <string name="plan_exact_body">Reminders are normal notifications; nothing rings like an alarm clock. Android calls the switch that makes them come at the exact minute \u201cAlarms &amp; reminders\u201d. Without it they can be up to 10 minutes late.</string>
     <string name="plan_battery_title">Not getting reminders?</string>
     <string name="plan_battery_body">Some phones (Oppo, Realme, Xiaomi, Vivo) stop apps in the background. Open app settings, then Battery, and allow background activity for Nivala.</string>
     <string name="plan_reminders_denied">Notifications are off for Nivala. Allow them in Android settings to get reminders.</string>
