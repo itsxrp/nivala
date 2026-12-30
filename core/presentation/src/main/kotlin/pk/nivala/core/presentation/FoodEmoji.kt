@@ -21,7 +21,7 @@ object FoodEmoji {
         "roti|chapati|naan|paratha|puri|kulcha|tandoori|phulka|sheermal|bread|bun|rusk|toast" to "🫓",
         "chai|tea|coffee|kehwa|qehwa|latte|cappuccino" to "☕",
         "egg|anda|omelette|omelet" to "🍳",
-        "chicken|murgh|karahi|tikka|broast|zinger|wing|nugget" to "🍗",
+        "chicken|murgh|karahi|tikka|broast|zinger|wing|nugget|crispy strips|tender" to "🍗",
         "kabab|kebab|seekh|chapli|shami|boti|qeema|keema|mince|beef|mutton|gosht|goat|nihari|paya|haleem|steak" to "🍖",
         "daal|dal|lentil|chana|chole|lobia|rajma|mash|moong|masoor" to "🥣",
         "samosa|pakora|pakoda|roll|spring roll|papri chaat|chaat papdi|gol gappay|kachori|tikki" to "🥟",
